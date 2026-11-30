@@ -196,7 +196,7 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.9.0';
+const APP_VER = '2.10.0';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const VERS = {ESCALERA:'1.9.4', ESCANER:'1.9.4', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
 const TABS = [['dash','Dashboard','◧'],['est','Estadísticas','▤'],['lab','Laboratorio','⚗'],['lic','Licencias','⚿'],['cfg','Configuración','☰'],['aj','Ajustes','⚙']];
@@ -287,7 +287,41 @@ function nombreDisp(){
 // ---------------------------------------------------------------- entrar
 tema();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
-if(tokG()) cargar(); else verLogin();
+// 2.10.0: bloqueo con huella o rostro al abrir y al volver de segundo plano
+let LOCKED=false, LHID=0, LBUSY=false;
+const LK_OP=[['siempre','Siempre'],['1','1 min'],['5','5 min'],['no','Nunca']];
+const lkModo = () => marca('zavlock') || 'siempre';
+const lkUmbral = () => { const m=lkModo(); return m==='no' ? Infinity : m==='siempre' ? 5000 : (+m)*60000; };
+// el bloqueo solo funciona en un dispositivo que ya registro su huella o rostro
+const lkActivo = () => pkSoporta() && lkModo()!=='no' && marca('zavpk')==='si';
+function bloquear(msg){ LOCKED=true; try{ cerrar(); }catch(e){} $('app').style.display='none'; verBloqueo(msg); }
+function verBloqueo(msg){
+  const L=$('login'); L.style.display='block';
+  L.innerHTML = `<div class="logo"><b>AV</b><span>Zona AV</span></div><p class="mute">Bloqueada</p>
+    <button class="btn p" style="width:100%;padding:12px;margin-bottom:14px" onclick="desbloquear()">Desbloquear con huella o rostro</button>
+    <p class="mute" style="margin:0 0 8px">o con tu PIN</p>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" onkeydown="if(event.key==='Enter')entrarPin()">
+    <button class="btn" style="width:100%" onclick="entrarPin()">Entrar con PIN</button>
+    <p id="lerr" class="neg" style="min-height:20px">${esc(msg||'')}</p>`;
+}
+// cada desbloqueo crea una sesion nueva en el servidor: cierra la anterior de este dispositivo para no acumularlas
+async function sesionVieja(t){
+  try{ if(!t||!crypto.subtle) return;
+    const h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16);
+    await api('sesion_cerrar',{id:h}); }catch(e){}
+}
+async function desbloquear(){
+  if(LBUSY) return; LBUSY=true; lerr('Esperando la huella o el rostro…');
+  try{
+    const o=await api('pk_opciones_login'); if(!o.ok) return lerr(o.msg);
+    const resp=await pkUsar(o.op);
+    const r=await api('pk_login',{resp}); if(!r.ok) return lerr(r.msg);
+    const vieja=tokG(); tokS(r.t); LOCKED=false; LHID=0; $('login').style.display='none'; cargar(true);
+    sesionVieja(vieja);
+  }catch(e){ if(e!=='sesión') lerr(e&&e.name==='NotAllowedError'?'Cancelado. Toca el botón para intentar otra vez, o usa el PIN.':'Error: '+(e&&e.message||e)); }
+  finally{ LBUSY=false; }
+}
+if(tokG()){ if(lkActivo()){ bloquear(); setTimeout(desbloquear,250); } else cargar(); } else verLogin();
 
 async function verLogin(msg){
   $('app').style.display='none'; const L=$('login'); L.style.display='block';
@@ -319,12 +353,12 @@ async function crearPin(){
   if(!/^\d{4,8}$/.test(p1)) return lerr('El PIN debe tener de 4 a 8 números');
   if(p1!==p2) return lerr('Los dos PIN no coinciden');
   lerr('Guardando…');
-  try{ const r=await api('crear_pin',{clave:$('rc').value.trim(), pin:p1}); if(!r.ok) return lerr(r.msg); tokS(r.t); cargar(true); }
+  try{ const r=await api('crear_pin',{clave:$('rc').value.trim(), pin:p1}); if(!r.ok) return lerr(r.msg); tokS(r.t); LOCKED=false; cargar(true); }
   catch(e){ lerr('Error: '+e); }
 }
 async function entrarPin(){
   lerr('Verificando…');
-  try{ const r=await api('login_pin',{pin:$('pin').value.trim()}); if(!r.ok) return lerr(r.msg); tokS(r.t); cargar(true); }
+  try{ const r=await api('login_pin',{pin:$('pin').value.trim()}); if(!r.ok) return lerr(r.msg); tokS(r.t); LOCKED=false; LHID=0; cargar(true); }
   catch(e){ lerr('Error: '+e); }
 }
 async function entrarHuella(){
@@ -333,7 +367,7 @@ async function entrarHuella(){
     const o=await api('pk_opciones_login'); if(!o.ok) return lerr(o.msg);
     const resp=await pkUsar(o.op);
     const r=await api('pk_login',{resp}); if(!r.ok) return lerr(r.msg);
-    tokS(r.t); cargar();
+    tokS(r.t); LOCKED=false; LHID=0; cargar();
   }catch(e){ lerr(e&&e.name==='NotAllowedError'?'Cancelado. Prueba otra vez o usa el PIN.':'Error: '+(e&&e.message||e)); }
 }
 
@@ -352,8 +386,14 @@ async function cargar(recien, silencioso){
     if(recien && D.rol!=='lab' && pkSoporta() && !marca('zavpk')) ofrecerHuella();
   }catch(e){ if(e==='sesión') return; if(!D) verLogin('Sin conexión: '+e); else toast('Sin conexión: '+e); }
 }
-setInterval(()=>{ if(D && !document.hidden && !$('modal').innerHTML && !(S.tab==='cfg' && CV!=='inicio')) cargar(false,true); }, 60000);
-document.addEventListener('visibilitychange', ()=>{ if(D && !document.hidden) cargar(false,true); });
+setInterval(()=>{ if(D && !LOCKED && !document.hidden && !$('modal').innerHTML && !(S.tab==='cfg' && CV!=='inicio')) cargar(false,true); }, 60000);
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden){ if(!LOCKED && !LBUSY) LHID=Date.now(); return; }
+  if(LOCKED || LBUSY) return;
+  if(D && LHID && lkActivo() && Date.now()-LHID>=lkUmbral()){ LHID=0; bloquear(); setTimeout(desbloquear,250); return; }
+  LHID=0;
+  if(D) cargar(false,true);
+});
 function girando(d){ GIRO=Math.max(0,GIRO+d); const b=$('bAct'); if(b) b.classList.toggle('gira',GIRO>0); }
 async function actualizar(){
   const t0=Date.now(); girando(1); LB=null; LCARGA=''; BIT=null; CFG=null;
@@ -370,7 +410,7 @@ async function agregarHuella(){
     const resp=await pkCrear(o.op);
     const r=await api('pk_registro',{resp, nombre:nombreDisp()}); if(!r.ok) return toast(r.msg);
     marca('zavpk','si'); toast('Listo: ya puedes entrar con huella o rostro'); cargar();
-  }catch(e){ toast(e&&e.name==='NotAllowedError'?'Cancelado':(e&&e.name==='InvalidStateError'?'Este dispositivo ya estaba registrado':'Error: '+(e&&e.message||e))); }
+  }catch(e){ if(e&&e.name==='InvalidStateError') marca('zavpk','si'); toast(e&&e.name==='NotAllowedError'?'Cancelado':(e&&e.name==='InvalidStateError'?'Este dispositivo ya estaba registrado: se activó el bloqueo':'Error: '+(e&&e.message||e))); }
 }
 
 function ir(t){ if(t==='cfg' && S.tab!=='cfg'){ CV='inicio'; CE=null; } S.tab=t; S.selLic=-1; guardar(); pintar(); window.scrollTo(0,0); }
@@ -877,6 +917,7 @@ function vAj(){
   <div class="card"><h3>Seguridad</h3>
     <div class="row"><div class="tx"><b>Huella o rostro</b><span>${L.length?L.length+' dispositivo(s) registrado(s)':'Ningún dispositivo registrado'}</span></div>${pkSoporta()?`<button class="btn" onclick="agregarHuella()">Agregar este ${esc(nombreDisp())}</button>`:'<span class="mute" style="font-size:12px">No disponible aquí</span>'}</div>
     ${L.map(k=>`<div class="row"><div class="tx"><b>${esc(k.nombre)}</b><span>Registrado ${esc(k.creada)} · último uso ${esc(k.uso||'—')}</span></div><button class="btn d" onclick="quitarHuella('${esc(k.id)}','${esc(k.nombre)}')">Quitar</button></div>`).join('')}
+    <div class="row"><div class="tx"><b>Pedir huella al abrir</b><span>${pkSoporta()&&marca('zavpk')==='si'?'Al abrir la app y al volver tras el tiempo elegido. Solo en este dispositivo.':'Primero agrega la huella o el rostro de este dispositivo (botón de arriba).'}</span></div>${pkSoporta()&&marca('zavpk')==='si'?seg('lk',LK_OP,lkModo(),'setLock'):'<span class="mute" style="font-size:12px">No disponible</span>'}</div>
     <div class="row"><div class="tx"><b>Cambiar PIN</b><span>El PIN sirve de respaldo si la huella o el rostro fallan. Al cambiarlo se cierran las sesiones de los otros dispositivos.</span></div><button class="btn" onclick="formPin()">Cambiar</button></div>
     <div class="row"><div class="tx"><b>Cerrar sesión</b><span>${D.sesiones?D.sesiones+' sesión(es) abierta(s) en total':'En este dispositivo'}</span></div><span style="display:flex;gap:6px"><button class="btn d" onclick="salir()">Salir</button><button class="btn d" onclick="pedirSalirTodo()">En todos</button></span></div>
   </div>
@@ -899,7 +940,9 @@ function vAj(){
 let CFG=null, CFGT=0, CV='inicio', CE=null, CB=null, CP=0, CNOM='', CCTAS={};
 const ENT_TX=['EMA30','EMA50','EMA100','0 del Fibo'];
 const SL_OP=[[-0.38,'AV1'],[-0.68,'AV2'],[-1.0,'AV3']];
-const TF_OP=['M1','M2','M3','M4','M5','M6','M10','M15'];
+const TF_OP=['M1','M2','M3','M4','M5','M6','M10','M12','M15','M20','M30','H1','H2','H3','H4'];
+const TF_MAS=['H6','H8','H12','D1'];   // 2.10.0: el Escaner las entiende; el Laboratorio no tiene datos de ellas
+const TF_TODAS=TF_OP.concat(TF_MAS);
 const ET_TX={1:'1',2:'2',0:'AUTO'};
 // configuraciones fijas (perfil FlipX). Referencia: cartera simulada del año ($65, una escalera a la vez)
 const PRE_FIJAS=[
@@ -1096,7 +1139,8 @@ function vCfgEditar(c){
     ${stp('Entradas máximas', p.maxN, "cfgN('maxN',-1,1,40)", "cfgN('maxN',1,1,40)")}
     ${stp('Entradas mínimas', p.minN, "cfgN('minN',-1,1,"+p.maxN+")", "cfgN('minN',1,1,"+p.maxN+")")}
   </div>
-  <div class="card"><h3>Temporalidades ${cb(p.tfs,q.tfs)}</h3><div class="ops">${TF_OP.map(t=>`<button class="op ${tfs.includes(t)?'on':''}" onclick="cfgTf('${t}')">${t}</button>`).join('')}</div></div>
+  <div class="card"><h3>Temporalidades ${cb(p.tfs,q.tfs)}</h3><div class="ops">${TF_OP.map(t=>`<button class="op ${tfs.includes(t)?'on':''}" onclick="cfgTf('${t}')">${t}</button>`).join('')}${TF_MAS.map(t=>`<button class="op ${tfs.includes(t)?'on':''}" style="opacity:.8" onclick="cfgTf('${t}')">${t}</button>`).join('')}</div>
+    <div class="nota" style="margin-top:8px">El Laboratorio simula todas hasta H4 con el histórico, pero en vivo solo M1 a M6. En H6, H8, H12 y D1 no hay datos del Laboratorio. Entre más grande la temporalidad, menos escaleras habrá.</div></div>
   <div class="card"><h3>Every Trade (ET) ${cb([p.et,p.dd,p.ddFrom,p.ddX],[q.et,q.dd,q.ddFrom,q.ddX])}</h3>
     <div class="ops">${[1,2,0].map(v=>`<button class="op ${p.et===v?'on':''}" onclick="cfgP('et',${v})">${ET_TX[v]}</button>`).join('')}</div>
     <div class="row"><div class="tx"><b>TP según el peor DD</b><span>Desde un peor DD de ${$$(p.ddFrom)} cierra en ${p.ddX}× ese DD.</span></div><button class="sw ${p.dd?'on':''}" onclick="cfgP('dd',${!p.dd})"></button></div>
@@ -1189,7 +1233,7 @@ function cfgP(k,v){ CE.perfiles[CP][k]=v; vCfg(); }
 function cfgN(k,d,a,b){ const p=CE.perfiles[CP]; p[k]=Math.round(Math.min(b,Math.max(a,(+p[k])+d))*100)/100; if(k==='maxN'&&p.minN>p.maxN) p.minN=p.maxN; vCfg(); }
 function cfgR(k,v){ CE.riesgo[k]=v; vCfg(); }
 function cfgRN(k,d,a,b){ const r=CE.riesgo; r[k]=Math.min(b,Math.max(a,(+r[k])+d)); vCfg(); }
-function cfgTf(t){ const p=CE.perfiles[CP]; let L=p.tfs.split(',').filter(x=>x); L=L.includes(t)?L.filter(x=>x!==t):L.concat(t); if(!L.length) return toast('Deja al menos una temporalidad'); p.tfs=TF_OP.filter(x=>L.includes(x)).concat(L.filter(x=>!TF_OP.includes(x))).join(','); vCfg(); }
+function cfgTf(t){ const p=CE.perfiles[CP]; let L=p.tfs.split(',').filter(x=>x); L=L.includes(t)?L.filter(x=>x!==t):L.concat(t); if(!L.length) return toast('Deja al menos una temporalidad'); p.tfs=TF_TODAS.filter(x=>L.includes(x)).concat(L.filter(x=>!TF_TODAS.includes(x))).join(','); vCfg(); }
 function cfgDifs(){
   const out=[], r=CE.riesgo, rb=CB.riesgo;
   CE.perfiles.forEach((p,i)=>{ const q=CB.perfiles[i];
@@ -1332,6 +1376,7 @@ async function quitarInv2(i){
   try{ const r=await api('invitado_quitar',{id:D.invitados[i].id}); if(!r.ok){ toast(r.msg); return; } D.invitados=r.invitados; cerrar(); pintar(); toast('Invitado quitado'); }
   catch(e){ toast('Error: '+e); }
 }
+function setLock(v){ marca('zavlock',v); vAj(); toast(v==='no'?'Ya no pedirá la huella al abrir':'Pedirá la huella al abrir ('+LK_OP.find(x=>x[0]===v)[1].toLowerCase()+')'); }
 function setTema(v){ S.tema=v; guardar(); tema(); pintar(); }
 async function aj(o){
   try{ const r=await api('ajustes',{o}); if(!r.ok){toast(r.msg);return;} D.ajustes=r.ajustes; pintar(); toast('Guardado'); }
