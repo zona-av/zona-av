@@ -196,7 +196,7 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.12.0';
+const APP_VER = '2.12.1';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const VERS = {ESCALERA:'1.9.6', ESCANER:'1.9.6', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
 const TABS = [['dash','Dashboard','◧'],['est','Estadísticas','▤'],['lab','Laboratorio','⚗'],['lic','Licencias','⚿'],['cfg','Configuración','☰'],['aj','Ajustes','⚙']];
@@ -214,6 +214,7 @@ S.lab = Object.assign(JSON.parse(JSON.stringify(LAB_DEMO)), {orden:'r', todas:fa
 if(!Array.isArray(S.lab.tfs)) S.lab.tfs=[];
 if(!(+S.lab.riesgo>0)) S.lab.riesgo=100;
 if(!S.lab.regla) S.lab.regla='base';
+if(!S.lab.cu || typeof S.lab.cu!=='object') S.lab.cu={cap:100, modo:'pct', val:30, max:2};
 function leer(){ try{ return JSON.parse(localStorage.getItem('zav')||'{}'); }catch(e){ return {}; } }
 function guardar(){ try{ const o=Object.assign({},S); delete o.selLic; localStorage.setItem('zav',JSON.stringify(o)); }catch(e){} }
 function tokG(){ try{ return localStorage.getItem('zavtok')||''; }catch(e){ return S._t||''; } }
@@ -667,6 +668,8 @@ const L_REGLAS = [['base','Actual (la de los EAs)'],['r4','r4']];
 const L_REGLA_TX = {base:'ToquesCore 1.8.0, la misma que usan la Escalera y el Escáner.',
   r4:'Una ruptura en contra con cuerpo solo reinicia el conteo si el cierre pasa la EMA50. Simulada de M1 a M15.'};
 function labClave(){ const x=S.lab; return JSON.stringify([x.e,x.m,x.a,x.t,x.fam,x.ind,x.tfs.slice().sort(),x.dir,x.desde,x.hasta,x.fuente,x.regla||'base']); }
+function labParams(){ const x=S.lab; return {entrada:x.e, maxn:x.m, av:x.a, tp:x.t, familia:x.fam||null, indice:x.ind||null, tfs:x.tfs,
+  dir:x.dir?+x.dir:null, desde:x.desde||null, hasta:x.hasta||null, fuente:x.fuente||null, regla:x.regla||'base'}; }
 function labNom(e,m,a,t){ return `${L_ENT[e]} · ${m} ent. · ${L_AVC[a]} · TP ${t}`; }
 function labSet(k,v){ S.lab[k]=v; if(k==='fam' && S.lab.ind && LOP && !LOP.ind.some(x=>x[0]===v && x[1]===S.lab.ind)) S.lab.ind=''; guardar(); pintar(); }
 function labTf(tf){ const a=S.lab.tfs, i=a.indexOf(tf); if(tf==='') S.lab.tfs=[]; else if(i>=0) a.splice(i,1); else a.push(tf); guardar(); pintar(); }
@@ -678,8 +681,7 @@ async function labCargar(){
   const x = S.lab;
   girando(1);
   try{
-    const r = await api('lab', {entrada:x.e, maxn:x.m, av:x.a, tp:x.t, familia:x.fam||null, indice:x.ind||null, tfs:x.tfs,
-      dir:x.dir?+x.dir:null, desde:x.desde||null, hasta:x.hasta||null, fuente:x.fuente||null, regla:x.regla||'base', op:!LOP});
+    const r = await api('lab', Object.assign(labParams(), {op:!LOP}));
     if(LCARGA!==k) return;                               // ya se pidio otra combinacion
     LCARGA = '';
     if(!r.ok){ toast(r.msg||'Error'); return; }
@@ -764,10 +766,91 @@ function vLab(){
       <div class="card"><h3>Por mes y dirección</h3>${labTabla(G('mes'),k=>MESES[+k.slice(5)-1].slice(0,3)+' '+k.slice(0,4),(a,b)=>a.k<b.k?-1:1)}<div style="height:10px"></div>${labTabla(G('dir'),k=>k==='1'?'▲ Compra':'▼ Venta')}</div>
     </div>`;
   }
+  h += cuTarjeta();
   h += `<div class="card" style="margin-top:14px"><h3>Todas las combinaciones <span class="r">${seg('',[['r','Resultado'],['ef','Efectividad'],['pe','$ por escalera']],x.orden,"labN.bind(null,'orden')")}</span></h3>${labRanking(R)}</div>`;
   h += `<div class="card" style="margin-top:14px"><h3>Últimos setups <span class="r mute" style="font-size:12px">con esta combinación</span></h3>${labUlt(R.ult)}</div>`;
   h += `<div class="nota">Cada setup se calcula por separado con $${rs} de riesgo${rs!==100?` (el servidor calcula a $100 y aquí se escala ×${fr.toFixed(2)}, sin redondear lotes)`:''}, sin la regla de una escalera por índice, así que los totales son mayores que en la demo; sirve para comparar combinaciones. A = hasta el 15-oct, B = desde el 16-oct. Horas de Costa Rica.</div></div>`;
   $('vista').innerHTML = h;
+}
+// ---------------------------------------------------------------- 2.12.1: Simular mi cuenta
+// Usa las escaleras de la combinacion y filtros elegidos (lab_lista), en orden de tiempo:
+// una escalera por indice, maximo N a la vez, riesgo en % del balance o monto fijo. Sin lote minimo ni spread.
+let CU = null, CUK = '', CUCARGA = false;
+const cuClave = () => labClave()+'|'+JSON.stringify(S.lab.cu);
+const fechaCR = t => new Date((t-360)*60000).toISOString().slice(0,10);
+function cuSet(k,v){ const c=S.lab.cu; if(k==='modo'){ c.modo=v; if(v==='pct'&&c.val>100) c.val=30; } else if(k==='max') c.max=+v; else { v=+v; if(!(v>0)) { toast('Pon un número mayor que 0'); pintar(); return; } c[k]= k==='val'&&c.modo==='pct'?Math.min(100,v):Math.min(v,1e7); } guardar(); pintar(); }
+function cuSim(L, cap, modo, val, max, desde){
+  let bal=cap, ab=[], n=0, sl=0, pico=cap, dd=0, ddp=0, minb=cap, quema=null; const curva=[];
+  const cerrarHasta = t => { ab.sort((a,b)=>a[0]-b[0]); while(ab.length && ab[0][0]<=t){ const a=ab.shift(); bal+=a[2]; if(bal>pico) pico=bal; if(pico-bal>dd){ dd=pico-bal; } if(pico>0 && (pico-bal)/pico>ddp) ddp=(pico-bal)/pico; if(bal<minb) minb=bal; curva.push([a[0],bal]); } };
+  for(const [t,ind,mi,res,mot] of L){
+    if(t<desde) continue;
+    if(!curva.length) curva.push([t,bal]);
+    cerrarHasta(t);
+    const R = modo==='pct' ? bal*val/100 : val;
+    if(bal<R || bal<1){ if(!ab.length && quema===null) quema=t; continue; }
+    if(ab.length>=max || ab.some(a=>a[1]===ind)) continue;
+    ab.push([t+(+mi||0), ind, (+res)*R/100]); n++; if(mot==='S') sl++;
+  }
+  cerrarHasta(Infinity);
+  return {fin:bal, n, sl, dd, ddp, minb, quema, curva};
+}
+async function cuCorrer(){
+  const k=cuClave(); if(CUCARGA) return; CUCARGA=true; girando(1);
+  try{
+    const r=await api('lab', Object.assign(labParams(), {lista:true}));
+    if(!r.ok){ toast(r.msg||'Error'); return; }
+    const L=r.lista||[], c=S.lab.cu;
+    if(!L.length){ CU={k, vacio:true}; pintar(); return; }
+    const tot=cuSim(L,c.cap,c.modo,c.val,c.max,-Infinity);
+    const meses=[...new Set(L.map(x=>fechaCR(x[0]).slice(0,7)))];
+    const porMes=meses.map(m=>{ const [y,mm]=m.split('-').map(Number); const d=Date.UTC(y,mm-1,1,6)/60000; return Object.assign({m}, cuSim(L,c.cap,c.modo,c.val,c.max,d)); });
+    CU={k, tot, porMes, n:L.length};
+    pintar();
+  }catch(e){ if(e!=='sesión') toast('Sin conexión: '+e); }
+  finally{ CUCARGA=false; girando(-1); }
+}
+function cuCurva(curva, cap){
+  if(!curva||curva.length<2) return '<div class="empty">Sin datos</div>';
+  let pts=curva; if(pts.length>500){ const k=Math.ceil(pts.length/500); pts=pts.filter((p,i)=>i%k===0||i===pts.length-1); }
+  const W=600,H=220,P=56, vs=pts.map(p=>p[1]), mx=Math.max(cap,...vs), mn=Math.min(0,...vs), rg=(mx-mn)||1;
+  const t0=pts[0][0], t1=pts[pts.length-1][0], tr=(t1-t0)||1;
+  const Y=v=>10+(mx-v)/rg*(H-30), X=t=>P+(t-t0)/tr*(W-P-10);
+  const last=vs[vs.length-1], col=last>=cap?'--blue':'--red';
+  let g=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+  [mx,(mx+mn)/2,mn].forEach(v=>{ g+=`<line x1="${P}" x2="${W-10}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="${P-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${$$(v,0)}</text>`; });
+  g+=`<line x1="${P}" x2="${W-10}" y1="${Y(cap)}" y2="${Y(cap)}" stroke="var(--mute)"/><text x="${W-12}" y="${Y(cap)-4}" text-anchor="end" font-size="10" fill="var(--mute)">capital inicial</text>`;
+  const line=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ');
+  g+=`<path d="${line}" fill="none" stroke="var(${col})" stroke-width="2" stroke-linejoin="round"/>`;
+  g+=`<text x="${P}" y="${H-2}" font-size="11" fill="var(--mute)">${esc(fechaCR(t0).slice(5))}</text><text x="${W-10}" y="${H-2}" text-anchor="end" font-size="11" fill="var(--mute)">${esc(fechaCR(t1).slice(5))} · ${$$(last)}</text>`;
+  return g+`</svg>`;
+}
+function cuTarjeta(){
+  const c=S.lab.cu, k=cuClave(), ok=CU && CU.k===k;
+  let h=`<div class="card" style="margin-top:14px"><h3>Simular mi cuenta <span class="r mute" style="font-size:12px">con esta combinación y filtros</span></h3>
+    <div class="lctl">
+      <div class="g"><span>Capital inicial ($)</span><input type="number" min="1" step="1" value="${c.cap}" style="width:110px" onchange="cuSet('cap',this.value)"></div>
+      <div class="g"><span>Riesgo por escalera</span>${seg('',[['pct','% del balance'],['fijo','Monto fijo']],c.modo,"cuSet.bind(null,'modo')")}</div>
+      <div class="g"><span>${c.modo==='pct'?'% del balance':'Monto fijo ($)'}</span><input type="number" min="0.1" step="any" value="${c.val}" style="width:110px" onchange="cuSet('val',this.value)"></div>
+      <div class="g"><span>Escaleras a la vez</span>${seg('',[1,2,3,4].map(n=>[String(n),String(n)]),String(c.max),"cuSet.bind(null,'max')")}</div>
+    </div>
+    <div class="acts" style="justify-content:flex-start"><button class="btn p" onclick="cuCorrer()" ${CUCARGA?'disabled':''}>${CUCARGA?'Simulando…':(ok?'Volver a simular':'Simular')}</button></div>`;
+  if(!ok){ h+=`<div class="nota">Toca Simular. Arranca con el capital que pongas y sigue las escaleras en orden de tiempo: una por índice y como máximo ${c.max} a la vez.</div></div>`; return h; }
+  if(CU.vacio){ return h+`<div class="empty">No hay escaleras con estos filtros y esta combinación.</div></div>`; }
+  const T=CU.tot, cl2=v=>v>=c.cap?'pos':'neg';
+  h+=`<div class="grid k6" style="margin-top:10px">
+    ${kpi('Balance final', $$(T.fin), cl2(T.fin), `empezó con ${$$(c.cap)} · ${sg(T.fin-c.cap)}`)}
+    ${kpi('Escaleras', T.n, '', `${T.sl} SL · de ${CU.n} posibles`)}
+    ${kpi('Peor caída', '−'+$$(T.dd), 'neg', `${(T.ddp*100).toFixed(0)}% desde el máximo`)}
+    ${kpi('Lo más bajo', $$(T.minb), T.minb<c.cap*0.5?'neg':'', T.quema!==null?`<span class="neg">se quemó el ${esc(fechaCR(T.quema).slice(5))}</span>`:'no se quemó')}
+  </div>
+  <div style="margin-top:12px">${cuCurva(T.curva, c.cap)}</div>`;
+  const q=CU.porMes.filter(r=>r.quema!==null).length;
+  h+=`<h3 style="margin-top:14px;font-size:15px">Empezando cada mes con ${$$(c.cap)} <span class="r mute" style="font-size:12px">se quemó en ${q} de ${CU.porMes.length}</span></h3>
+    <div class="tw"><table><thead><tr><th>Empieza</th><th class="n">Final</th><th class="n">Lo más bajo</th><th class="n">Peor caída</th><th class="n">SL</th><th>Estado</th></tr></thead><tbody>
+    ${CU.porMes.map(r=>`<tr><td>${MESES[+r.m.slice(5)-1].slice(0,3)} ${r.m.slice(0,4)}</td><td class="n ${cl2(r.fin)}">${$$(r.fin)}</td><td class="n">${$$(r.minb)}</td><td class="n neg">−${$$(r.dd)}</td><td class="n">${r.sl}</td><td>${r.quema!==null?`<span class="badge b-r">Se quemó ${esc(fechaCR(r.quema).slice(5))}</span>`:'<span class="badge b-ok">Sigue</span>'}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="nota">«Se quemó» = el balance quedó por debajo del riesgo de una escalera y ya no pudo abrir otra. Con % del balance el riesgo baja solo después de un SL. No incluye lote mínimo ni spread: en cuentas chicas la realidad da algo menos (el lote mínimo de 0.01 hace que las ganancias rápidas sean menores). Las escaleras que siguen abiertas no se cuentan.</div></div>`;
+  return h;
 }
 function labN(k,v){ S.lab[k] = (k==='orden') ? v : +v; guardar(); pintar(); }
 function durTxt(m){ if(m==null) return '—'; m=+m; return m<60 ? m+' min' : (m/60).toFixed(m<600?1:0)+' h'; }
@@ -1190,7 +1273,31 @@ function cfgUsar(id){
 }
 function cfgVolver(){ CV='inicio'; CE=null; vCfg(); window.scrollTo(0,0); }
 function cb(a,b){ return JSON.stringify(a)!==JSON.stringify(b) ? '<span class="cb">cambió</span>' : ''; }
-function stp(lbl, val, fnm, fnp){ return `<div class="stp"><span>${lbl}</span><span class="c"><button aria-label="Bajar ${lbl}" onclick="${fnm}">−</button><b>${val}</b><button aria-label="Subir ${lbl}" onclick="${fnp}">+</button></span></div>`; }
+function stp(lbl, val, fnm, fnp, ed){
+  const b = ed ? `<b role="button" tabindex="0" title="Toca para escribir el valor" style="cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px" onclick="stpEsc('${ed}')">${val}</b>` : `<b>${val}</b>`;
+  return `<div class="stp"><span>${lbl}</span><span class="c"><button aria-label="Bajar ${lbl}" onclick="${fnm}">−</button>${b}<button aria-label="Subir ${lbl}" onclick="${fnp}">+</button></span></div>`; }
+// 2.12.1: valores que se pueden escribir (toca el número)
+const clampN=(v,a,b)=>Math.min(b,Math.max(a,v));
+const STP_ED = {
+  fijo:   ['Monto fijo por escalera ($)', ()=>CE.riesgo.fijo, v=>{ CE.riesgo.fijo=clampN(Math.round(v*100)/100,1,100000); }],
+  pct:    ['% del balance', ()=>CE.riesgo.pct, v=>{ CE.riesgo.pct=clampN(Math.round(v*10)/10,1,100); }],
+  lim:    ['Riesgo total máximo ($)', ()=>CE.limites.lim, v=>{ CE.limites.lim=clampN(Math.round(v*100)/100,1,100000); }],
+  rvF:    ['Monto fijo de la familia ($)', ()=>CE.perfiles[CP].rv, v=>{ CE.perfiles[CP].rv=clampN(Math.round(v*100)/100,1,100000); }],
+  rvP:    ['% del balance de la familia', ()=>CE.perfiles[CP].rv, v=>{ CE.perfiles[CP].rv=clampN(Math.round(v*10)/10,1,100); }],
+  tp:     ['TP (% del Fibo)', ()=>CE.perfiles[CP].tp, v=>{ CE.perfiles[CP].tp=clampN(Math.round(v),1,99); }],
+  ddFrom: ['TP x DD: desde un peor DD de ($)', ()=>CE.perfiles[CP].ddFrom, v=>{ CE.perfiles[CP].ddFrom=clampN(Math.round(v*100)/100,0,100000); }],
+};
+function stpEsc(k){
+  const e=STP_ED[k]; if(!e) return;
+  modal(`<h3>${e[0]}</h3><div class="fld"><input id="stpV" type="number" inputmode="decimal" step="any" value="${+e[1]()}"></div>
+    <div class="acts"><button class="btn" onclick="cerrar()">Cancelar</button><button class="btn p" onclick="stpOk('${k}')">Aplicar</button></div>`);
+  setTimeout(()=>{ const i=$('stpV'); if(i){ i.focus(); i.select(); i.onkeydown=ev=>{ if(ev.key==='Enter') stpOk(k); }; } },50);
+}
+function stpOk(k){
+  const t=String(($('stpV')||{}).value||'').replace(',','.').trim(), v=+t;
+  if(t===''||!isFinite(v)) return toast('Escribe un número');
+  cerrar(); STP_ED[k][2](v); vCfg();
+}
 function vCfgEditar(c){
   if(!CE.perfiles[CP].fam){ const j=CE.perfiles.findIndex(x=>x.fam); if(j>=0) CP=j; }
   const p=CE.perfiles[CP], q=CB.perfiles[CP], r=CE.riesgo, rb=CB.riesgo;
@@ -1208,7 +1315,7 @@ function vCfgEditar(c){
   <div class="card"><h3>Entrada automática ${cb(p.ent,q.ent)}</h3><div class="ops">${ENT_TX.map((t,i)=>`<button class="op ${p.ent===i?'on':''}" onclick="cfgP('ent',${i})">${t}</button>`).join('')}</div></div>
   <div class="card"><h3>Stop loss (SL) ${cb(p.sl,q.sl)}</h3><div class="ops">${SL_OP.map(([v,t])=>`<button class="op ${Math.abs(p.sl-v)<1e-6?'on':''}" onclick="cfgP('sl',${v})">${t}</button>`).join('')}</div></div>
   <div class="card"><h3>Take profit y entradas ${cb([p.tp,p.maxN,p.minN],[q.tp,q.maxN,q.minN])}</h3>
-    ${stp('TP (% del Fibo)', (+p.tp).toFixed(0)+'%', "cfgN('tp',-1,1,99)", "cfgN('tp',1,1,99)")}
+    ${stp('TP (% del Fibo)', (+p.tp).toFixed(0)+'%', "cfgN('tp',-1,1,99)", "cfgN('tp',1,1,99)", 'tp')}
     ${stp('Entradas máximas', p.maxN, "cfgN('maxN',-1,1,40)", "cfgN('maxN',1,1,40)")}
     ${stp('Entradas mínimas', p.minN, "cfgN('minN',-1,1,"+p.maxN+")", "cfgN('minN',1,1,"+p.maxN+")")}
   </div>
@@ -1217,13 +1324,13 @@ function vCfgEditar(c){
   <div class="card"><h3>Every Trade (ET) ${cb([p.et,p.dd,p.ddFrom,p.ddX],[q.et,q.dd,q.ddFrom,q.ddX])}</h3>
     <div class="ops">${[1,2,0].map(v=>`<button class="op ${p.et===v?'on':''}" onclick="cfgP('et',${v})">${ET_TX[v]}</button>`).join('')}</div>
     <div class="row"><div class="tx"><b>TP según el peor DD</b><span>Desde un peor DD de ${$$(p.ddFrom)} cierra en ${p.ddX}× ese DD.</span></div><button class="sw ${p.dd?'on':''}" onclick="cfgP('dd',${!p.dd})"></button></div>
-    ${p.dd?stp('Desde peor DD de', $$(p.ddFrom,0), "cfgN('ddFrom',-5,0,1000)", "cfgN('ddFrom',5,0,1000)")+stp('Cierra en × peor DD', (+p.ddX).toFixed(2), "cfgN('ddX',-0.05,0.05,5)", "cfgN('ddX',0.05,0.05,5)"):''}
+    ${p.dd?stp('Desde peor DD de', $$(p.ddFrom,0), "cfgN('ddFrom',-5,0,1000)", "cfgN('ddFrom',5,0,1000)", 'ddFrom')+stp('Cierra en × peor DD', (+p.ddX).toFixed(2), "cfgN('ddX',-0.05,0.05,5)", "cfgN('ddX',0.05,0.05,5)"):''}
   </div>
   ${cfgCardsPerfil(c)}
   <div class="card"><h3>Riesgo por escalera ${cb(r,rb)} <span class="r mute" style="font-size:12px">vale para toda la cuenta</span></h3>
     <div class="row"><div class="tx"><b>Usar el capital total de la cuenta</b><span>Cada escalera nueva arriesga el balance × %.</span></div><button class="sw ${r.capital?'on':''}" onclick="cfgR('capital',${!r.capital})"></button></div>
-    ${stp('% del balance', (+r.pct).toFixed(0)+'%', "cfgRN('pct',-5,1,100)", "cfgRN('pct',5,1,100)")}
-    ${stp('Monto fijo', $$(+r.fijo,0), "cfgRN('fijo',-5,5,100000)", "cfgRN('fijo',5,5,100000)")}
+    ${stp('% del balance', (+r.pct).toFixed(+r.pct%1?1:0)+'%', "cfgRN('pct',-5,1,100)", "cfgRN('pct',5,1,100)", 'pct')}
+    ${stp('Monto fijo', $$(+r.fijo,+r.fijo%1?2:0), "cfgRN('fijo',-5,5,100000)", "cfgRN('fijo',5,5,100000)", 'fijo')}
     <div class="aviso" style="background:color-mix(in srgb,var(--blue) 12%,transparent)">${r.capital?`Con balance ${$$(c.balance)} la próxima escalera arriesgaría <b>${$$(c.balance*r.pct/100)}</b>. Si apagas el interruptor vuelve a <b>${$$(+r.fijo)}</b> fijos.`:`La próxima escalera arriesgaría <b>${$$(+r.fijo)}</b>.`}</div>
   </div>
   ${cfgCardsExt(c)}
@@ -1251,7 +1358,7 @@ function cfgCardsExt(c){
   const av=cfgAvisos(c);
   const sw=(lbl,sub,k,v,fn)=>`<div class="row"><div class="tx"><b>${lbl}</b>${sub?`<span>${sub}</span>`:''}</div><button class="sw ${v?'on':''}" onclick="${fn}('${k}',${!v})"></button></div>`;
   return `<div class="card"><h3>Límites ${cb(L,Lb)}</h3>${sinDato(t.L)}
-    ${r.capital?`<div class="mute" style="font-size:13px">Con capital total el límite total es automático: riesgo × máximo de escaleras.</div>`:stp('Riesgo total máximo', $$(L.lim,0), "cfgLN('lim',-25,5,100000)", "cfgLN('lim',25,5,100000)")}
+    ${r.capital?`<div class="mute" style="font-size:13px">Con capital total el límite total es automático: riesgo × máximo de escaleras.</div>`:stp('Riesgo total máximo', $$(L.lim,+L.lim%1?2:0), "cfgLN('lim',-5,5,100000)", "cfgLN('lim',5,5,100000)", 'lim')}
     ${stp('Máximo de escaleras a la vez', L.maxEsc, "cfgLN('maxEsc',-1,1,10)", "cfgLN('maxEsc',1,1,10)")}
     <div class="mute" style="font-size:13px">Límite de pérdida diaria de esta cuenta: <b>−${$$((D&&D.ajustes)?limiteDe(c.cuenta,CE.riesgo):0,0)}</b>${autoDe(c.cuenta)?' (automático: '+autoDe(c.cuenta)+' × riesgo)':(pctDe(c.cuenta)?' ('+pctDe(c.cuenta)+'% del balance)':'')} (se cambia en En uso ahora)</div>
     ${av.map(a=>`<div class="aviso">${a}</div>`).join('')}
@@ -1283,8 +1390,8 @@ function cfgCardsPerfil(c){
   const estim = rm===1 ? +p.rv : (rm===2 ? bal*p.rv/100 : 0);
   return `<div class="card"><h3>Riesgo de ${esc(p.fam)} ${cb([p.rm,p.rv],[q.rm,q.rv])}</h3>
     <div class="ops">${[[0,'El de la cuenta'],[1,'Monto fijo'],[2,'% del balance']].map(([v,t])=>`<button class="op ${rm===v?'on':''}" onclick="cfgRm(${v})">${t}</button>`).join('')}</div>
-    ${rm===1?stp('Monto fijo de '+esc(p.fam), $$(+p.rv,0), "cfgN('rv',-5,1,100000)", "cfgN('rv',5,1,100000)"):''}
-    ${rm===2?stp('% del balance de '+esc(p.fam), (+p.rv).toFixed(0)+'%', "cfgN('rv',-1,1,100)", "cfgN('rv',1,1,100)"):''}
+    ${rm===1?stp('Monto fijo de '+esc(p.fam), $$(+p.rv,+p.rv%1?2:0), "cfgN('rv',-5,1,100000)", "cfgN('rv',5,1,100000)", 'rvF'):''}
+    ${rm===2?stp('% del balance de '+esc(p.fam), (+p.rv).toFixed(+p.rv%1?1:0)+'%', "cfgN('rv',-1,1,100)", "cfgN('rv',1,1,100)", 'rvP'):''}
     <div class="aviso" style="background:color-mix(in srgb,var(--blue) 12%,transparent)">${rm===0?'Usa el riesgo por escalera de la cuenta (más abajo).':`La próxima escalera de ${esc(p.fam)} arriesgaría <b>${$$(estim)}</b>${rm===2?` (balance ${$$(bal)})`:''}, sin importar el riesgo de la cuenta.`}</div>
     ${estim>0&&estim<20?'<div class="nota">Con riesgos bajos, el lote mínimo del broker puede hacer que una escalera arriesgue más de lo que pusiste. El microlote ayuda; revisa el riesgo del primer aviso de la escalera.</div>':''}${nota}</div>
   <div class="card"><h3>Dirección y horario de ${esc(p.fam)} ${cb([p.dir,p.hIni,p.hFin,p.dias],[q.dir,q.hIni,q.hFin,q.dias])}</h3>
