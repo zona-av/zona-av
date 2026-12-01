@@ -196,7 +196,7 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.11.0';
+const APP_VER = '2.12.0';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const VERS = {ESCALERA:'1.9.6', ESCANER:'1.9.6', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
 const TABS = [['dash','Dashboard','◧'],['est','Estadísticas','▤'],['lab','Laboratorio','⚗'],['lic','Licencias','⚿'],['cfg','Configuración','☰'],['aj','Ajustes','⚙']];
@@ -213,6 +213,7 @@ const LAB_DEMO = {e:1, m:5, a:1, t:40, fam:'FlipX', ind:'', tfs:['M1','M2','M3',
 S.lab = Object.assign(JSON.parse(JSON.stringify(LAB_DEMO)), {orden:'r', todas:false, riesgo:100}, (S.lab && typeof S.lab==='object') ? S.lab : {});
 if(!Array.isArray(S.lab.tfs)) S.lab.tfs=[];
 if(!(+S.lab.riesgo>0)) S.lab.riesgo=100;
+if(!S.lab.regla) S.lab.regla='base';
 function leer(){ try{ return JSON.parse(localStorage.getItem('zav')||'{}'); }catch(e){ return {}; } }
 function guardar(){ try{ const o=Object.assign({},S); delete o.selLic; localStorage.setItem('zav',JSON.stringify(o)); }catch(e){} }
 function tokG(){ try{ return localStorage.getItem('zavtok')||''; }catch(e){ return S._t||''; } }
@@ -661,19 +662,24 @@ function grafico(E){
 let LB = null, LOP = null, LCARGA = '';                 // ultimo resumen, opciones de filtros, clave en curso
 const L_ENT = ['EMA30','EMA50','EMA100','0 del Fibo'], L_AV = ['AV1 (−0.38)','AV2 (−0.68)','AV3 (−1.0)'], L_AVC = ['AV1','AV2','AV3'];
 const L_MOT = {T:'TP', S:'SL', a:'Abierta'};
-function labClave(){ const x=S.lab; return JSON.stringify([x.e,x.m,x.a,x.t,x.fam,x.ind,x.tfs.slice().sort(),x.dir,x.desde,x.hasta,x.fuente]); }
+// 2.12.0: regla de toques del Laboratorio (base = la de los EAs; las demas se simularon hasta M15)
+const L_REGLAS = [['base','Actual (la de los EAs)'],['r4','r4']];
+const L_REGLA_TX = {base:'ToquesCore 1.8.0, la misma que usan la Escalera y el Escáner.',
+  r4:'Una ruptura en contra con cuerpo solo reinicia el conteo si el cierre pasa la EMA50. Simulada de M1 a M15.'};
+function labClave(){ const x=S.lab; return JSON.stringify([x.e,x.m,x.a,x.t,x.fam,x.ind,x.tfs.slice().sort(),x.dir,x.desde,x.hasta,x.fuente,x.regla||'base']); }
 function labNom(e,m,a,t){ return `${L_ENT[e]} · ${m} ent. · ${L_AVC[a]} · TP ${t}`; }
 function labSet(k,v){ S.lab[k]=v; if(k==='fam' && S.lab.ind && LOP && !LOP.ind.some(x=>x[0]===v && x[1]===S.lab.ind)) S.lab.ind=''; guardar(); pintar(); }
 function labTf(tf){ const a=S.lab.tfs, i=a.indexOf(tf); if(tf==='') S.lab.tfs=[]; else if(i>=0) a.splice(i,1); else a.push(tf); guardar(); pintar(); }
 function labCombo(e,m,a,t){ Object.assign(S.lab,{e,m,a,t}); guardar(); pintar(); window.scrollTo(0,0); }
-function labDemo(){ Object.assign(S.lab, JSON.parse(JSON.stringify(LAB_DEMO))); guardar(); pintar(); }
+function labDemo(){ Object.assign(S.lab, JSON.parse(JSON.stringify(LAB_DEMO)), {regla:'base'}); guardar(); pintar(); }
+function labRegla(v){ S.lab.regla=v; if(v!=='base') S.lab.tfs=S.lab.tfs.filter(t=>tfMin(t)<=15); guardar(); pintar(); }
 async function labCargar(){
   const k = labClave(); if(LCARGA===k) return; LCARGA = k;
   const x = S.lab;
   girando(1);
   try{
     const r = await api('lab', {entrada:x.e, maxn:x.m, av:x.a, tp:x.t, familia:x.fam||null, indice:x.ind||null, tfs:x.tfs,
-      dir:x.dir?+x.dir:null, desde:x.desde||null, hasta:x.hasta||null, fuente:x.fuente||null, op:!LOP});
+      dir:x.dir?+x.dir:null, desde:x.desde||null, hasta:x.hasta||null, fuente:x.fuente||null, regla:x.regla||'base', op:!LOP});
     if(LCARGA!==k) return;                               // ya se pidio otra combinacion
     LCARGA = '';
     if(!r.ok){ toast(r.msg||'Error'); return; }
@@ -704,13 +710,16 @@ function vLab(){
   // ---- controles
   const fams = LOP ? [...new Set(LOP.ind.map(i=>i[0]))] : ['FlipX','FX Vol','FiboX','PainX','GainX'];
   const inds = LOP ? LOP.ind.filter(i=>!x.fam || i[0]===x.fam).map(i=>i[1]) : [];
-  const tfs = LOP ? LOP.tf.slice().sort((a,b)=>tfMin(a)-tfMin(b)) : ['M1','M2','M3','M4','M5','M6','M10','M12','M15','M20','M30','H1','H2','H3','H4'];
+  const rg = x.regla||'base', RG = (LOP&&LOP.reglas)||{};
+  let tfs = LOP ? LOP.tf.slice().sort((a,b)=>tfMin(a)-tfMin(b)) : ['M1','M2','M3','M4','M5','M6','M10','M12','M15','M20','M30','H1','H2','H3','H4'];
+  if(rg!=='base') tfs = tfs.filter(t=>tfMin(t)<=15);
   const sel = (id,ops,v,t) => `<select class="${v?'on':''}" onchange="labSet('${id}',this.value)"><option value="">${t}</option>${ops.map(o=>`<option value="${esc(o[0])}" ${String(o[0])===String(v)?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
-  const esDemo = labClave()===JSON.stringify([1,5,1,40,'FlipX','',['M1','M2','M3','M4'],'','','','']);
+  const esDemo = labClave()===JSON.stringify([1,5,1,40,'FlipX','',['M1','M2','M3','M4'],'','','','','base']);
   const rs = +x.riesgo>0 ? +x.riesgo : 100, fr = rs/100;
   const nfil = (x.fam?1:0)+(x.ind?1:0)+(x.tfs.length?1:0)+(x.dir?1:0)+(x.desde?1:0)+(x.hasta?1:0)+(x.fuente?1:0);
-  let h = `<div class="card"><h3>Combinación <span class="r">${rs!==100?`<span class="badge b-y">Riesgo $${rs}</span>`:''}<button class="btn" onclick="labLimpiar()" ${nfil?'':'disabled'} title="Deja todos los filtros en blanco">Limpiar${nfil?' ('+nfil+')':''}</button>${esDemo?'<span class="badge b-ok">Configuración de la demo</span>':`<button class="btn" onclick="labDemo()">Volver a la demo</button>`}</span></h3>
+  let h = `<div class="card"><h3>Combinación <span class="r">${rg!=='base'?`<span class="badge b-y">Regla ${esc(rg)}</span>`:''}${rs!==100?`<span class="badge b-y">Riesgo $${rs}</span>`:''}<button class="btn" onclick="labLimpiar()" ${nfil?'':'disabled'} title="Deja todos los filtros en blanco">Limpiar${nfil?' ('+nfil+')':''}</button>${esDemo?'<span class="badge b-ok">Configuración de la demo</span>':`<button class="btn" onclick="labDemo()">Volver a la demo</button>`}</span></h3>
     <div class="lctl">
+      <div class="g"><span>Reglas de toques</span>${seg('',L_REGLAS.filter(([v])=>v==='base'||!LOP||RG[v]).map(([v,t])=>[v,t]),rg,"labRegla")}</div>
       <div class="g"><span>Dónde entrar</span>${seg('',L_ENT.map((n,i)=>[i,n]),x.e,"labN.bind(null,'e')")}</div>
       <div class="g"><span>Entradas máximas</span>${seg('',[3,4,5,6].map(n=>[n,String(n)]),x.m,"labN.bind(null,'m')")}</div>
       <div class="g"><span>Gestionar hasta (nivel del SL)</span>${seg('',L_AV.map((n,i)=>[i,n]),x.a,"labN.bind(null,'a')")}</div>
@@ -725,6 +734,7 @@ function vLab(){
       <input type="date" value="${esc(x.desde)}" min="${LOP?LOP.desde:''}" max="${LOP?LOP.hasta:''}" onchange="labSet('desde',this.value)" title="Desde" class="${x.desde?'on':''}">
       <input type="date" value="${esc(x.hasta)}" min="${LOP?LOP.desde:''}" max="${LOP?LOP.hasta:''}" onchange="labSet('hasta',this.value)" title="Hasta" class="${x.hasta?'on':''}">
     </div>
+    <div class="nota" style="margin:0 0 8px">${esc(L_REGLA_TX[rg]||'')}</div>
     <div class="chips"><button class="chip ${x.tfs.length?'':'on'}" onclick="labTf('')">Todas las TF</button>${tfs.map(t=>`<button class="chip ${x.tfs.indexOf(t)>=0?'on':''}" onclick="labTf('${t}')">${t}</button>`).join('')}</div>
   </div>`;
   if(!LB){ $('vista').innerHTML = h + `<div class="card empty" style="margin-top:14px">Calculando…</div>`; return; }
