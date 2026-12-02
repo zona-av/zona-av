@@ -109,6 +109,7 @@ tr:last-child td{border-bottom:0}
 .lctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 18px}
 .lctl .g{display:grid;gap:5px}.lctl .g>span{font-size:12px;color:var(--mute)}
 .lctl .seg{flex-wrap:wrap}
+.lctl .g:first-child .seg{display:flex}.lctl .g:first-child .seg button{flex:1;text-align:center}
 .chips{display:flex;gap:5px;flex-wrap:wrap}
 .chip{border:1px solid var(--line);background:var(--card2);color:var(--mute);border-radius:99px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer}
 .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -196,7 +197,7 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.12.1';
+const APP_VER = '2.12.2';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const VERS = {ESCALERA:'1.9.6', ESCANER:'1.9.6', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
 const TABS = [['dash','Dashboard','◧'],['est','Estadísticas','▤'],['lab','Laboratorio','⚗'],['lic','Licencias','⚿'],['cfg','Configuración','☰'],['aj','Ajustes','⚙']];
@@ -664,7 +665,7 @@ let LB = null, LOP = null, LCARGA = '';                 // ultimo resumen, opcio
 const L_ENT = ['EMA30','EMA50','EMA100','0 del Fibo'], L_AV = ['AV1 (−0.38)','AV2 (−0.68)','AV3 (−1.0)'], L_AVC = ['AV1','AV2','AV3'];
 const L_MOT = {T:'TP', S:'SL', a:'Abierta'};
 // 2.12.0: regla de toques del Laboratorio (base = la de los EAs; las demas se simularon hasta M15)
-const L_REGLAS = [['base','Actual (la de los EAs)'],['r4','r4']];
+const L_REGLAS = [['base','Actual (la de los EAs)'],['r4','R4']];
 const L_REGLA_TX = {base:'ToquesCore 1.8.0, la misma que usan la Escalera y el Escáner.',
   r4:'Una ruptura en contra con cuerpo solo reinicia el conteo si el cierre pasa la EMA50. Simulada de M1 a M15.'};
 function labClave(){ const x=S.lab; return JSON.stringify([x.e,x.m,x.a,x.t,x.fam,x.ind,x.tfs.slice().sort(),x.dir,x.desde,x.hasta,x.fuente,x.regla||'base']); }
@@ -719,7 +720,7 @@ function vLab(){
   const esDemo = labClave()===JSON.stringify([1,5,1,40,'FlipX','',['M1','M2','M3','M4'],'','','','','base']);
   const rs = +x.riesgo>0 ? +x.riesgo : 100, fr = rs/100;
   const nfil = (x.fam?1:0)+(x.ind?1:0)+(x.tfs.length?1:0)+(x.dir?1:0)+(x.desde?1:0)+(x.hasta?1:0)+(x.fuente?1:0);
-  let h = `<div class="card"><h3>Combinación <span class="r">${rg!=='base'?`<span class="badge b-y">Regla ${esc(rg)}</span>`:''}${rs!==100?`<span class="badge b-y">Riesgo $${rs}</span>`:''}<button class="btn" onclick="labLimpiar()" ${nfil?'':'disabled'} title="Deja todos los filtros en blanco">Limpiar${nfil?' ('+nfil+')':''}</button>${esDemo?'<span class="badge b-ok">Configuración de la demo</span>':`<button class="btn" onclick="labDemo()">Volver a la demo</button>`}</span></h3>
+  let h = `<div class="card"><h3>Combinación <span class="r">${rg!=='base'?`<span class="badge b-y">Regla ${esc(rg.toUpperCase())}</span>`:''}${rs!==100?`<span class="badge b-y">Riesgo $${rs}</span>`:''}<button class="btn" onclick="labLimpiar()" ${nfil?'':'disabled'} title="Deja todos los filtros en blanco">Limpiar${nfil?' ('+nfil+')':''}</button>${esDemo?'<span class="badge b-ok">Configuración de la demo</span>':`<button class="btn" onclick="labDemo()">Volver a la demo</button>`}</span></h3>
     <div class="lctl">
       <div class="g"><span>Reglas de toques</span>${seg('',L_REGLAS.filter(([v])=>v==='base'||!LOP||RG[v]).map(([v,t])=>[v,t]),rg,"labRegla")}</div>
       <div class="g"><span>Dónde entrar</span>${seg('',L_ENT.map((n,i)=>[i,n]),x.e,"labN.bind(null,'e')")}</div>
