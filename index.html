@@ -64,7 +64,7 @@ tr:last-child td{border-bottom:0}
 .cd.sel{outline:2px solid var(--txt)}
 .chips2{display:flex;gap:2px;background:color-mix(in srgb,var(--blue) 12%,var(--card2));border-radius:8px;padding:6px 4px}
 .chips2 div{padding:0 10px;text-align:center;font-size:11px;color:var(--mute);line-height:1.3;font-weight:400}.chips2 b{display:block;font-size:13px;color:var(--txt)}
-.yr{display:grid;grid-template-columns:52px repeat(13,minmax(64px,1fr));gap:5px;min-width:960px}
+.yr{display:grid;grid-template-columns:46px repeat(13,minmax(52px,1fr));gap:4px;min-width:740px}
 .yr .h{font-size:12px;color:var(--mute);text-align:center;font-weight:600}.yr .y{font-weight:700;display:flex;align-items:center}
 .ym{border:1px solid var(--line);border-radius:9px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--card2);color:var(--mute)}
 .ym b{font-size:15px;font-variant-numeric:tabular-nums}.ym span{font-size:11px;color:var(--mute)}
@@ -575,12 +575,12 @@ function resumenDash(Eall){
   const racha=(arr,f)=>{let b=0,x=0;arr.forEach(v=>{x=f(v)?x+1:0;if(x>b)b=x;});return b;};
   const dv={};E.forEach(e=>dv[e[12]]=(dv[e[12]]||0)+e[10]); const dl=Object.keys(dv).sort().map(k=>dv[k]);
   let act=0;for(let i=E.length-1;i>=0&&E[i][10]>0;i--)act++;
-  const w=E.slice().sort((a,b)=>a[10]-b[10]).slice(0,5);
+  const w=E.filter(e=>e[10]<0).sort((a,b)=>a[10]-b[10]).slice(0,5);
   h+=`<div class="grid three" style="margin-top:14px">
    <div class="card"><h3>Riesgo</h3><div class="st2"><div>Peor caída<b class="${dd?'neg':''}">${$$(-dd)}</b>${esc(ddF||'—')}</div><div>Caída actual<b class="${pk-c>0?'neg':''}">${$$(-(pk-c))}</b>desde el máximo</div></div><div class="nota">Sobre el resultado acumulado, sin depósitos ni retiros.</div></div>
    <div class="card"><h3>Rachas</h3><div class="st2"><div>Ganadas seguidas<b class="pos">${racha(E.map(e=>e[10]),v=>v>0)}</b>mejor · ahora ${act}</div><div>Perdidas seguidas<b class="neg">${racha(E.map(e=>e[10]),v=>v<=0)}</b>peor</div></div>
      <div class="st2" style="margin-top:10px"><div>Días ganadores seguidos<b class="pos">${racha(dl,v=>v>0)}</b></div><div>Días perdedores seguidos<b class="neg">${racha(dl,v=>v<0)}</b></div></div></div>
-   <div class="card"><h3>Peores escaleras</h3>${w.map(e=>`<div class="kv"><span>${esc(e[12].slice(5))} · ${esc(e[2])} · ${e[5]} ent.</span><b class="${cl(e[10])}">${sg(e[10])}</b></div>`).join('')}</div></div>`;
+   <div class="card"><h3>Peores escaleras</h3>${w.map(e=>`<div class="kv"><span>${esc(e[12].slice(5))} · ${esc(e[2])} · ${e[5]} ent.</span><b class="${cl(e[10])}">${sg(e[10])}</b></div>`).join('')||'<div class="empty">Ninguna escalera perdió en este periodo.</div>'}</div></div>`;
   return h;
 }
 function dibujarCurva(){
@@ -604,9 +604,9 @@ function anual(dias){
   let h=`<h3>Rendimiento anual <span class="r mute" style="font-size:12px">toca un mes para verlo en el calendario</span></h3><div class="tw"><div class="yr"><div></div>`+['ene','feb','mar','abr','may','jun','jul','ago','sept','oct','nov','dic','Año'].map(x=>`<div class="h">${x}</div>`).join('');
   yrs.forEach(y=>{ h+=`<div class="y">${y}</div>`;
     for(let i=1;i<=12;i++){ const k=y+'-'+String(i).padStart(2,'0'), x=M[k], b=x?baseDe(dias,k):null;
-      h+= x ? `<div class="ym ${x.r>=0?'gan':'per'}" onclick="irMes('${k}')"><b>${md==='usd'?sg(x.r,0):(b?pcTx(x.r/b*100):'—')}</b><span>${x.n} escaleras</span></div>` : `<div class="ym">–</div>`; }
+      h+= x ? `<div class="ym ${x.r>=0?'gan':'per'}" onclick="irMes('${k}')"><b>${md==='usd'?sg(x.r,0):(b?pcTx(x.r/b*100):'—')}</b><span>${x.n} esc.</span></div>` : `<div class="ym">–</div>`; }
     const x=Y[y], b=baseDe(dias,y);
-    h+=`<div class="ym tot ${x.r>=0?'gan':'per'}"><b>${md==='usd'?sg(x.r,0):(b?pcTx(x.r/b*100):'—')}</b><span>${x.n} escaleras</span></div>`; });
+    h+=`<div class="ym tot ${x.r>=0?'gan':'per'}"><b>${md==='usd'?sg(x.r,0):(b?pcTx(x.r/b*100):'—')}</b><span>${x.n} esc.</span></div>`; });
   return h+`</div></div><div class="nota">El % es el resultado entre el balance al empezar el mes (o el año); depósitos y retiros no cuentan. Antes del ${esc(Object.keys(dias).filter(k=>!dias[k].h).sort()[0]||'—')} los datos vienen del historial de MT5 (solo el resultado por día).</div>`;
 }
 function irMes(k){ S.mes=k; S.dia=''; guardar(); pintar(); setTimeout(()=>{ const c=document.querySelector('.cal'); if(c) c.closest('.card').scrollIntoView({behavior:'smooth',block:'start'}); },60); }
@@ -991,6 +991,8 @@ async function cuTodas(){
 }
 const cuTxCfg = c => `${$$(c.cap,0)} · ${c.modo==='pct'?c.val+'% del balance':$$(c.val,0)+' fijo'} · ${c.max} a la vez`+(c.lmodo&&c.lmodo!=='off'?` · límite diario ${c.lmodo==='fijo'?'−'+$$(c.lval,0):c.lmodo==='xr'?'−'+c.lval+'× riesgo':'−'+c.lval+'% del balance'}`:'');
 function hace(iso){ const m=Math.round((Date.now()-new Date(iso).getTime())/60000); return m<1?'hace un momento':m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} d`; }
+// 2.13.1: el Lab en vivo agrega setups a cada rato; solo avisar si el calculo tiene mas de 6 h
+const cuViejo = () => !!(CT && CT.nuevo && CT.calc && Date.now()-new Date(CT.calc).getTime() > 6*3600e3);
 function cuBloque(){
   const c=S.lab.cu, k=cuLlave();
   if(!CT || CT.k!==k){ if(!CTLEE) cuLeer(); }
@@ -998,7 +1000,7 @@ function cuBloque(){
   const calc = CTPROG!==null;
   let st;
   if(calc) st = `<span class="badge b-y">Calculando ${CTPROG}/8…</span>`;
-  else if(ok && CT.hay && CT.hechos>=CT.total) st = `<span class="badge b-ok">Calculado ${esc(hace(CT.calc))}</span>`+(CT.nuevo?` <span class="badge b-y">Hay datos nuevos: vuelve a calcular</span>`:'');
+  else if(ok && CT.hay && CT.hechos>=CT.total) st = `<span class="badge b-ok">Calculado ${esc(hace(CT.calc))}</span>`+(cuViejo()?` <span class="badge b-y">Hay datos nuevos: vuelve a calcular</span>`:'');
   else if(ok && CT.hay) st = `<span class="badge b-y">Incompleto (${CT.hechos}/${CT.total}): calcula otra vez</span>`;
   else if(ok && CT.err) st = `<span class="badge b-r">${esc(CT.err)}</span>`;
   else st = ok ? `<span class="badge b-m">Sin calcular con estos valores</span>` : `<span class="badge b-m">Leyendo…</span>`;
@@ -1012,7 +1014,7 @@ function cuBloque(){
       <div class="g"><span>Límite diario</span>${seg('',L_LIM,lm,"cuSet.bind(null,'lmodo')")}</div>
       ${lm==='off'?'':`<div class="g"><span>${lm==='fijo'?'Pérdida máxima del día ($)':lm==='xr'?'Veces el riesgo de una escalera':'% del balance del inicio del día'}</span><input type="number" min="0.1" step="any" value="${c.lval}" style="width:110px" onchange="cuSet('lval',this.value)"></div>`}
     </div>
-    <div class="acts" style="justify-content:flex-start"><button class="btn p" onclick="cuTodas()" ${calc?'disabled':''}>${calc?'Calculando…':(ok&&CT.hay&&CT.hechos>=CT.total&&!CT.nuevo?'Recalcular en todas':'Calcular mi cuenta en todas')}</button>
+    <div class="acts" style="justify-content:flex-start"><button class="btn p" onclick="cuTodas()" ${calc?'disabled':''}>${calc?'Calculando…':(ok&&CT.hay&&CT.hechos>=CT.total&&!cuViejo()?'Recalcular en todas':'Calcular mi cuenta en todas')}</button>
       <span class="mute" style="font-size:12px;align-self:center">Usa los filtros de arriba. Tarda unos 10 s; queda guardado y no se repite hasta que lo pidas.</span></div>
     <h3 style="margin-top:16px;font-size:14px">Todas las combinaciones <span class="r">${seg('',[['r','Resultado'],['ef','Efectividad'],['pe','$ por escalera']].concat(CT&&CT.hay&&CT.k===cuLlave()?[['cf','Mi final'],['cd','Menor caída'],['cq','Menos quemas']]:[]),S.lab.orden,"labN.bind(null,'orden')")}</span></h3>
     ${LB?labRanking(labEsc(LB, (+S.lab.riesgo>0?+S.lab.riesgo:100)/100)):'<div class="empty">Calculando…</div>'}
@@ -1101,12 +1103,12 @@ function labRanking(R){
   const ab = C.filter(c=>c.ra>0&&c.rb>0).length;
   const quema = m => !m ? '—' : m.quema!==null ? '<span class="badge b-r">Sí</span>' : m.quemados>0 ? `<span class="badge b-y">${m.quemados} de ${m.meses}</span>` : '<span class="badge b-ok">No</span>';
   return `<div class="mute" style="font-size:12px;margin-bottom:6px">${C.length} combinaciones · ${ab} ganan en A y en B · toca una fila para ver su detalle${T?' con mi cuenta':''}</div>
-    <div class="tw"><table><tr><th>#</th><th>Entrada</th><th class="n">Ent.</th><th>AV</th><th class="n">TP</th><th class="n">Esc.</th><th class="n">Efect.</th><th class="n mh">DD medio</th><th class="n mh">SL</th><th class="n">Resultado</th><th class="n mh">$/esc.</th><th class="n mh">A / B</th>${T?'<th class="n">Mi final</th><th class="n mh">Mi caída</th><th class="n">¿Se quema?</th>':''}</tr>` +
+    <div class="tw"><table><tr><th>#</th><th>Entrada</th><th class="n">Ent.</th><th>AV</th><th class="n">TP</th><th class="n">Esc.</th><th class="n">Efect.</th><th class="n mh">DD medio</th><th class="n mh">SL</th><th class="n">Resultado</th>${T?'<th class="n">Mi final</th><th class="n mh">Mi caída</th><th class="n">¿Se quema?</th>':''}<th class="n mh">$/esc.</th><th class="n mh">A / B</th></tr>` +
     ver.map(c=>{ const yo=c.e===x.e&&c.m===x.m&&c.a===x.a&&c.t===x.t, de=c.e===1&&c.m===5&&c.a===1&&c.t===40, m=mi(c);
       return `<tr class="ck ${yo?'sel':''}" onclick="labCombo(${c.e},${c.m},${c.a},${c.t})"><td class="mute">${C.indexOf(c)+1}</td><td>${L_ENT[c.e]}${de?' <span class="badge b-m">demo</span>':''}</td><td class="n">${c.m}</td><td>${L_AVC[c.a]}</td><td class="n">${c.t}</td>
         <td class="n">${c.n}</td><td class="n">${pct(c.g,c.n).toFixed(1)}%</td><td class="n neg mh">${$$(c.dd)}</td><td class="n mh ${c.sl?'neg':''}">${c.sl}</td>
-        <td class="n ${cl(c.r)}"><b>${sg(c.r,0)}</b></td><td class="n mh ${cl(c.r)}">${sg(c.r/c.n)}</td>
-        <td class="n mh">${c.ra>0&&c.rb>0?'✓ ':''}<span class="${cl(c.ra)}">${sg(c.ra,0)}</span> / <span class="${cl(c.rb)}">${sg(c.rb,0)}</span></td>${T?`<td class="n ${m?(m.fin>=cap?'pos':'neg'):''}"><b>${m?$$(m.fin,0):'—'}</b></td><td class="n neg mh">${m?'−'+$$(m.dd,0):'—'}</td><td class="n">${quema(m)}</td>`:''}</tr>`; }).join('') +
+        <td class="n ${cl(c.r)}"><b>${sg(c.r,0)}</b></td>${T?`<td class="n ${m?(m.fin>=cap?'pos':'neg'):''}"><b>${m?$$(m.fin,0):'—'}</b></td><td class="n neg mh">${m?'−'+$$(m.dd,0):'—'}</td><td class="n">${quema(m)}</td>`:''}<td class="n mh ${cl(c.r)}">${sg(c.r/c.n)}</td>
+        <td class="n mh">${c.ra>0&&c.rb>0?'✓ ':''}<span class="${cl(c.ra)}">${sg(c.ra,0)}</span> / <span class="${cl(c.rb)}">${sg(c.rb,0)}</span></td></tr>`; }).join('') +
     `</table></div>` + (C.length>12 ? `<div class="acts"><button class="btn" onclick="S.lab.todas=${!x.todas};guardar();pintar()">${x.todas?'Ver solo las 12 primeras':'Ver las '+C.length}</button></div>` : '');
 }
 function labUlt(U){
