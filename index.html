@@ -197,8 +197,9 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.12.2';
+const APP_VER = '2.13.0';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
+const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
 const VERS = {ESCALERA:'1.9.6', ESCANER:'1.9.6', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
 const TABS = [['dash','Dashboard','◧'],['est','Estadísticas','▤'],['lab','Laboratorio','⚗'],['lic','Licencias','⚿'],['cfg','Configuración','☰'],['aj','Ajustes','⚙']];
 
@@ -216,6 +217,7 @@ if(!Array.isArray(S.lab.tfs)) S.lab.tfs=[];
 if(!(+S.lab.riesgo>0)) S.lab.riesgo=100;
 if(!S.lab.regla) S.lab.regla='base';
 if(!S.lab.cu || typeof S.lab.cu!=='object') S.lab.cu={cap:100, modo:'pct', val:30, max:2};
+if(!S.lab.cu.lmodo) Object.assign(S.lab.cu,{lmodo:'off', lval:2});   // 2.13: limite diario
 function leer(){ try{ return JSON.parse(localStorage.getItem('zav')||'{}'); }catch(e){ return {}; } }
 function guardar(){ try{ const o=Object.assign({},S); delete o.selLic; localStorage.setItem('zav',JSON.stringify(o)); }catch(e){} }
 function tokG(){ try{ return localStorage.getItem('zavtok')||''; }catch(e){ return S._t||''; } }
@@ -252,8 +254,8 @@ function devId(){
   try{ let d=localStorage.getItem('zavdev'); if(!d){ d=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)).replace(/[^A-Za-z0-9-]/g,''); localStorage.setItem('zavdev',d); } return d; }catch(e){ return ''; }
 }
 const MODO = (matchMedia('(display-mode: standalone)').matches || navigator.standalone) ? 'app' : 'web';
-async function api(a, o){
-  const r = await fetch(API, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(Object.assign({a, t:tokG(), dev:devId(), modo:MODO}, o||{}))});
+async function api(a, o, u){
+  const r = await fetch(u||API, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(Object.assign({a, t:tokG(), dev:devId(), modo:MODO}, o||{}))});
   let j; try{ j = await r.json(); }catch(e){ throw 'respuesta inválida ('+r.status+')'; }
   if(j && j.sesion===false){ tokS(''); D=null; verLogin('Tu sesión se cerró (venció, saliste o se cambió el PIN). Entra otra vez.'); throw 'sesión'; }
   return j;
@@ -674,7 +676,7 @@ function labParams(){ const x=S.lab; return {entrada:x.e, maxn:x.m, av:x.a, tp:x
 function labNom(e,m,a,t){ return `${L_ENT[e]} · ${m} ent. · ${L_AVC[a]} · TP ${t}`; }
 function labSet(k,v){ S.lab[k]=v; if(k==='fam' && S.lab.ind && LOP && !LOP.ind.some(x=>x[0]===v && x[1]===S.lab.ind)) S.lab.ind=''; guardar(); pintar(); }
 function labTf(tf){ const a=S.lab.tfs, i=a.indexOf(tf); if(tf==='') S.lab.tfs=[]; else if(i>=0) a.splice(i,1); else a.push(tf); guardar(); pintar(); }
-function labCombo(e,m,a,t){ Object.assign(S.lab,{e,m,a,t}); guardar(); pintar(); window.scrollTo(0,0); }
+function labCombo(e,m,a,t){ Object.assign(S.lab,{e,m,a,t}); CUDET=true; guardar(); pintar(); setTimeout(()=>{ const d=$('cuDet'); if(d) d.scrollIntoView({behavior:'smooth',block:'start'}); },60); }
 function labDemo(){ Object.assign(S.lab, JSON.parse(JSON.stringify(LAB_DEMO)), {regla:'base'}); guardar(); pintar(); }
 function labRegla(v){ S.lab.regla=v; if(v!=='base') S.lab.tfs=S.lab.tfs.filter(t=>tfMin(t)<=15); guardar(); pintar(); }
 async function labCargar(){
@@ -767,28 +769,49 @@ function vLab(){
       <div class="card"><h3>Por mes y dirección</h3>${labTabla(G('mes'),k=>MESES[+k.slice(5)-1].slice(0,3)+' '+k.slice(0,4),(a,b)=>a.k<b.k?-1:1)}<div style="height:10px"></div>${labTabla(G('dir'),k=>k==='1'?'▲ Compra':'▼ Venta')}</div>
     </div>`;
   }
-  h += cuTarjeta();
-  h += `<div class="card" style="margin-top:14px"><h3>Todas las combinaciones <span class="r">${seg('',[['r','Resultado'],['ef','Efectividad'],['pe','$ por escalera']],x.orden,"labN.bind(null,'orden')")}</span></h3>${labRanking(R)}</div>`;
+  h += cuBloque() + (CUDET ? cuTarjeta() : '');
+  h += `<div class="card" style="margin-top:14px"><h3>Todas las combinaciones <span class="r">${seg('',[['r','Resultado'],['ef','Efectividad'],['pe','$ por escalera']].concat(CT&&CT.hay&&CT.k===cuLlave()?[['cf','Mi final'],['cd','Menor caída'],['cq','Menos quemas']]:[]),x.orden,"labN.bind(null,'orden')")}</span></h3>${labRanking(R)}</div>`;
   h += `<div class="card" style="margin-top:14px"><h3>Últimos setups <span class="r mute" style="font-size:12px">con esta combinación</span></h3>${labUlt(R.ult)}</div>`;
   h += `<div class="nota">Cada setup se calcula por separado con $${rs} de riesgo${rs!==100?` (el servidor calcula a $100 y aquí se escala ×${fr.toFixed(2)}, sin redondear lotes)`:''}, sin la regla de una escalera por índice, así que los totales son mayores que en la demo; sirve para comparar combinaciones. A = hasta el 15-oct, B = desde el 16-oct. Horas de Costa Rica.</div></div>`;
   $('vista').innerHTML = h;
 }
-// ---------------------------------------------------------------- 2.12.1: Simular mi cuenta
-// Usa las escaleras de la combinacion y filtros elegidos (lab_lista), en orden de tiempo:
-// una escalera por indice, maximo N a la vez, riesgo en % del balance o monto fijo. Sin lote minimo ni spread.
-let CU = null, CUK = '', CUCARGA = false;
+// ---------------------------------------------------------------- 2.13: Mi cuenta (todas las combinaciones) + detalle
+// Bloque "Mi cuenta": capital, riesgo (% del balance o monto fijo), escaleras a la vez y limite diario.
+// El servidor (funcion "cuenta" + SQL lab_cuenta_calc) simula las 96 combinaciones y guarda el resultado; el celular solo lee 96 filas.
+// El detalle de una combinacion (curva y "empezando cada mes") se calcula aqui con lab_lista, igual que en 2.12.1.
+// Misma logica que zav_sim en SQL (probadas con los mismos datos). Sin lote minimo ni spread.
+let CU = null, CUCARGA = false, CUDET = false;
+let CT = null, CTLEE = false, CTPROG = null;                 // CT = resultados guardados de las 96 combinaciones
 const cuClave = () => labClave()+'|'+JSON.stringify(S.lab.cu);
+const cuLlave = () => JSON.stringify([S.lab.fam,S.lab.ind,S.lab.tfs.slice().sort(),S.lab.dir,S.lab.desde,S.lab.hasta,S.lab.fuente,S.lab.regla||'base',S.lab.cu]);
+const cuParams = () => { const c=S.lab.cu; return Object.assign(labParams(), {cap:c.cap, modo:c.modo, val:c.val, max:c.max, lmodo:c.lmodo, lval:c.lval}); };
 const fechaCR = t => new Date((t-360)*60000).toISOString().slice(0,10);
-function cuSet(k,v){ const c=S.lab.cu; if(k==='modo'){ c.modo=v; if(v==='pct'&&c.val>100) c.val=30; } else if(k==='max') c.max=+v; else { v=+v; if(!(v>0)) { toast('Pon un número mayor que 0'); pintar(); return; } c[k]= k==='val'&&c.modo==='pct'?Math.min(100,v):Math.min(v,1e7); } guardar(); pintar(); }
-function cuSim(L, cap, modo, val, max, desde){
+const L_LIM = [['off','Sin límite'],['fijo','Monto fijo'],['xr','× riesgo'],['pct','% del balance']];
+function cuSet(k,v){
+  const c=S.lab.cu;
+  if(k==='modo'){ c.modo=v; if(v==='pct'&&c.val>100) c.val=30; }
+  else if(k==='lmodo'){ c.lmodo=v; if(v!=='off'&&!(c.lval>0)) c.lval=2; if(v==='pct'&&c.lval>100) c.lval=10; }
+  else if(k==='max') c.max=+v;
+  else { v=+v; if(!(v>0)){ toast('Pon un número mayor que 0'); pintar(); return; }
+    if(k==='val') c.val = c.modo==='pct'?Math.min(100,v):Math.min(v,1e7);
+    else if(k==='lval') c.lval = c.lmodo==='pct'?Math.min(100,v):Math.min(v,1e7);
+    else c[k]=Math.min(v,1e7); }
+  guardar(); pintar();
+}
+function cuSim(L, cap, modo, val, max, desde, lmodo, lval){
   let bal=cap, ab=[], n=0, sl=0, pico=cap, dd=0, ddp=0, minb=cap, quema=null; const curva=[];
-  const cerrarHasta = t => { ab.sort((a,b)=>a[0]-b[0]); while(ab.length && ab[0][0]<=t){ const a=ab.shift(); bal+=a[2]; if(bal>pico) pico=bal; if(pico-bal>dd){ dd=pico-bal; } if(pico>0 && (pico-bal)/pico>ddp) ddp=(pico-bal)/pico; if(bal<minb) minb=bal; curva.push([a[0],bal]); } };
+  let dia=null, diaP=0, diaIni=cap;
+  const cerrarHasta = t => { ab.sort((a,b)=>a[0]-b[0]); while(ab.length && ab[0][0]<=t){ const a=ab.shift();
+    const d=Math.floor((a[0]-360)/1440); if(dia!==d){ dia=d; diaP=0; diaIni=bal; }
+    bal+=a[2]; diaP+=a[2]; if(bal>pico) pico=bal; if(pico-bal>dd){ dd=pico-bal; } if(pico>0 && (pico-bal)/pico>ddp) ddp=(pico-bal)/pico; if(bal<minb) minb=bal; curva.push([a[0],bal]); } };
   for(const [t,ind,mi,res,mot] of L){
     if(t<desde) continue;
     if(!curva.length) curva.push([t,bal]);
     cerrarHasta(t);
+    const d=Math.floor((t-360)/1440); if(dia!==d){ dia=d; diaP=0; diaIni=bal; }
     const R = modo==='pct' ? bal*val/100 : val;
     if(bal<R || bal<1){ if(!ab.length && quema===null) quema=t; continue; }
+    if(lmodo && lmodo!=='off' && lval>0){ const lim = lmodo==='fijo'?lval : lmodo==='xr'?lval*R : lmodo==='pct'?diaIni*lval/100 : 0; if(lim>0 && diaP<=-lim) continue; }
     if(ab.length>=max || ab.some(a=>a[1]===ind)) continue;
     ab.push([t+(+mi||0), ind, (+res)*R/100]); n++; if(mot==='S') sl++;
   }
@@ -799,16 +822,68 @@ async function cuCorrer(){
   const k=cuClave(); if(CUCARGA) return; CUCARGA=true; girando(1);
   try{
     const r=await api('lab', Object.assign(labParams(), {lista:true}));
-    if(!r.ok){ toast(r.msg||'Error'); return; }
+    if(!r.ok){ toast(r.msg||'Error'); CU={k, err:true}; pintar(); return; }
     const L=r.lista||[], c=S.lab.cu;
     if(!L.length){ CU={k, vacio:true}; pintar(); return; }
-    const tot=cuSim(L,c.cap,c.modo,c.val,c.max,-Infinity);
+    const tot=cuSim(L,c.cap,c.modo,c.val,c.max,-Infinity,c.lmodo,c.lval);
     const meses=[...new Set(L.map(x=>fechaCR(x[0]).slice(0,7)))];
-    const porMes=meses.map(m=>{ const [y,mm]=m.split('-').map(Number); const d=Date.UTC(y,mm-1,1,6)/60000; return Object.assign({m}, cuSim(L,c.cap,c.modo,c.val,c.max,d)); });
+    const porMes=meses.map(m=>{ const [y,mm]=m.split('-').map(Number); const d=Date.UTC(y,mm-1,1,6)/60000; return Object.assign({m}, cuSim(L,c.cap,c.modo,c.val,c.max,d,c.lmodo,c.lval)); });
     CU={k, tot, porMes, n:L.length};
     pintar();
+  }catch(e){ if(e!=='sesión'){ toast('Sin conexión: '+e); CU={k, err:true}; } }
+  finally{ CUCARGA=false; girando(-1); if(S.tab==='lab' && CUDET && (!CU || CU.k!==cuClave())) setTimeout(cuCorrer,0); }
+}
+// resultados guardados de las 96 combinaciones (lectura barata)
+async function cuLeer(){
+  const k=cuLlave(); if(CTLEE) return; CTLEE=true;
+  try{
+    const r=await api('res', cuParams(), API_CU);
+    if(!r.ok){ CT={k, hay:false, err:r.msg||'Error'}; return; }
+    if(!r.hay){ CT={k, hay:false}; }
+    else { const F={}; (r.filas||[]).forEach(f=>{ F[f[0]+'|'+f[1]+'|'+f[2]+'|'+f[3]]={n:f[4],sl:f[5],fin:f[6],dd:f[7],ddp:f[8],minb:f[9],quema:f[10],meses:f[11],quemados:f[12]}; });
+      CT={k, hay:true, F, hechos:r.hechos, total:r.total, calc:r.calc, nuevo:r.nuevo}; }
+  }catch(e){ if(e!=='sesión') CT={k, hay:false, err:String(e)}; }
+  finally{ CTLEE=false; if(S.tab==='lab') pintar(); }
+}
+async function cuTodas(){
+  if(CTPROG!==null) return; CTPROG=0; pintar(); girando(1);
+  const k=cuLlave();
+  try{
+    for(let l=0;l<8;l++){
+      const r=await api('calc', Object.assign(cuParams(), {lote:l}), API_CU);
+      if(!r.ok){ toast(r.msg||'Error'); break; }
+      CTPROG=l+1; pintar();
+    }
   }catch(e){ if(e!=='sesión') toast('Sin conexión: '+e); }
-  finally{ CUCARGA=false; girando(-1); }
+  finally{ CTPROG=null; girando(-1); }
+  CT=null; if(cuLlave()===k) cuLeer(); else pintar();
+}
+const cuTxCfg = c => `${$$(c.cap,0)} · ${c.modo==='pct'?c.val+'% del balance':$$(c.val,0)+' fijo'} · ${c.max} a la vez`+(c.lmodo&&c.lmodo!=='off'?` · límite diario ${c.lmodo==='fijo'?'−'+$$(c.lval,0):c.lmodo==='xr'?'−'+c.lval+'× riesgo':'−'+c.lval+'% del balance'}`:'');
+function hace(iso){ const m=Math.round((Date.now()-new Date(iso).getTime())/60000); return m<1?'hace un momento':m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} d`; }
+function cuBloque(){
+  const c=S.lab.cu, k=cuLlave();
+  if(!CT || CT.k!==k){ if(!CTLEE) cuLeer(); }
+  const ok = CT && CT.k===k;
+  const calc = CTPROG!==null;
+  let st;
+  if(calc) st = `<span class="badge b-y">Calculando ${CTPROG}/8…</span>`;
+  else if(ok && CT.hay && CT.hechos>=CT.total) st = `<span class="badge b-ok">Calculado ${esc(hace(CT.calc))}</span>`+(CT.nuevo?` <span class="badge b-y">Hay datos nuevos: vuelve a calcular</span>`:'');
+  else if(ok && CT.hay) st = `<span class="badge b-y">Incompleto (${CT.hechos}/${CT.total}): calcula otra vez</span>`;
+  else if(ok && CT.err) st = `<span class="badge b-r">${esc(CT.err)}</span>`;
+  else st = ok ? `<span class="badge b-m">Sin calcular con estos valores</span>` : `<span class="badge b-m">Leyendo…</span>`;
+  const lm = c.lmodo||'off';
+  return `<div class="card" style="margin-top:14px"><h3>Mi cuenta <span class="r">${st}</span></h3>
+    <div class="lctl">
+      <div class="g"><span>Capital inicial ($)</span><input type="number" min="1" step="1" value="${c.cap}" style="width:110px" onchange="cuSet('cap',this.value)"></div>
+      <div class="g"><span>Riesgo por escalera</span>${seg('',[['pct','% del balance'],['fijo','Monto fijo']],c.modo,"cuSet.bind(null,'modo')")}</div>
+      <div class="g"><span>${c.modo==='pct'?'% del balance':'Monto fijo ($)'}</span><input type="number" min="0.1" step="any" value="${c.val}" style="width:110px" onchange="cuSet('val',this.value)"></div>
+      <div class="g"><span>Escaleras a la vez</span>${seg('',[1,2,3,4].map(n=>[String(n),String(n)]),String(c.max),"cuSet.bind(null,'max')")}</div>
+      <div class="g"><span>Límite diario</span>${seg('',L_LIM,lm,"cuSet.bind(null,'lmodo')")}</div>
+      ${lm==='off'?'':`<div class="g"><span>${lm==='fijo'?'Pérdida máxima del día ($)':lm==='xr'?'Veces el riesgo de una escalera':'% del balance del inicio del día'}</span><input type="number" min="0.1" step="any" value="${c.lval}" style="width:110px" onchange="cuSet('lval',this.value)"></div>`}
+    </div>
+    <div class="acts" style="justify-content:flex-start"><button class="btn p" onclick="cuTodas()" ${calc?'disabled':''}>${calc?'Calculando…':(ok&&CT.hay&&CT.hechos>=CT.total&&!CT.nuevo?'Recalcular en todas':'Calcular mi cuenta en todas')}</button>
+      <span class="mute" style="font-size:12px;align-self:center">Usa los filtros de arriba. Tarda unos 10 s; queda guardado y no se repite hasta que lo pidas.</span></div>
+    <div class="nota">Toca una combinación de la tabla para ver su detalle. «Se quema» = el balance queda por debajo del riesgo de una escalera y ya no puede abrir otra. «Inicios» = empezando cada mes del historial, en cuántos se quemó.</div></div>`;
 }
 function cuCurva(curva, cap){
   if(!curva||curva.length<2) return '<div class="empty">Sin datos</div>';
@@ -826,16 +901,12 @@ function cuCurva(curva, cap){
   return g+`</svg>`;
 }
 function cuTarjeta(){
-  const c=S.lab.cu, k=cuClave(), ok=CU && CU.k===k;
-  let h=`<div class="card" style="margin-top:14px"><h3>Simular mi cuenta <span class="r mute" style="font-size:12px">con esta combinación y filtros</span></h3>
-    <div class="lctl">
-      <div class="g"><span>Capital inicial ($)</span><input type="number" min="1" step="1" value="${c.cap}" style="width:110px" onchange="cuSet('cap',this.value)"></div>
-      <div class="g"><span>Riesgo por escalera</span>${seg('',[['pct','% del balance'],['fijo','Monto fijo']],c.modo,"cuSet.bind(null,'modo')")}</div>
-      <div class="g"><span>${c.modo==='pct'?'% del balance':'Monto fijo ($)'}</span><input type="number" min="0.1" step="any" value="${c.val}" style="width:110px" onchange="cuSet('val',this.value)"></div>
-      <div class="g"><span>Escaleras a la vez</span>${seg('',[1,2,3,4].map(n=>[String(n),String(n)]),String(c.max),"cuSet.bind(null,'max')")}</div>
-    </div>
-    <div class="acts" style="justify-content:flex-start"><button class="btn p" onclick="cuCorrer()" ${CUCARGA?'disabled':''}>${CUCARGA?'Simulando…':(ok?'Volver a simular':'Simular')}</button></div>`;
-  if(!ok){ h+=`<div class="nota">Toca Simular. Arranca con el capital que pongas y sigue las escaleras en orden de tiempo: una por índice y como máximo ${c.max} a la vez.</div></div>`; return h; }
+  const c=S.lab.cu, k=cuClave(), ok=CU && CU.k===k, x=S.lab;
+  if(!ok && !CUCARGA){ setTimeout(cuCorrer,0); }
+  let h=`<div class="card" id="cuDet" style="margin-top:14px"><h3>Detalle: ${esc(labNom(x.e,x.m,x.a,x.t))} <span class="r"><button class="btn" onclick="CUDET=false;pintar()">Cerrar</button></span></h3>
+    <div class="mute" style="font-size:12px;margin-bottom:8px">Con mi cuenta: ${esc(cuTxCfg(c))}</div>`;
+  if(!ok){ return h+`<div class="empty">${CUCARGA?'Simulando…':'Preparando…'}</div></div>`; }
+  if(CU.err){ return h+`<div class="empty">No se pudo simular. <button class="btn" onclick="CU=null;pintar()">Reintentar</button></div></div>`; }
   if(CU.vacio){ return h+`<div class="empty">No hay escaleras con estos filtros y esta combinación.</div></div>`; }
   const T=CU.tot, cl2=v=>v>=c.cap?'pos':'neg';
   h+=`<div class="grid k6" style="margin-top:10px">
@@ -850,7 +921,7 @@ function cuTarjeta(){
     <div class="tw"><table><thead><tr><th>Empieza</th><th class="n">Final</th><th class="n">Lo más bajo</th><th class="n">Peor caída</th><th class="n">SL</th><th>Estado</th></tr></thead><tbody>
     ${CU.porMes.map(r=>`<tr><td>${MESES[+r.m.slice(5)-1].slice(0,3)} ${r.m.slice(0,4)}</td><td class="n ${cl2(r.fin)}">${$$(r.fin)}</td><td class="n">${$$(r.minb)}</td><td class="n neg">−${$$(r.dd)}</td><td class="n">${r.sl}</td><td>${r.quema!==null?`<span class="badge b-r">Se quemó ${esc(fechaCR(r.quema).slice(5))}</span>`:'<span class="badge b-ok">Sigue</span>'}</td></tr>`).join('')}
     </tbody></table></div>
-    <div class="nota">«Se quemó» = el balance quedó por debajo del riesgo de una escalera y ya no pudo abrir otra. Con % del balance el riesgo baja solo después de un SL. No incluye lote mínimo ni spread: en cuentas chicas la realidad da algo menos (el lote mínimo de 0.01 hace que las ganancias rápidas sean menores). Las escaleras que siguen abiertas no se cuentan.</div></div>`;
+    <div class="nota">No incluye lote mínimo ni spread: en cuentas chicas la realidad da algo menos (el lote mínimo de 0.01 hace que las ganancias rápidas sean menores). Con % del balance el riesgo baja solo después de un SL. Las escaleras que siguen abiertas no se cuentan.</div></div>`;
   return h;
 }
 function labN(k,v){ S.lab[k] = (k==='orden') ? v : +v; guardar(); pintar(); }
@@ -883,18 +954,25 @@ function labTabla(rows,nom,orden){
 }
 function labRanking(R){
   const x = S.lab, C = (R.combos||[]).slice();
+  const T = (CT && CT.hay && CT.k===cuLlave()) ? CT.F : null, cap = S.lab.cu.cap;
+  const mi = c => T ? T[c.e+'|'+c.m+'|'+c.a+'|'+c.t] : null;
   const v = c => x.orden==='ef' ? c.g/c.n + c.r/1e7 : x.orden==='pe' ? c.r/c.n : c.r;
-  C.sort((a,b)=>v(b)-v(a));
+  const qv = c => { const m=mi(c); return m ? (m.quema!==null?1e6:0)+m.quemados*1e3 - m.fin/1e3 : 1e9; };
+  if(T && x.orden==='cf') C.sort((a,b)=>(mi(b)?mi(b).fin:-1e12)-(mi(a)?mi(a).fin:-1e12));
+  else if(T && x.orden==='cd') C.sort((a,b)=>(mi(a)?mi(a).dd:1e12)-(mi(b)?mi(b).dd:1e12));
+  else if(T && x.orden==='cq') C.sort((a,b)=>qv(a)-qv(b));
+  else C.sort((a,b)=>v(b)-v(a));
   if(!C.length) return '<div class="empty">Sin datos</div>';
   const ver = x.todas ? C : C.slice(0,12);
   const ab = C.filter(c=>c.ra>0&&c.rb>0).length;
-  return `<div class="mute" style="font-size:12px;margin-bottom:6px">${C.length} combinaciones · ${ab} ganan en A y en B · toca una fila para elegirla</div>
-    <div class="tw"><table><tr><th>#</th><th>Entrada</th><th class="n">Ent.</th><th>AV</th><th class="n">TP</th><th class="n">Esc.</th><th class="n">Efect.</th><th class="n mh">DD medio</th><th class="n mh">SL</th><th class="n">Resultado</th><th class="n mh">$/esc.</th><th class="n mh">A / B</th></tr>` +
-    ver.map(c=>{ const yo=c.e===x.e&&c.m===x.m&&c.a===x.a&&c.t===x.t, de=c.e===1&&c.m===5&&c.a===1&&c.t===40;
+  const quema = m => !m ? '—' : m.quema!==null ? '<span class="badge b-r">Sí</span>' : m.quemados>0 ? `<span class="badge b-y">${m.quemados} de ${m.meses}</span>` : '<span class="badge b-ok">No</span>';
+  return `<div class="mute" style="font-size:12px;margin-bottom:6px">${C.length} combinaciones · ${ab} ganan en A y en B · toca una fila para ver su detalle${T?' con mi cuenta':''}</div>
+    <div class="tw"><table><tr><th>#</th><th>Entrada</th><th class="n">Ent.</th><th>AV</th><th class="n">TP</th><th class="n">Esc.</th><th class="n">Efect.</th><th class="n mh">DD medio</th><th class="n mh">SL</th><th class="n">Resultado</th><th class="n mh">$/esc.</th><th class="n mh">A / B</th>${T?'<th class="n">Mi final</th><th class="n mh">Mi caída</th><th class="n">¿Se quema?</th>':''}</tr>` +
+    ver.map(c=>{ const yo=c.e===x.e&&c.m===x.m&&c.a===x.a&&c.t===x.t, de=c.e===1&&c.m===5&&c.a===1&&c.t===40, m=mi(c);
       return `<tr class="ck ${yo?'sel':''}" onclick="labCombo(${c.e},${c.m},${c.a},${c.t})"><td class="mute">${C.indexOf(c)+1}</td><td>${L_ENT[c.e]}${de?' <span class="badge b-m">demo</span>':''}</td><td class="n">${c.m}</td><td>${L_AVC[c.a]}</td><td class="n">${c.t}</td>
         <td class="n">${c.n}</td><td class="n">${pct(c.g,c.n).toFixed(1)}%</td><td class="n neg mh">${$$(c.dd)}</td><td class="n mh ${c.sl?'neg':''}">${c.sl}</td>
         <td class="n ${cl(c.r)}"><b>${sg(c.r,0)}</b></td><td class="n mh ${cl(c.r)}">${sg(c.r/c.n)}</td>
-        <td class="n mh">${c.ra>0&&c.rb>0?'✓ ':''}<span class="${cl(c.ra)}">${sg(c.ra,0)}</span> / <span class="${cl(c.rb)}">${sg(c.rb,0)}</span></td></tr>`; }).join('') +
+        <td class="n mh">${c.ra>0&&c.rb>0?'✓ ':''}<span class="${cl(c.ra)}">${sg(c.ra,0)}</span> / <span class="${cl(c.rb)}">${sg(c.rb,0)}</span></td>${T?`<td class="n ${m?(m.fin>=cap?'pos':'neg'):''}"><b>${m?$$(m.fin,0):'—'}</b></td><td class="n neg mh">${m?'−'+$$(m.dd,0):'—'}</td><td class="n">${quema(m)}</td>`:''}</tr>`; }).join('') +
     `</table></div>` + (C.length>12 ? `<div class="acts"><button class="btn" onclick="S.lab.todas=${!x.todas};guardar();pintar()">${x.todas?'Ver solo las 12 primeras':'Ver las '+C.length}</button></div>` : '');
 }
 function labUlt(U){
