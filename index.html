@@ -112,6 +112,7 @@ tr:last-child td{border-bottom:0}
 .seg{display:inline-flex;background:var(--card2);border-radius:8px;padding:3px;gap:2px}
 .seg button{border:0;background:none;padding:5px 10px;border-radius:6px;cursor:pointer;color:var(--mute);font-size:12px;font-weight:600}
 .seg button.on{background:var(--card);color:var(--txt);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.seg.sm button{padding:4px 9px;font-size:11px}.seg button:disabled{cursor:default;opacity:.85}
 .bar{height:16px;border-radius:4px;display:inline-block;vertical-align:middle}
 .badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;white-space:nowrap}
 .b-ok{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
@@ -238,10 +239,10 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.13.1';
+const APP_VER = '2.14.0';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
-const VERS = {ESCALERA:'1.9.6', ESCANER:'1.9.6', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
+const VERS = {ESCALERA:'2.1.0', ESCANER:'2.1.0', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
 const TABS = [['dash','Dashboard','◧'],['est','Estadísticas','▤'],['lab','Laboratorio','⚗'],['lic','Licencias','⚿'],['cfg','Configuración','☰'],['aj','Ajustes','⚙']];
 
 // ---------------------------------------------------------------- estado
@@ -422,15 +423,16 @@ async function cargar(recien, silencioso){
     const r = await api('datos');
     if(!r.ok){ toast(r.msg||'Error'); return; }
     D = r;
-    if(D.rol!=='lab' && !HIST && !HISTC) histCargar();
+    if(D.rol==='admin' && !HIST && !HISTC) histCargar();
     if(D.rol==='lab' && S.tab!=='lab') S.tab='lab';
+    if(!tabsVis().some(t=>t[0]===S.tab)) S.tab=tabsVis()[0][0];
     $('login').style.display='none'; $('app').style.display='flex';
     const cs = D.cuentas.map(c=>c.cuenta);
     if(!S.cta || cs.indexOf(S.cta)<0) S.cta = cs[0]||'';
-    $('selCta').innerHTML = cs.map(c=>{ const x=D.cuentas.find(k=>k.cuenta===c); return `<option value="${c}" ${c===S.cta?'selected':''}>${c} · ${esc(x.modo)}</option>`; }).join('') || '<option>Sin reportes</option>';
+    $('selCta').innerHTML = cs.map(c=>{ const x=D.cuentas.find(k=>k.cuenta===c); return `<option value="${c}" ${c===S.cta?'selected':''}>${c} · ${esc(x.modo)}${x.dueno?' · '+esc(x.dueno):''}</option>`; }).join('') || '<option>Sin reportes</option>';
     if(silencioso) ANIM=false;
     pintar(); ANIM=true;
-    if(recien && D.rol!=='lab' && pkSoporta() && !marca('zavpk')) ofrecerHuella();
+    if(recien && D.rol==='admin' && pkSoporta() && !marca('zavpk')) ofrecerHuella();
   }catch(e){ if(e==='sesión') return; if(!D) verLogin('Sin conexión: '+e); else toast('Sin conexión: '+e); }
 }
 setInterval(()=>{ if(D && !LOCKED && !document.hidden && !$('modal').innerHTML && !(S.tab==='cfg' && CV!=='inicio')) cargar(false,true); }, 60000);
@@ -461,10 +463,19 @@ async function agregarHuella(){
 }
 
 function ir(t){ if(t==='cfg' && S.tab!=='cfg'){ CV='inicio'; CE=null; } S.tab=t; S.selLic=-1; guardar(); pintar(); window.scrollTo(0,0); }
-function tabsVis(){ return (D && D.rol==='lab') ? TABS.filter(t=>t[0]==='lab') : TABS; }
+// 2.14: usuarios con permisos (rol "user"): solo sus cuentas y lo que el administrador les dio
+const esUsr=()=>!!(D&&D.rol==='user');
+const pVer=k=>!esUsr()||(D.permisos&&D.permisos.ver||[]).includes(k);
+const pCam=k=>!esUsr()||(D.permisos&&D.permisos.cam||[]).includes(k);
+const CFG_K=['modo','riesgo','perfiles','limites','pausa','velas'];
+function tabsVis(){
+  if(D && D.rol==='lab') return TABS.filter(t=>t[0]==='lab');
+  if(esUsr()) return TABS.filter(([k])=> k==='aj' || (k==='dash'&&pVer('dash')) || (k==='est'&&pVer('est')) || (k==='lab'&&pVer('lab')) || (k==='cfg'&&CFG_K.some(pVer)));
+  return TABS;
+}
 function menu(){
   const b = tabsVis().map(([k,n,i])=>`<button class="nb ${S.tab===k?'on':''}" onclick="ir('${k}')"><i>${i}</i>${n}</button>`).join('');
-  $('side').innerHTML = `<div class="logo"><b>AV</b><span>Zona AV</span></div>${b}<div class="foot">Actualizado ${esc(D.ahora.slice(11))}<br>Se refresca cada minuto<br>App v${APP_VER}<br><button class="btn salir" style="margin-top:10px;width:100%" onclick="pedirSalir()">⏻ Salir</button></div>`;
+  $('side').innerHTML = `<div class="logo"><b>AV</b><span>Zona AV</span></div>${b}<div class="foot">Actualizado ${esc(D.ahora.slice(11))}<br>Se refresca cada minuto<br>App v${APP_VER}${esUsr()?'<br>'+esc(D.nombre||''):''}<br><button class="btn salir" style="margin-top:10px;width:100%" onclick="pedirSalir()">⏻ Salir</button></div>`;
   $('bot').innerHTML = b;
 }
 function cta(){ return D.cuentas.find(c=>c.cuenta===S.cta) || null; }
@@ -474,10 +485,11 @@ function pintar(){
   if(!D) return;
   const inv = D.rol==='lab';
   if(inv) S.tab='lab';
+  if(!tabsVis().some(t=>t[0]===S.tab)) S.tab=tabsVis()[0][0];
   $('vista').classList.toggle('an', ANIM);
   menu();
   $('titulo').textContent = TABS.find(t=>t[0]===S.tab)[1];
-  $('bPausa').innerHTML = (!inv && S.tab==='cfg') ? (D.ajustes.pausa
+  $('bPausa').innerHTML = (!inv && !esUsr() && S.tab==='cfg') ? (D.ajustes.pausa
     ? `<button class="btn p" style="font-size:12px;padding:6px 10px" onclick="aj({pausa:false})">▶ Reanudar todas</button>`
     : `<button class="btn d" style="font-size:12px;padding:6px 10px" onclick="pausarTodas()">⏸ Pausar todas</button>`) : '';
   const c = cta();
@@ -1222,7 +1234,9 @@ function cerrar(){ $('modal').innerHTML=''; }
 
 // ---------------------------------------------------------------- AJUSTES
 // 2.13.1: Ajustes por secciones (General, Seguridad, Invitados, Accesos, Datos y cuentas)
-const AJS=[['general','General'],['seguridad','Seguridad'],['invitados','Invitados'],['accesos','Accesos'],['datos','Datos y cuentas']];
+const AJS=[['general','General'],['seguridad','Seguridad'],['invitados','Invitados'],['usuarios','Usuarios'],['accesos','Accesos'],['datos','Datos y cuentas']];
+const AJS_U=[['general','General'],['acceso','Mi acceso']];
+const ajsVis=()=>esUsr()?AJS_U:AJS;
 function ajSec(k){ S.ajSec=k; guardar(); vAj(); }
 function ajSet(k,v){ S[k]=v; if(k!=='bitQ') S.bitN=20; guardar(); vAj(); }
 function estInv(g){ if(!g.vence) return ['Sin vencimiento','b-ok']; const d=Math.round((pd(g.vence)-pd(D.ahora.slice(0,10)))/864e5); return d<0?['Vencido','b-r']:d<=7?['Vence en '+d+' día'+(d===1?'':'s'),'b-y']:['Activo','b-ok']; }
@@ -1231,13 +1245,13 @@ async function invMas30(i){
   try{ const r=await api('invitado_editar',{id:g.id, nombre:g.nombre, vence:ymd(base)}); if(!r.ok){ toast(r.msg||'No se pudo'); return; } D.invitados=r.invitados; vAj(); toast('Vence el '+ymd(base)); }catch(e){ if(e!=='sesión') toast('Sin conexión'); }
 }
 function vAj(){
-  const a=D.ajustes, L=D.llaves||[], sec=AJS.some(x=>x[0]===S.ajSec)?S.ajSec:'general';
-  if(!BIT || Date.now()-BITT>=60000) setTimeout(bitCargar,0);
+  const a=D.ajustes, L=D.llaves||[], sec=ajsVis().some(x=>x[0]===S.ajSec)?S.ajSec:'general';
+  if(!esUsr() && (!BIT || Date.now()-BITT>=60000)) setTimeout(bitCargar,0);
   const nI=(D.invitados||[]).length;
   let h='';
   if(sec==='general') h=`<h3>General</h3>
     <div class="row"><div class="tx"><b>Tema</b><span>Sistema sigue el modo de tu teléfono o PC</span></div>${seg('t',[['oscuro','Oscuro'],['claro','Claro'],['sistema','Sistema']],S.tema,'setTema')}</div>
-    <div class="row"><div class="tx"><b>Vista al abrir</b><span>Pestaña que se muestra primero en este dispositivo</span></div>${seg('',[['dash','Dashboard'],['est','Estadísticas'],['lab','Laboratorio'],['cfg','Configuración']],S.inicio||'dash',"ajSet.bind(null,'inicio')")}</div>
+    <div class="row"><div class="tx"><b>Vista al abrir</b><span>Pestaña que se muestra primero en este dispositivo</span></div>${seg('',[['dash','Dashboard'],['est','Estadísticas'],['lab','Laboratorio'],['cfg','Configuración']].filter(x=>tabsVis().some(t=>t[0]===x[0])),S.inicio||'dash',"ajSet.bind(null,'inicio')")}</div>
     <div class="row"><div class="tx"><b>Moneda y hora</b><span>USD · Costa Rica (UTC-6). El calendario y los accesos usan esta hora.</span></div></div>
     <div class="row"><div class="tx"><b>Versión de la app</b><span>${esc(APP_VER)}</span></div></div>`;
   if(sec==='seguridad') h=`<h3>Seguridad</h3>
@@ -1251,6 +1265,13 @@ function vAj(){
   if(sec==='invitados') h=`<h3>Invitados <span class="r"><button class="btn p" onclick="formInv(-1)">+ Nuevo invitado</button></span></h3>
     <div class="mute" style="font-size:13px;margin-bottom:6px">Solo ven el Laboratorio, con su propio PIN. No ven tus cuentas, escaleras, licencias ni ajustes.</div>
     ${(D.invitados||[]).map((g,i)=>{ const [t,c]=estInv(g); return `<div class="row"><span class="av">${esc(String(g.nombre).split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase())}</span><div class="tx"><b>${esc(g.nombre)} <span class="badge ${c}">${t}</span></b><span>${g.vence?'Vence '+esc(g.vence):'Sin vencimiento'} · último uso ${esc(g.uso||'—')}</span></div><button class="btn" onclick="invMas30(${i})">+30 días</button><button class="btn" onclick="formInv(${i})">Editar</button><button class="btn d" onclick="quitarInv(${i})" aria-label="Quitar">✕</button></div>`; }).join('')||'<div class="empty">Ningún invitado todavía. Crea uno para compartir solo el Laboratorio.</div>'}`;
+  if(sec==='acceso') h=`<h3>Mi acceso</h3>
+    <div class="row"><div class="tx"><b>${esc(D.nombre||'')}</b><span>Cuenta(s) ${esc((D.cuentas||[]).map(c=>c.cuenta).join(', ')||'—')}. Ves y cambias solo lo que Fernando te habilitó.</span></div></div>
+    <div class="row"><div class="tx"><b>Cambiar PIN</b><span>Al cambiarlo, entra con el PIN nuevo la próxima vez.</span></div><button class="btn" onclick="formPin()">Cambiar</button></div>
+    <div class="row"><div class="tx"><b>Cerrar sesión</b><span>En este dispositivo</span></div><button class="btn d" onclick="salir()">Salir</button></div>`;
+  if(sec==='usuarios') h=`<h3>Usuarios <span class="r"><button class="btn p" onclick="formUsr(-1)">+ Nuevo usuario</button></span></h3>
+    <div class="mute" style="font-size:13px;margin-bottom:6px">Ven y cambian solo sus cuentas, con su propio PIN y los permisos que marques. Sus números no se suman a los tuyos. Si desactivas el usuario o vence su licencia, pierde el acceso.</div>
+    ${(D.usuarios||[]).map((u,i)=>{ const [t,c]=estUsr(u); return `<div class="row"><span class="av">${esc(String(u.nombre).split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase())}</span><div class="tx"><b>${esc(u.nombre)} <span class="badge ${c}">${t}</span></b><span>Cuenta(s) ${esc(u.cuentas.join(', '))} · ${u.vence?'vence '+esc(u.vence):'sin vencimiento'} · último uso ${esc(u.uso||'—')}</span></div><button class="btn" onclick="formUsr(${i})">Editar</button><button class="btn d" onclick="quitarUsr(${i})" aria-label="Quitar">✕</button></div>`; }).join('')||'<div class="empty">Ningún usuario todavía. Crea uno para darle acceso a su cuenta.</div>'}`;
   if(sec==='accesos'){
     if(!BIT) h='<h3>Accesos</h3><div class="empty">Cargando…</div>';
     else {
@@ -1280,7 +1301,7 @@ function vAj(){
     <div class="row"><div class="tx"><b>Escaleras en CSV</b><span>Con el periodo y los filtros de Estadísticas</span></div><button class="btn" onclick="csvEsc()">Descargar</button></div>
     <div class="row"><div class="tx"><b>Licencias en CSV</b><span>Todas las licencias</span></div><button class="btn" onclick="csvLic()">Descargar</button></div>`;
   }
-  $('vista').innerHTML = `<div class="ajw"><nav class="ajn">${AJS.map(([k,t])=>`<button class="${sec===k?'on':''}" onclick="ajSec('${k}')">${t}${k==='invitados'?`<small>${nI}</small>`:''}</button>`).join('')}</nav><div class="card">${h}</div></div>`;
+  $('vista').innerHTML = `<div class="ajw"><nav class="ajn">${ajsVis().map(([k,t])=>`<button class="${sec===k?'on':''}" onclick="ajSec('${k}')">${t}${k==='invitados'?`<small>${nI}</small>`:(k==='usuarios'?`<small>${(D.usuarios||[]).length}</small>`:'')}</button>`).join('')}</nav><div class="card">${h}</div></div>`;
 }
 function bitBuscar(el){ S.bitQ=el.value; S.bitN=20; const p=el.selectionStart; vAj(); const j=$('bitQ'); if(j){ j.focus(); try{ j.setSelectionRange(p,p); }catch(e){} } }
 
@@ -1375,30 +1396,78 @@ function vCfg(){
       ${uso?'<span class="badge b-ok">En uso</span>':`<button class="btn p" onclick="cfgUsar('${fija?x.id:'u'+x.id}')">Usar</button>`}${fija?'':`<button class="btn d" title="Quitar" onclick="cfgPreQuitar(${x.id})">✕</button>`}</div>`; };
   const a=D.ajustes;
   $('vista').innerHTML = `<div class="grid" style="max-width:760px">
-  ${D.ajustes.pausa?`<div class="aviso" style="display:flex;align-items:center;gap:10px;justify-content:space-between;background:color-mix(in srgb,var(--red) 18%,transparent)"><span><b>Todas las cuentas están en pausa.</b> Ninguna abre escaleras nuevas.</span><button class="btn p" style="font-size:12px;padding:6px 10px;white-space:nowrap" onclick="aj({pausa:false})">▶ Reanudar</button></div>`:''}
+  ${D.ajustes.pausa?`<div class="aviso" style="display:flex;align-items:center;gap:10px;justify-content:space-between;background:color-mix(in srgb,var(--red) 18%,transparent)"><span><b>Todas las cuentas están en pausa.</b> Ninguna abre escaleras nuevas.</span>${esUsr()?'':'<button class="btn p" style="font-size:12px;padding:6px 10px;white-space:nowrap" onclick="aj({pausa:false})">▶ Reanudar</button>'}</div>`:''}
   <div class="card">
-    <div class="seg" style="display:flex;width:100%">${CFG.cuentas.map(k=>`<button style="flex:1;padding:9px" class="${k.cuenta===c.cuenta?'on':''}" onclick="cfgSetCta('${esc(k.cuenta)}')">${esc(String(k.modo).toUpperCase()==='REAL'?'Real':'Demo')} · ${esc(k.cuenta)}</button>`).join('')}</div>
+    <div class="seg" style="display:flex;width:100%">${CFG.cuentas.map(k=>`<button style="flex:1;padding:9px" class="${k.cuenta===c.cuenta?'on':''}" onclick="cfgSetCta('${esc(k.cuenta)}')">${esc(k.dueno?k.dueno:(String(k.modo).toUpperCase()==='REAL'?'Real':'Demo'))} · ${esc(k.cuenta)}</button>`).join('')}</div>
     <div class="mute" style="font-size:13px;margin-top:10px;display:flex;align-items:center;gap:8px"><span class="dot ${c.hace>=0&&c.hace<=12?'g':'r'}"></span>${c.hace>=0&&c.hace<=12?'EA conectado · hace '+c.hace+' min':'Sin reporte hace '+c.hace+' min'} · Balance ${$$(c.balance)}</div>
   </div>
-  <div class="card cfg-cur">
+  ${cfgModoTarjetas(c, base)}
+  ${CFG_K.slice(1,5).some(pVer)?`<div class="card cfg-cur">
     <h3><span class="cfg-k">EN USO AHORA</span><span class="r">${est?`<span class="badge ${est.ok?'b-ok':'b-y'}">${est.t}</span>`:''}</span></h3>
     ${hayEA?'':'<div class="aviso">El EA de esta cuenta todavía no reporta su configuración. Instala y recompila el Escáner 1.9.4 (con el Reporte activado). Mientras, ves lo último enviado o los valores de fábrica.</div>'}
     ${base.perfiles.filter(p=>p.on&&p.fam).map(p=>`<div style="margin-top:10px"><b style="font-size:17px">${esc(p.fam)}</b><div class="tags">${perfTags(p).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div>`).join('')||'<div class="empty">Ningún perfil activo</div>'}
-    ${ctrlCuenta(c)}
+    ${pCam('pausa')?ctrlCuenta(c):''}
     <div style="margin-top:12px;font-size:14px">Riesgo por escalera: ${riesgoTx(base.riesgo, c.balance)}</div>
-    ${ctrlLimite(c, base)}
+    ${pCam('limites')?ctrlLimite(c, base):''}
     ${cfgTiene(c).L?`<div style="margin-top:4px;font-size:14px">Límite total: <b>${base.riesgo.capital?'riesgo × '+base.limites.maxEsc:$$(base.limites.lim)}</b> · máx. <b>${base.limites.maxEsc}</b> escalera(s) a la vez</div>`:''}
     ${cfgTiene(c).E?`<div class="nota" style="margin-top:4px">Solo datos: ${esc(base.escaner.solo||'—')}${base.escaner.excluir?' · Excluidos: '+esc(base.escaner.excluir):''} · Avisos ${base.escaner.mute?'apagados':'encendidos'} · Abrir al T3: ${base.escaner.abrirT3?'sí':'no'}</div>`:''}
     ${est?`<div class="nota">${esc(est.s)}${c.app&&c.app.nombre?' · '+esc(c.app.nombre):''}</div>`:''}
-    <button class="btn p" style="width:100%;padding:12px;margin-top:12px;font-size:15px" onclick="cfgEditar()">Editar</button>
-  </div>
-  <div class="card"><h3>Configuraciones predeterminadas <span class="r mute" style="font-size:12px">se aplican al perfil FlipX</span></h3>
+    ${['riesgo','perfiles','limites'].some(pCam)?'<button class="btn p" style="width:100%;padding:12px;margin-top:12px;font-size:15px" onclick="cfgEditar()">Editar</button>':''}
+  </div>`:''}
+  ${esUsr()?'':`<div class="card"><h3>Configuraciones predeterminadas <span class="r mute" style="font-size:12px">se aplican al perfil FlipX</span></h3>
     <div class="pre">${PRE_FIJAS.map(x=>tarjetaPre(x,true)).join('')}${preU.map(x=>tarjetaPre({id:x.id,nombre:x.nombre,perfil:x.datos.perfil,riesgo:x.datos.riesgo},false)).join('')}
     ${preU.length?'':'<div class="prc" style="border-style:dashed"><div class="tx"><b>Mis configuraciones</b><span>Aún no guardaste ninguna. Se crean desde Editar.</span></div></div>'}</div>
     <div class="nota">Los cambios se aplican a la <b>siguiente</b> escalera, no a la abierta. El EA los recibe en unos 5 minutos (con el MT5 abierto y conectado).</div>
   </div>
   ${cfgGuardadasTarjeta(c, base)}
-  ${alTarjeta()}</div>`;
+  ${alTarjeta()}`}</div>`;
+}
+// ---------------------------------------------------------------- 2.14: modo Manual / Automatico y velas al Laboratorio
+function cfgPend(c){ const e=cfgEstado(c); return !!(e&&!e.ok); }
+function modoDe(c){ const ap=(c.app&&c.app.datos)||{}, ea=c.ea||{}; return (cfgPend(c)&&ap.modo) || ea.modo || ap.modo || null; }
+function velasDe(c){ const ap=(c.app&&c.app.datos)||{}, ea=c.ea||{};
+  if(cfgPend(c)&&typeof ap.velas==='boolean') return ap.velas; if(typeof ea.velas==='boolean') return ea.velas; if(typeof ap.velas==='boolean') return ap.velas; return null; }
+const modoV=(m,f)=> (m&&f in m) ? !!m[f] : !!(m?m['*']??1:1);
+function cfgModoTarjetas(c, base){
+  const out=[];
+  if(pVer('modo')){
+    const m=modoDe(c), ed=pCam('modo'), cu=esc(c.cuenta), ap=(c.app&&c.app.datos)||{}, tod=modoV(m,'*');
+    const fams=base.perfiles.filter(p=>p.on&&p.fam).map(p=>p.fam);
+    const seg2=(on,fn,chico)=>`<span class="seg${chico?' sm':''}"><button class="${on?'on':''}" ${ed?`onclick="${fn}(1)"`:'disabled'} style="${on?'background:var(--blue);color:#fff':''}">${chico?'Auto':'AUTOMÁTICO'}</button><button class="${!on?'on':''}" ${ed?`onclick="${fn}(0)"`:'disabled'} style="${!on?'background:#ea7a12;color:#fff':''}">${chico?'Manual':'MANUAL'}</button></span>`;
+    const quien = ap.modoQuien ? `${esc(ap.modoQuien==='MT5'?'MT5 (panel de la Escalera)':ap.modoQuien)}${ap.modoT?' · '+esc(hace(ap.modoT)):''}` : (c.ea&&c.ea.modo?'MT5':'—');
+    out.push(`<div class="card"><h3>Modo de entrada <span class="r">${cfgPend(c)?'<span class="badge b-y">Pendiente · llega en ≤ 5 min</span>':(m?'<span class="badge b-ok">Aplicado</span>':'')}</span></h3>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">${seg2(tod,`modoSet.bind(null,'${cu}','*')`)}</div>
+      <div class="nota" style="margin-top:8px">${tod?'<b>Automático:</b> en el toque 3 la Escalera entra sola con el perfil.':'<b>Manual:</b> la entrada automática queda apagada; el toque 3 solo avisa y colocas tú en MT5.'}</div>
+      ${fams.length>1?`<div style="margin-top:10px">${fams.map(f=>`<div class="row"><div class="tx"><b>${esc(f)}</b></div>${seg2(modoV(m,f),`modoSet.bind(null,'${cu}','${esc(f)}')`,true)}</div>`).join('')}<div class="nota">Opcional: un modo distinto por familia.</div></div>`:''}
+      <div class="nota">Último cambio: <b>${quien}</b>. Una escalera abierta no cambia. Si lo cambias en el panel de la Escalera, aquí se actualiza solo.${m?'':' Necesita Escáner y Escalera 2.1 con «Configuración desde: App».'}</div>
+    </div>`);
+  }
+  if(pVer('velas')){
+    const v=velasDe(c), ed=pCam('velas');
+    const lista=(CFG.cuentas||[]).map(k=>[k,velasDe(k)]);
+    const n=lista.filter(x=>x[1]===true).length;
+    const av = esUsr()?'' : n===0?'<div class="aviso">Ninguna cuenta manda velas: el Laboratorio en vivo se queda quieto.</div>' : n>1?'<div class="aviso">Más de una cuenta manda velas: gasta egress de más. Deja solo una.</div>':'';
+    out.push(`<div class="card"><h3>Laboratorio</h3>
+      <div class="row"><div class="tx"><b>Enviar velas al Laboratorio</b><span>${v===null?'El Escáner de esta cuenta todavía no lo informa (Escáner 2.1).':'Solo hace falta una cuenta; las demás, apagadas, no gastan egress.'}</span></div><button class="sw ${v?'on':''}" ${ed?`onclick="velasSet('${esc(c.cuenta)}',${!v})"`:'disabled'} aria-label="Enviar velas"></button></div>
+      ${av}
+      ${esUsr()?'':`<div class="nota">${lista.map(([k,x])=>`${esc(k.dueno||(String(k.modo).toUpperCase()==='REAL'?'Real':'Demo'))} ${esc(k.cuenta)}: <b>${x===true?'manda velas':x===false?'no':'—'}</b>`).join(' · ')}</div>`}
+    </div>`);
+  }
+  return out.join('');
+}
+async function modoSet(cu, k, v){
+  const c=(CFG.cuentas||[]).find(x=>x.cuenta===cu); if(!c) return;
+  let m=Object.assign({'*':1}, modoDe(c)||{});
+  if(k==='*') m={'*':v};
+  else { m[k]=v; if(!!m['*']===!!v) delete m[k]; }
+  try{ const r=await api('modo_guardar',{cuenta:cu, modo:m}); if(!r.ok) return toast(r.msg||'No se pudo'); CFG=r; CFGT=Date.now(); BIT=null; vCfg();
+    toast((k==='*'?'Cuenta':k)+' en modo '+(v?'AUTOMÁTICO':'MANUAL')+'. El EA lo toma en unos 5 min.'); }
+  catch(e){ if(e!=='sesión') toast('Error: '+e); }
+}
+async function velasSet(cu, v){
+  try{ const r=await api('velas_guardar',{cuenta:cu, velas:v}); if(!r.ok) return toast(r.msg||'No se pudo'); CFG=r; CFGT=Date.now(); BIT=null; vCfg();
+    toast(v?'Velas al Laboratorio: encendidas':'Velas al Laboratorio: apagadas'); }
+  catch(e){ if(e!=='sesión') toast('Error: '+e); }
 }
 // ---------------------------------------------------------------- 2.11.0: configuraciones completas guardadas
 function resumenGuardada(d){ const n=cfgNorm(d); const f=n.perfiles.filter(x=>x.fam&&x.on).map(x=>x.fam+(x.rm?' ('+rmTx(x)+')':'')).join(', ')||'sin familias activas';
@@ -1556,12 +1625,12 @@ function vCfgEditar(c){
   <div><button class="btn" onclick="cfgVolver()">‹ Configuración</button></div>
   <div class="card"><h3>Editar · ${esc(String(c.modo).toUpperCase()==='REAL'?'Real':'Demo')} ${esc(c.cuenta)}</h3>
     <div class="mute" style="font-size:13px">Parte de lo que tiene puesto el EA y cambia lo que quieras. Lo que cambies sale marcado.</div>
-    <div class="ops" style="margin-top:12px">${fams.map(([i,x])=>`<button class="op ${i===CP?'on':''}" onclick="CP=${i};vCfg()">${esc(x.fam)}</button>`).join('')}${CE.perfiles.some(x=>!x.fam)?`<button class="op" onclick="cfgFamForm()">+ Agregar familia</button>`:''}</div>
+    ${pCam('perfiles')?`<div class="ops" style="margin-top:12px">${fams.map(([i,x])=>`<button class="op ${i===CP?'on':''}" onclick="CP=${i};vCfg()">${esc(x.fam)}</button>`).join('')}${CE.perfiles.some(x=>!x.fam)?`<button class="op" onclick="cfgFamForm()">+ Agregar familia</button>`:''}</div>
     <div class="nota">Familias: ${fams.length} de ${NP_MAX}. Cada una se configura por separado.</div>
     <div class="row"><div class="tx"><b>Perfil ${esc(p.fam)} activo ${cb(p.on,q.on)}</b><span>Apagado, ese perfil no se escanea ni opera.</span></div><button class="sw ${p.on?'on':''}" onclick="cfgP('on',${!p.on})"></button></div>
-    ${p.fam?`<button class="btn d" style="margin-top:6px" onclick="cfgFamQuitar()">Quitar la familia ${esc(p.fam)}</button>`:''}
+    ${p.fam?`<button class="btn d" style="margin-top:6px" onclick="cfgFamQuitar()">Quitar la familia ${esc(p.fam)}</button>`:''}`:''}
   </div>
-  <div class="card"><h3>Entrada automática ${cb(p.ent,q.ent)}</h3><div class="ops">${ENT_TX.map((t,i)=>`<button class="op ${p.ent===i?'on':''}" onclick="cfgP('ent',${i})">${t}</button>`).join('')}</div></div>
+  ${pCam('perfiles')?`<div class="card"><h3>Entrada automática ${cb(p.ent,q.ent)}</h3><div class="ops">${ENT_TX.map((t,i)=>`<button class="op ${p.ent===i?'on':''}" onclick="cfgP('ent',${i})">${t}</button>`).join('')}</div></div>
   <div class="card"><h3>Stop loss (SL) ${cb(p.sl,q.sl)}</h3><div class="ops">${SL_OP.map(([v,t])=>`<button class="op ${Math.abs(p.sl-v)<1e-6?'on':''}" onclick="cfgP('sl',${v})">${t}</button>`).join('')}</div></div>
   <div class="card"><h3>Take profit y entradas ${cb([p.tp,p.maxN,p.minN],[q.tp,q.maxN,q.minN])}</h3>
     ${stp('TP (% del Fibo)', (+p.tp).toFixed(0)+'%', "cfgN('tp',-1,1,99)", "cfgN('tp',1,1,99)", 'tp')}
@@ -1575,19 +1644,19 @@ function vCfgEditar(c){
     <div class="row"><div class="tx"><b>TP según el peor DD</b><span>Desde un peor DD de ${$$(p.ddFrom)} cierra en ${p.ddX}× ese DD.</span></div><button class="sw ${p.dd?'on':''}" onclick="cfgP('dd',${!p.dd})"></button></div>
     ${p.dd?stp('Desde peor DD de', $$(p.ddFrom,0), "cfgN('ddFrom',-5,0,1000)", "cfgN('ddFrom',5,0,1000)", 'ddFrom')+stp('Cierra en × peor DD', (+p.ddX).toFixed(2), "cfgN('ddX',-0.05,0.05,5)", "cfgN('ddX',0.05,0.05,5)"):''}
   </div>
-  ${cfgCardsPerfil(c)}
-  <div class="card"><h3>Riesgo por escalera ${cb(r,rb)} <span class="r mute" style="font-size:12px">vale para toda la cuenta</span></h3>
+  ${cfgCardsPerfil(c)}`:''}
+  ${pCam('riesgo')?`<div class="card"><h3>Riesgo por escalera ${cb(r,rb)} <span class="r mute" style="font-size:12px">vale para toda la cuenta</span></h3>
     <div class="row"><div class="tx"><b>Usar el capital total de la cuenta</b><span>Cada escalera nueva arriesga el balance × %.</span></div><button class="sw ${r.capital?'on':''}" onclick="cfgR('capital',${!r.capital})"></button></div>
     ${stp('% del balance', (+r.pct).toFixed(+r.pct%1?1:0)+'%', "cfgRN('pct',-5,1,100)", "cfgRN('pct',5,1,100)", 'pct')}
     ${stp('Monto fijo', $$(+r.fijo,+r.fijo%1?2:0), "cfgRN('fijo',-5,5,100000)", "cfgRN('fijo',5,5,100000)", 'fijo')}
     <div class="aviso" style="background:color-mix(in srgb,var(--blue) 12%,transparent)">${r.capital?`Con balance ${$$(c.balance)} la próxima escalera arriesgaría <b>${$$(c.balance*r.pct/100)}</b>. Si apagas el interruptor vuelve a <b>${$$(+r.fijo)}</b> fijos.`:`La próxima escalera arriesgaría <b>${$$(+r.fijo)}</b>.`}</div>
-  </div>
-  ${cfgCardsExt(c)}
+  </div>`:''}
+  ${pCam('limites')?cfgCardsExt(c):''}
   <div class="card"><div class="fld"><label for="cfgNom">Nombre de esta configuración (opcional)</label><input id="cfgNom" type="text" maxlength="40" value="${esc(CNOM)}" oninput="CNOM=this.value"></div>
     <button class="btn p" style="width:100%;padding:12px;font-size:15px" onclick="cfgRevisar()">Revisar cambios</button>
-    <button class="btn" style="width:100%;padding:10px;margin-top:8px" onclick="cfgGuardadaForm()">Guardar configuración completa</button>
+    ${esUsr()?'':`<button class="btn" style="width:100%;padding:10px;margin-top:8px" onclick="cfgGuardadaForm()">Guardar configuración completa</button>
     <div class="nota">Guarda todo lo que ves (todas las familias, riesgo, límites y escalera) con un nombre, para usarla después en cualquier cuenta sin elegir todo de nuevo.</div>
-    <button class="btn" style="width:100%;padding:10px;margin-top:8px" onclick="cfgPreGuardar()">Guardar solo este perfil como predeterminada</button>
+    <button class="btn" style="width:100%;padding:10px;margin-top:8px" onclick="cfgPreGuardar()">Guardar solo este perfil como predeterminada</button>`}
   </div></div>`;
 }
 
@@ -1851,6 +1920,51 @@ function quitarInv(i){
 async function quitarInv2(i){
   try{ const r=await api('invitado_quitar',{id:D.invitados[i].id}); if(!r.ok){ toast(r.msg); return; } D.invitados=r.invitados; cerrar(); pintar(); toast('Invitado quitado'); }
   catch(e){ toast('Error: '+e); }
+}
+// ---------------------------------------------------------------- 2.14: usuarios con permisos
+const PERMS=[['Ver',[['dash','Dashboard y calendario',0],['est','Estadísticas',0],['hist','Escaleras abiertas e historial',0]]],
+  ['Configurar',[['modo','Modo Automático / Manual',1],['riesgo','Riesgo y capital total',1],['perfiles','Perfiles y entradas',1],['limites','Límites y avisos',1]]],
+  ['Otros',[['pausa','Pausar sus EAs',1],['lab','Laboratorio',0],['velas','Velas al Laboratorio',1]]]];
+function estUsr(u){ if(!u.activo) return ['Desactivado','b-r']; if(!u.lic) return ['Sin licencia activa','b-r'];
+  if(!u.vence) return ['Activo','b-ok']; const d=Math.round((pd(u.vence)-pd(D.ahora.slice(0,10)))/864e5); return d<0?['Vencido','b-r']:d<=7?['Vence en '+d+' día'+(d===1?'':'s'),'b-y']:['Activo','b-ok']; }
+function formUsr(i){
+  const u = i>=0 ? D.usuarios[i] : {nombre:'',cuentas:[],vence:'',activo:true,permisos:{ver:['dash','est','hist','modo'],cam:['modo']}};
+  const V=u.permisos.ver||[], C=u.permisos.cam||[];
+  const grid=PERMS.map(([g,L])=>`<div class="h" style="grid-column:1/-1;color:var(--mute);font-size:11px;font-weight:700;text-transform:uppercase;margin-top:8px">${g}</div>`+L.map(([k,t,cam])=>
+    `<span>${t}</span><input type="checkbox" id="pv_${k}" ${V.includes(k)?'checked':''} onchange="if(!this.checked){const c=$('pc_${k}');if(c)c.checked=false;}"><span>${cam?`<input type="checkbox" id="pc_${k}" ${C.includes(k)?'checked':''} onchange="if(this.checked)$('pv_${k}').checked=true">`:''}</span>`).join('')).join('');
+  modal(`<h3>${i>=0?'Editar usuario':'Nuevo usuario'}</h3>
+    <div class="fld"><label>Nombre</label><input type="text" id="uN" value="${esc(u.nombre)}"></div>
+    <div class="fld"><label>Cuenta(s) de MT5 (separadas por comas; deben tener licencia)</label><input type="text" id="uC" inputmode="numeric" value="${esc(u.cuentas.join(', '))}"></div>
+    <div class="fld"><label>${i>=0?'PIN nuevo (vacío = no cambiarlo)':'PIN (4 a 8 números)'}</label><input type="text" id="uP" inputmode="numeric" autocomplete="off"></div>
+    <div class="fld"><label>Vence (opcional)</label><input type="date" id="uV" value="${esc(u.vence||'')}"></div>
+    <div class="row"><div class="tx"><b>Activo</b><span>Apagado, no puede entrar a la página.</span></div><input type="checkbox" id="uA" ${u.activo?'checked':''} style="width:20px;height:20px"></div>
+    <div style="display:grid;grid-template-columns:1fr auto auto;gap:6px 14px;align-items:center;font-size:13px;margin-top:6px"><span></span><b class="mute" style="font-size:11px">Ver</b><b class="mute" style="font-size:11px">Cambiar</b>${grid}</div>
+    <p id="uerr" class="neg" style="min-height:18px;margin:8px 0 0"></p>
+    <div class="acts"><button class="btn" onclick="cerrar()">Cancelar</button><button class="btn p" onclick="guardarUsr(${i})">Guardar</button></div>`, 520);
+}
+async function guardarUsr(i){
+  const err=t=>{ $('uerr').textContent=t; };
+  const nombre=$('uN').value.trim(), pin=$('uP').value.trim(), vence=$('uV').value, activo=$('uA').checked;
+  const cuentas=$('uC').value.split(/[,\s]+/).map(x=>x.replace(/\D/g,'')).filter(x=>x);
+  if(!nombre) return err('Falta el nombre');
+  if(!cuentas.length) return err('Pon al menos una cuenta de MT5');
+  if((i<0||pin) && !/^\d{4,8}$/.test(pin)) return err('El PIN debe tener de 4 a 8 números');
+  const ver=[], cam=[];
+  PERMS.forEach(([g,L])=>L.forEach(([k])=>{ if($('pv_'+k)&&$('pv_'+k).checked) ver.push(k); if($('pc_'+k)&&$('pc_'+k).checked) cam.push(k); }));
+  try{
+    const r=await api(i>=0?'usuario_editar':'usuario_nuevo',{id:i>=0?D.usuarios[i].id:undefined, nombre, pin, vence, activo, cuentas, permisos:{ver,cam}});
+    if(!r.ok) return err(r.msg||'No se pudo');
+    D.usuarios=r.usuarios; cerrar(); vAj(); toast(i>=0?'Usuario guardado':'Usuario creado');
+  }catch(e){ if(e!=='sesión') err('Error: '+e); }
+}
+function quitarUsr(i){
+  const u=D.usuarios[i];
+  modal(`<h3>Quitar usuario</h3><p>¿Quitar a <b>${esc(u.nombre)}</b>? Su sesión se cierra al instante y su PIN deja de servir. Sus datos y su licencia no se borran.</p>
+    <div class="acts"><button class="btn" onclick="cerrar()">Cancelar</button><button class="btn p" style="background:var(--red);border-color:var(--red)" onclick="quitarUsr2(${i})">Quitar</button></div>`);
+}
+async function quitarUsr2(i){
+  try{ const r=await api('usuario_quitar',{id:D.usuarios[i].id}); if(!r.ok){ toast(r.msg); return; } D.usuarios=r.usuarios; cerrar(); vAj(); toast('Usuario quitado'); }
+  catch(e){ if(e!=='sesión') toast('Error: '+e); }
 }
 function setLock(v){ marca('zavlock',v); vAj(); toast(v==='no'?'Ya no pedirá la huella al abrir':'Pedirá la huella al abrir ('+LK_OP.find(x=>x[0]===v)[1].toLowerCase()+')'); }
 function setTema(v){ S.tema=v; guardar(); tema(); pintar(); }
