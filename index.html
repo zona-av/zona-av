@@ -239,7 +239,7 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.14.0';
+const APP_VER = '2.14.1';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
 const VERS = {ESCALERA:'2.1.0', ESCANER:'2.1.0', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
@@ -1431,14 +1431,18 @@ const modoV=(m,f)=> (m&&f in m) ? !!m[f] : !!(m?m['*']??1:1);
 function cfgModoTarjetas(c, base){
   const out=[];
   if(pVer('modo')){
-    const m=modoDe(c), ed=pCam('modo'), cu=esc(c.cuenta), ap=(c.app&&c.app.datos)||{}, tod=modoV(m,'*');
+    const m=modoDe(c), ed=pCam('modo'), cu=esc(c.cuenta), ap=(c.app&&c.app.datos)||{};
     const fams=base.perfiles.filter(p=>p.on&&p.fam).map(p=>p.fam);
-    const seg2=(on,fn,chico)=>`<span class="seg${chico?' sm':''}"><button class="${on?'on':''}" ${ed?`onclick="${fn}(1)"`:'disabled'} style="${on?'background:var(--blue);color:#fff':''}">${chico?'Auto':'AUTOMÁTICO'}</button><button class="${!on?'on':''}" ${ed?`onclick="${fn}(0)"`:'disabled'} style="${!on?'background:#ea7a12;color:#fff':''}">${chico?'Manual':'MANUAL'}</button></span>`;
+    // 2.14.1: el interruptor de la cuenta muestra el modo REAL de las familias activas (la familia manda sobre la cuenta)
+    const efe=(fams.length?fams:['*']).map(f=>modoV(m,f));
+    const tod = efe.every(x=>x) ? true : efe.every(x=>!x) ? false : null;
+    const propias=m?Object.keys(m).filter(k=>k!=='*'):[];
+    const seg2=(on,fn,chico)=>`<span class="seg${chico?' sm':''}"><button class="${on===true?'on':''}" ${ed?`onclick="${fn}(1)"`:'disabled'} style="${on===true?'background:var(--blue);color:#fff':''}">${chico?'Auto':'AUTOMÁTICO'}</button><button class="${on===false?'on':''}" ${ed?`onclick="${fn}(0)"`:'disabled'} style="${on===false?'background:#ea7a12;color:#fff':''}">${chico?'Manual':'MANUAL'}</button></span>`;
     const quien = ap.modoQuien ? `${esc(ap.modoQuien==='MT5'?'MT5 (panel de la Escalera)':ap.modoQuien)}${ap.modoT?' · '+esc(hace(ap.modoT)):''}` : (c.ea&&c.ea.modo?'MT5':'—');
     out.push(`<div class="card"><h3>Modo de entrada <span class="r">${cfgPend(c)?'<span class="badge b-y">Pendiente · llega en ≤ 5 min</span>':(m?'<span class="badge b-ok">Aplicado</span>':'')}</span></h3>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">${seg2(tod,`modoSet.bind(null,'${cu}','*')`)}</div>
-      <div class="nota" style="margin-top:8px">${tod?'<b>Automático:</b> en el toque 3 la Escalera entra sola con el perfil.':'<b>Manual:</b> la entrada automática queda apagada; el toque 3 solo avisa y colocas tú en MT5.'}</div>
-      ${fams.length>1?`<div style="margin-top:10px">${fams.map(f=>`<div class="row"><div class="tx"><b>${esc(f)}</b></div>${seg2(modoV(m,f),`modoSet.bind(null,'${cu}','${esc(f)}')`,true)}</div>`).join('')}<div class="nota">Opcional: un modo distinto por familia.</div></div>`:''}
+      <div class="nota" style="margin-top:8px">${tod===true?'<b>Automático:</b> en el toque 3 la Escalera entra sola con el perfil.':tod===false?'<b>Manual:</b> la entrada automática queda apagada; el toque 3 solo avisa y colocas tú en MT5.':'<b>Mixto:</b> unas familias en automático y otras en manual (abajo). Toca Automático o Manual para poner todas igual.'}</div>
+      ${(fams.length>1||propias.length)?`<div style="margin-top:10px">${fams.map(f=>`<div class="row"><div class="tx"><b>${esc(f)}</b></div>${seg2(modoV(m,f),`modoSet.bind(null,'${cu}','${esc(f)}')`,true)}</div>`).join('')}<div class="nota">Opcional: un modo distinto por familia.</div></div>`:''}
       <div class="nota">Último cambio: <b>${quien}</b>. Una escalera abierta no cambia. Si lo cambias en el panel de la Escalera, aquí se actualiza solo.${m?'':' Necesita Escáner y Escalera 2.1 con «Configuración desde: App».'}</div>
     </div>`);
   }
@@ -1461,7 +1465,7 @@ async function modoSet(cu, k, v){
   if(k==='*') m={'*':v};
   else { m[k]=v; if(!!m['*']===!!v) delete m[k]; }
   try{ const r=await api('modo_guardar',{cuenta:cu, modo:m}); if(!r.ok) return toast(r.msg||'No se pudo'); CFG=r; CFGT=Date.now(); BIT=null; vCfg();
-    toast((k==='*'?'Cuenta':k)+' en modo '+(v?'AUTOMÁTICO':'MANUAL')+'. El EA lo toma en unos 5 min.'); }
+    toast((k==='*'?'Cuenta y todas sus familias':k)+' en modo '+(v?'AUTOMÁTICO':'MANUAL')+'. El EA lo toma en unos 5 min.'); }
   catch(e){ if(e!=='sesión') toast('Error: '+e); }
 }
 async function velasSet(cu, v){
