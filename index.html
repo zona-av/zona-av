@@ -239,10 +239,10 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.14.1';
+const APP_VER = '2.15.0';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
-const VERS = {ESCALERA:'2.1.0', ESCANER:'2.1.0', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
+const VERS = {ESCALERA:'2.2.7', ESCANER:'2.2.0', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
 const TABS = [['dash','Dashboard','◧'],['est','Estadísticas','▤'],['lab','Laboratorio','⚗'],['lic','Licencias','⚿'],['cfg','Configuración','☰'],['aj','Ajustes','⚙']];
 
 // ---------------------------------------------------------------- estado
@@ -1357,7 +1357,7 @@ function cfgBase(c){ return cfgNorm(c&&c.ea&&c.ea.perfiles&&c.ea.perfiles.length
 function cfgEstado(c){
   if(!c||!c.app) return null;
   if(c.app.aplicado_version>=c.app.version || (c.eav!=null && c.eav>=c.app.version)) return {ok:true, t:'Aplicado', s:'Aplicado '+(c.app.aplicado||c.app.actualizado)};
-  return {ok:false, t:'Pendiente', s:'Enviado '+c.app.actualizado+' · el EA lo toma en unos 5 min'};
+  return {ok:false, t:'Pendiente', s:'Enviado '+c.app.actualizado+' · el EA lo toma en menos de 1 min'};
 }
 const DIA_N=['L','M','X','J','V','S','D'];
 const dirTx=v=>v>0?'solo compras':(v<0?'solo ventas':'compras y ventas');
@@ -1417,7 +1417,7 @@ function vCfg(){
   ${esUsr()?'':`<div class="card"><h3>Configuraciones predeterminadas <span class="r mute" style="font-size:12px">se aplican al perfil FlipX</span></h3>
     <div class="pre">${PRE_FIJAS.map(x=>tarjetaPre(x,true)).join('')}${preU.map(x=>tarjetaPre({id:x.id,nombre:x.nombre,perfil:x.datos.perfil,riesgo:x.datos.riesgo},false)).join('')}
     ${preU.length?'':'<div class="prc" style="border-style:dashed"><div class="tx"><b>Mis configuraciones</b><span>Aún no guardaste ninguna. Se crean desde Editar.</span></div></div>'}</div>
-    <div class="nota">Los cambios se aplican a la <b>siguiente</b> escalera, no a la abierta. El EA los recibe en unos 5 minutos (con el MT5 abierto y conectado).</div>
+    <div class="nota">Los cambios se aplican a la <b>siguiente</b> escalera, no a la abierta. El EA los recibe en menos de 1 minuto con el Escáner 2.2 (antes 5 min), con el MT5 abierto y conectado.</div>
   </div>
   ${cfgGuardadasTarjeta(c, base)}
   ${alTarjeta()}`}</div>`;
@@ -1439,7 +1439,7 @@ function cfgModoTarjetas(c, base){
     const propias=m?Object.keys(m).filter(k=>k!=='*'):[];
     const seg2=(on,fn,chico)=>`<span class="seg${chico?' sm':''}"><button class="${on===true?'on':''}" ${ed?`onclick="${fn}(1)"`:'disabled'} style="${on===true?'background:var(--blue);color:#fff':''}">${chico?'Auto':'AUTOMÁTICO'}</button><button class="${on===false?'on':''}" ${ed?`onclick="${fn}(0)"`:'disabled'} style="${on===false?'background:#ea7a12;color:#fff':''}">${chico?'Manual':'MANUAL'}</button></span>`;
     const quien = ap.modoQuien ? `${esc(ap.modoQuien==='MT5'?'MT5 (panel de la Escalera)':ap.modoQuien)}${ap.modoT?' · '+esc(hace(ap.modoT)):''}` : (c.ea&&c.ea.modo?'MT5':'—');
-    out.push(`<div class="card"><h3>Modo de entrada <span class="r">${cfgPend(c)?'<span class="badge b-y">Pendiente · llega en ≤ 5 min</span>':(m?'<span class="badge b-ok">Aplicado</span>':'')}</span></h3>
+    out.push(`<div class="card"><h3>Modo de entrada <span class="r">${cfgPend(c)?'<span class="badge b-y">Pendiente · llega en menos de 1 min</span>':(m?'<span class="badge b-ok">Aplicado</span>':'')}</span></h3>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">${seg2(tod,`modoSet.bind(null,'${cu}','*')`)}</div>
       <div class="nota" style="margin-top:8px">${tod===true?'<b>Automático:</b> en el toque 3 la Escalera entra sola con el perfil.':tod===false?'<b>Manual:</b> la entrada automática queda apagada; el toque 3 solo avisa y colocas tú en MT5.':'<b>Mixto:</b> unas familias en automático y otras en manual (abajo). Toca Automático o Manual para poner todas igual.'}</div>
       ${(fams.length>1||propias.length)?`<div style="margin-top:10px">${fams.map(f=>`<div class="row"><div class="tx"><b>${esc(f)}</b></div>${seg2(modoV(m,f),`modoSet.bind(null,'${cu}','${esc(f)}')`,true)}</div>`).join('')}<div class="nota">Opcional: un modo distinto por familia.</div></div>`:''}
@@ -1465,7 +1465,7 @@ async function modoSet(cu, k, v){
   if(k==='*') m={'*':v};
   else { m[k]=v; if(!!m['*']===!!v) delete m[k]; }
   try{ const r=await api('modo_guardar',{cuenta:cu, modo:m}); if(!r.ok) return toast(r.msg||'No se pudo'); CFG=r; CFGT=Date.now(); BIT=null; vCfg();
-    toast((k==='*'?'Cuenta y todas sus familias':k)+' en modo '+(v?'AUTOMÁTICO':'MANUAL')+'. El EA lo toma en unos 5 min.'); }
+    toast((k==='*'?'Cuenta y todas sus familias':k)+' en modo '+(v?'AUTOMÁTICO':'MANUAL')+'. El EA lo toma en menos de 1 min.'); }
   catch(e){ if(e!=='sesión') toast('Error: '+e); }
 }
 async function velasSet(cu, v){
@@ -1835,7 +1835,7 @@ async function cfgEnviar(){
     const r=await api('config_guardar',{cuentas, datos, nombre:CNOM});
     if(!r.ok){ toast(r.msg||'Error'); if(b){ b.disabled=false; b.textContent='Confirmar y enviar'; } return; }
     CFG=r; CFGT=Date.now(); BIT=null; CV='inicio'; CE=null; vCfg(); window.scrollTo(0,0);
-    toast('Enviado. El EA lo toma en unos 5 minutos.');
+    toast('Enviado. El EA lo toma en menos de 1 minuto.');
   }catch(e){ if(e!=='sesión'){ toast('Error: '+e); if(b){ b.disabled=false; b.textContent='Confirmar y enviar'; } } }
 }
 async function cfgPreGuardar(){
