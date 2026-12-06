@@ -16,7 +16,9 @@
 :root{--bg:#0f1117;--card:#181b23;--card2:#1f232d;--line:#2a2f3b;--txt:#e8eaf0;--mute:#8a91a3;--blue:#3b82f6;--red:#ef4444;--green:#22c55e;--gold:#eab308;--shadow:none}
 body.claro{--bg:#f4f6fa;--card:#ffffff;--card2:#f0f2f7;--line:#dfe3ec;--txt:#161a23;--mute:#667085;--blue:#2563eb;--red:#dc2626;--green:#16a34a;--gold:#b7791f;--shadow:0 1px 3px rgba(0,0,0,.06)}
 *{box-sizing:border-box}
-html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior-y:contain}
+body{overscroll-behavior-y:contain}
+#ptr{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translate(-50%,-60px);z-index:99;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:12px;color:var(--mute);box-shadow:var(--shadow);transition:transform .15s;pointer-events:none}
 body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;padding-top:env(safe-area-inset-top)}
 button,input,select,textarea{font:inherit;color:inherit}
 .app{display:flex;min-height:100vh}
@@ -239,7 +241,7 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.15.1';
+const APP_VER = '2.15.2';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
 const VERS = {ESCALERA:'2.2.8', ESCANER:'2.2.0', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
@@ -313,14 +315,18 @@ async function pkCrear(op){
   const pk = Object.assign({}, op, {challenge:b64u.dec(op.challenge), user:Object.assign({}, op.user, {id:b64u.dec(op.user.id)}),
     excludeCredentials:(op.excludeCredentials||[]).map(c=>Object.assign({}, c, {id:b64u.dec(c.id)}))});
   const c = await navigator.credentials.create({publicKey:pk});
+  marca('zavcid', c.id);
   return {id:c.id, rawId:b64u.enc(c.rawId), type:c.type, authenticatorAttachment:c.authenticatorAttachment||undefined,
     clientExtensionResults:c.getClientExtensionResults(),
     response:{clientDataJSON:b64u.enc(c.response.clientDataJSON), attestationObject:b64u.enc(c.response.attestationObject),
               transports:c.response.getTransports?c.response.getTransports():[]}};
 }
 async function pkUsar(op){
+  const cid = marca('zavcid');
+  if(cid && !(op.allowCredentials||[]).length) op = Object.assign({}, op, {allowCredentials:[{type:'public-key', id:cid, transports:['internal','hybrid']}]});
   const pk = Object.assign({}, op, {challenge:b64u.dec(op.challenge), allowCredentials:(op.allowCredentials||[]).map(c=>Object.assign({}, c, {id:b64u.dec(c.id)}))});
   const c = await navigator.credentials.get({publicKey:pk});
+  marca('zavcid', c.id);
   return {id:c.id, rawId:b64u.enc(c.rawId), type:c.type, authenticatorAttachment:c.authenticatorAttachment||undefined,
     clientExtensionResults:c.getClientExtensionResults(),
     response:{clientDataJSON:b64u.enc(c.response.clientDataJSON), authenticatorData:b64u.enc(c.response.authenticatorData),
@@ -448,6 +454,16 @@ async function actualizar(){
   const t0=Date.now(); girando(1); LB=null; LCARGA=''; BIT=null; CFG=null;
   try{ await cargar(); } finally{ setTimeout(()=>girando(-1), Math.max(0,700-(Date.now()-t0))); }
 }
+
+// 2.15.2: jalar hacia abajo = actualizar los datos sin salir de la app
+(function(){
+  let y0=null, dy=0, el=null;
+  const pt=()=>el||(el=(function(){ const d=document.createElement('div'); d.id='ptr'; document.body.appendChild(d); return d; })());
+  document.addEventListener('touchstart', e=>{ y0=(window.scrollY<=0 && e.touches.length===1 && !LOCKED && !$('modal').innerHTML)?e.touches[0].clientY:null; dy=0; }, {passive:true});
+  document.addEventListener('touchmove', e=>{ if(y0===null) return; dy=e.touches[0].clientY-y0; if(dy>8){ const p=pt(); p.textContent=dy>90?'Suelta para actualizar':'Jala para actualizar'; p.style.transform='translate(-50%,'+Math.min(dy/2.2,44)+'px)'; } }, {passive:true});
+  const fin=()=>{ if(y0===null) return; const ok=dy>90; y0=null; if(el) el.style.transform='translate(-50%,-60px)'; if(ok) actualizar(); };
+  document.addEventListener('touchend', fin, {passive:true}); document.addEventListener('touchcancel', ()=>{ y0=null; if(el) el.style.transform='translate(-50%,-60px)'; }, {passive:true});
+})();
 
 function ofrecerHuella(){
   modal(`<h3>Entrar con huella o rostro</h3><p>¿Quieres activar la entrada con huella o rostro en este ${esc(nombreDisp())}? El PIN sigue sirviendo de respaldo.</p>
