@@ -241,10 +241,10 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.15.2';
+const APP_VER = '2.15.3';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
-const VERS = {ESCALERA:'2.2.8', ESCANER:'2.2.0', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
+const VERS = {ESCALERA:'2.2.9', ESCANER:'2.2.0', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
 const TABS = [['dash','Dashboard','◧'],['est','Estadísticas','▤'],['lab','Laboratorio','⚗'],['lic','Licencias','⚿'],['cfg','Configuración','☰'],['aj','Ajustes','⚙']];
 
 // ---------------------------------------------------------------- estado
@@ -827,9 +827,9 @@ let LB = null, LOP = null, LCARGA = '';                 // ultimo resumen, opcio
 const L_ENT = ['EMA30','EMA50','EMA100','0 del Fibo'], L_AV = ['AV1 (−0.38)','AV2 (−0.68)','AV3 (−1.0)'], L_AVC = ['AV1','AV2','AV3'];
 const L_MOT = {T:'TP', S:'SL', a:'Abierta'};
 // 2.12.0: regla de toques del Laboratorio (base = la de los EAs; las demas se simularon hasta M15)
-const L_REGLAS = [['base','Actual (la de los EAs)'],['r4','R4']];
-const L_REGLA_TX = {base:'ToquesCore 1.8.0, la misma que usan la Escalera y el Escáner.',
-  r4:'Una ruptura en contra con cuerpo solo reinicia el conteo si el cierre pasa la EMA50. Simulada de M1 a M15.'};
+const L_REGLAS = [['base','Emas (la de los EAs)'],['r4','Emas 2']];   // 2.15.3: nombres acordados
+const L_REGLA_TX = {base:'Emas: ToquesCore 1.8.1, la misma que usan la Escalera y el Escáner.',
+  r4:'Emas 2: una ruptura en contra con cuerpo solo reinicia el conteo si el cierre pasa la EMA50. Simulada de M1 a M15.'};
 function labClave(){ const x=S.lab; return JSON.stringify([x.e,x.m,x.a,x.t,x.fam,x.ind,x.tfs.slice().sort(),x.dir,x.desde,x.hasta,x.fuente,x.regla||'base']); }
 function labParams(){ const x=S.lab; return {entrada:x.e, maxn:x.m, av:x.a, tp:x.t, familia:x.fam||null, indice:x.ind||null, tfs:x.tfs,
   dir:x.dir?+x.dir:null, desde:x.desde||null, hasta:x.hasta||null, fuente:x.fuente||null, regla:x.regla||'base'}; }
