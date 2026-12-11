@@ -241,10 +241,10 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.15.3';
+const APP_VER = '2.16.0';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
-const VERS = {ESCALERA:'2.2.9', ESCANER:'2.2.0', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
+const VERS = {ESCALERA:'2.3.0', ESCANER:'2.3.0', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
 const TABS = [['dash','Dashboard','◧'],['est','Estadísticas','▤'],['lab','Laboratorio','⚗'],['lic','Licencias','⚿'],['cfg','Configuración','☰'],['aj','Ajustes','⚙']];
 
 // ---------------------------------------------------------------- estado
@@ -1324,6 +1324,7 @@ function bitBuscar(el){ S.bitQ=el.value; S.bitN=20; const p=el.selectionStart; v
 // ---------------------------------------------------------------- CONFIGURACION (2.6.0): Escaner y Escalera desde la app
 let CFG=null, CFGT=0, CV='inicio', CE=null, CB=null, CP=0, CNOM='', CCTAS={};
 const ENT_TX=['EMA30','EMA50','EMA100','0 del Fibo'];
+const REGLA_TX=['Emas','Emas 2'];   // 2.16.0: regla de toques del perfil (EAs 2.3.0)
 const SL_OP=[[-0.38,'AV1'],[-0.68,'AV2'],[-1.0,'AV3']];
 const TF_OP=['M1','M2','M3','M4','M5','M6','M10','M12','M15','M20','M30','H1','H2','H3','H4'];
 const TF_MAS=['H6','H8','H12','D1'];   // 2.10.0: el Escaner las entiende; el Laboratorio no tiene datos de ellas
@@ -1337,7 +1338,7 @@ const PRE_FIJAS=[
 const slTx = v => { const o=SL_OP.find(x=>Math.abs(x[0]-v)<1e-6); return o?o[1]:String(v); };
 const cpy = o => JSON.parse(JSON.stringify(o));
 const NP_MAX=6;   // 2.11.0: hasta 6 familias (EAs 1.9.6)
-const PERF_BASE={on:false,ent:1,maxN:5,minN:3,sl:-0.68,tp:40,tfs:'M1,M2,M3,M4',et:1,dd:false,ddFrom:20,ddX:0.5,rm:0,rv:0,dir:0,hIni:0,hFin:24,dias:127};
+const PERF_BASE={on:false,ent:1,maxN:5,minN:3,sl:-0.68,tp:40,tfs:'M1,M2,M3,M4',et:1,dd:false,ddFrom:20,ddX:0.5,rm:0,rv:0,dir:0,hIni:0,hFin:24,dias:127,regla:0};
 const nuevoPerfil=(fam,extra)=>Object.assign({fam:fam||''}, cpy(PERF_BASE), extra||{});
 function cfgDefecto(){
   const p=(fam,on,ent,mx,sl,tp,dd)=>nuevoPerfil(fam,{on,ent,maxN:mx,sl,tp,dd});
@@ -1381,7 +1382,7 @@ const horTx=p=>(p.hIni===0&&p.hFin>=24)||p.hIni===p.hFin?'todo el día':String(p
 const diasTx=m=>m===127?'todos':DIA_N.filter((_,i)=>(m>>i)&1).join(' ');
 const rmTx=p=>p.rm===1?'fijo '+$$(+p.rv,0):(p.rm===2?(+p.rv).toFixed(0)+'% del balance':'el de la cuenta');
 function perfTags(p){
-  const t=[ENT_TX[p.ent]||'?', p.maxN+' entradas', 'SL '+slTx(p.sl), 'TP '+(+p.tp).toFixed(0)+'%', p.tfs.replace(/,/g,' '), 'ET '+(ET_TX[p.et]??p.et)].concat(p.dd?['TP x DD']:[]);
+  const t=[REGLA_TX[p.regla|0], ENT_TX[p.ent]||'?', p.maxN+' entradas', 'SL '+slTx(p.sl), 'TP '+(+p.tp).toFixed(0)+'%', p.tfs.replace(/,/g,' '), 'ET '+(ET_TX[p.et]??p.et)].concat(p.dd?['TP x DD']:[]);
   if(p.rm) t.push('riesgo '+rmTx(p));
   if(p.dir) t.push(dirTx(p.dir));
   if(horTx(p)!=='todo el día') t.push(horTx(p)+' (CR)');
@@ -1650,7 +1651,9 @@ function vCfgEditar(c){
     <div class="row"><div class="tx"><b>Perfil ${esc(p.fam)} activo ${cb(p.on,q.on)}</b><span>Apagado, ese perfil no se escanea ni opera.</span></div><button class="sw ${p.on?'on':''}" onclick="cfgP('on',${!p.on})"></button></div>
     ${p.fam?`<button class="btn d" style="margin-top:6px" onclick="cfgFamQuitar()">Quitar la familia ${esc(p.fam)}</button>`:''}`:''}
   </div>
-  ${pCam('perfiles')?`<div class="card"><h3>Entrada automática ${cb(p.ent,q.ent)}</h3><div class="ops">${ENT_TX.map((t,i)=>`<button class="op ${p.ent===i?'on':''}" onclick="cfgP('ent',${i})">${t}</button>`).join('')}</div></div>
+  ${pCam('perfiles')?`<div class="card"><h3>Regla de toques ${cb(p.regla|0,q.regla|0)}</h3><div class="ops">${REGLA_TX.map((t,i)=>`<button class="op ${(p.regla|0)===i?'on':''}" onclick="cfgP('regla',${i})">${t}</button>`).join('')}</div>
+    <div class="nota" style="margin-top:8px">${(p.regla|0)===1?'Emas 2: una ruptura en contra solo reinicia el conteo si el cierre pasa también la EMA50. Da más toques 3 (y más SL en FlipX según el Laboratorio).':'Emas: la regla de siempre.'} El Escáner y la Escalera usan la misma regla. Las escaleras abiertas terminan con la que tenían. Necesita EAs 2.3.0.</div></div>
+  <div class="card"><h3>Entrada automática ${cb(p.ent,q.ent)}</h3><div class="ops">${ENT_TX.map((t,i)=>`<button class="op ${p.ent===i?'on':''}" onclick="cfgP('ent',${i})">${t}</button>`).join('')}</div></div>
   <div class="card"><h3>Stop loss (SL) ${cb(p.sl,q.sl)}</h3><div class="ops">${SL_OP.map(([v,t])=>`<button class="op ${Math.abs(p.sl-v)<1e-6?'on':''}" onclick="cfgP('sl',${v})">${t}</button>`).join('')}</div></div>
   <div class="card"><h3>Take profit y entradas ${cb([p.tp,p.maxN,p.minN],[q.tp,q.maxN,q.minN])}</h3>
     ${stp('TP (% del Fibo)', (+p.tp).toFixed(0)+'%', "cfgN('tp',-1,1,99)", "cfgN('tp',1,1,99)", 'tp')}
@@ -1793,6 +1796,7 @@ function cfgDifs(){
     if(p.fam!==q.fam){ if(!p.fam){ out.push(['Familia', q.fam, 'quitada']); return; } out.push(['Familia', q.fam||'—', p.fam]); }
     if(!p.fam) return; const f=p.fam+' · ';
     if(p.on!==q.on) out.push([f+'Activo', q.on?'sí':'no', p.on?'sí':'no']);
+    if((p.regla|0)!==(q.regla|0)) out.push([f+'Regla de toques', REGLA_TX[q.regla|0], REGLA_TX[p.regla|0]]);
     if(p.ent!==q.ent) out.push([f+'Entrada', ENT_TX[q.ent], ENT_TX[p.ent]]);
     if(Math.abs(p.sl-q.sl)>1e-6) out.push([f+'SL', slTx(q.sl), slTx(p.sl)]);
     if(p.tp!==q.tp) out.push([f+'TP', q.tp+'%', p.tp+'%']);
