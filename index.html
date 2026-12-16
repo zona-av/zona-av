@@ -152,6 +152,7 @@ tr:last-child td{border-bottom:0}
 .lctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 18px}
 .lctl .g{display:grid;gap:5px}.lctl .g>span{font-size:12px;color:var(--mute)}
 .lctl .seg{flex-wrap:wrap}
+.lctl .seg button.on{background:var(--blue);color:#fff;box-shadow:none}   /* 2.17.0: opcion marcada en azul */
 .lctl .g:first-child .seg{display:flex}.lctl .g:first-child .seg button{flex:1;text-align:center}
 .chips{display:flex;gap:5px;flex-wrap:wrap}
 .chip{border:1px solid var(--line);background:var(--card2);color:var(--mute);border-radius:99px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer}
@@ -241,11 +242,11 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.16.1';
+const APP_VER = '2.17.0';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
-const VERS = {ESCALERA:'2.3.1', ESCANER:'2.3.1', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
-const TABS = [['dash','Dashboard','◧'],['est','Estadísticas','▤'],['lab','Laboratorio','⚗'],['lic','Licencias','⚿'],['cfg','Configuración','☰'],['aj','Ajustes','⚙']];
+const VERS = {ESCALERA:'2.3.6', ESCANER:'2.3.7', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
+const TABS = [['por','Mi Zona AV','★'],['dash','Dashboard','◧'],['est','Estadísticas','▤'],['sen','Señales','◉'],['lab','Laboratorio','⚗'],['lic','Licencias','⚿'],['cfg','Configuración','☰'],['aj','Ajustes','⚙']];
 
 // ---------------------------------------------------------------- estado
 let D = null;                                 // datos del servidor
@@ -451,7 +452,7 @@ document.addEventListener('visibilitychange', ()=>{
 });
 function girando(d){ GIRO=Math.max(0,GIRO+d); const b=$('bAct'); if(b) b.classList.toggle('gira',GIRO>0); }
 async function actualizar(){
-  const t0=Date.now(); girando(1); LB=null; LCARGA=''; BIT=null; CFG=null;
+  const t0=Date.now(); girando(1); LB=null; LCARGA=''; BIT=null; CFG=null; SEN=null; POR=null; PAQ=null; AL=null;
   try{ await cargar(); } finally{ setTimeout(()=>girando(-1), Math.max(0,700-(Date.now()-t0))); }
 }
 
@@ -486,8 +487,8 @@ const pCam=k=>!esUsr()||(D.permisos&&D.permisos.cam||[]).includes(k);
 const CFG_K=['modo','riesgo','perfiles','limites','pausa','velas'];
 function tabsVis(){
   if(D && D.rol==='lab') return TABS.filter(t=>t[0]==='lab');
-  if(esUsr()) return TABS.filter(([k])=> k==='aj' || (k==='dash'&&pVer('dash')) || (k==='est'&&pVer('est')) || (k==='lab'&&pVer('lab')) || (k==='cfg'&&CFG_K.some(pVer)));
-  return TABS;
+  if(esUsr()) return TABS.filter(([k])=> k==='aj' || k==='por' || (k==='dash'&&pVer('dash')) || (k==='est'&&pVer('est')) || (k==='lab'&&pVer('lab')) || (k==='cfg'&&CFG_K.some(pVer)));
+  return TABS.filter(([k])=>k!=='por');   // 2.17.0: Mi Zona AV es solo para clientes
 }
 function menu(){
   const b = tabsVis().map(([k,n,i])=>`<button class="nb ${S.tab===k?'on':''}" onclick="ir('${k}')"><i>${i}</i>${n}</button>`).join('');
@@ -510,12 +511,12 @@ function pintar(){
     : `<button class="btn d" style="font-size:12px;padding:6px 10px" onclick="pausarTodas()">⏸ Pausar todas</button>`) : '';
   const c = cta();
   const on = $('online');
-  $('selCta').style.display = (inv||S.tab==='lic'||S.tab==='aj'||S.tab==='lab'||S.tab==='cfg') ? 'none':'';
+  $('selCta').style.display = (inv||S.tab==='por'||S.tab==='sen'||S.tab==='lic'||S.tab==='aj'||S.tab==='lab'||S.tab==='cfg') ? 'none':'';
   on.style.display = (inv||S.tab==='cfg') ? 'none' : '';
   if(!c){ on.innerHTML='<span class="dot"></span>Sin reportes'; }
   else if(c.hace>=0 && c.hace<=12) on.innerHTML=`<span class="dot g"></span>EA conectado · hace ${c.hace} min`;
   else on.innerHTML=`<span class="dot r"></span>Sin reporte desde ${esc(c.ultimo)}`;
-  ({dash:vDash, est:vEst, lab:vLab, lic:vLic, cfg:vCfg, aj:vAj})[S.tab]();
+  ({por:vPor, dash:vDash, est:vEst, sen:vSen, lab:vLab, lic:vLic, cfg:vCfg, aj:vAj})[S.tab]();
 }
 
 // ---------------------------------------------------------------- 2.13.1: historial por dia (antes del Reporte) y datos diarios
@@ -827,7 +828,7 @@ let LB = null, LOP = null, LCARGA = '';                 // ultimo resumen, opcio
 const L_ENT = ['EMA30','EMA50','EMA100','0 del Fibo'], L_AV = ['AV1 (−0.38)','AV2 (−0.68)','AV3 (−1.0)'], L_AVC = ['AV1','AV2','AV3'];
 const L_MOT = {T:'TP', S:'SL', a:'Abierta'};
 // 2.12.0: regla de toques del Laboratorio (base = la de los EAs; las demas se simularon hasta M15)
-const L_REGLAS = [['base','Emas (la de los EAs)'],['r4','Emas 2']];   // 2.15.3: nombres acordados
+const L_REGLAS = [['base','Emas'],['r4','Emas 2']];   // 2.17.0: solo Emas y Emas 2
 const L_REGLA_TX = {base:'Emas: ToquesCore 1.8.1, la misma que usan la Escalera y el Escáner.',
   r4:'Emas 2: una ruptura en contra con cuerpo solo reinicia el conteo si el cierre pasa la EMA50. Simulada de M1 a M15.'};
 function labClave(){ const x=S.lab; return JSON.stringify([x.e,x.m,x.a,x.t,x.fam,x.ind,x.tfs.slice().sort(),x.dir,x.desde,x.hasta,x.fuente,x.regla||'base']); }
@@ -1181,7 +1182,10 @@ function verVieja(v){ const m=String(v).match(/^([A-Z]+)\s+(\S+)/); return m && 
 function vLic(){
   const L = D.licencias;
   const act = L.filter(l=>estadoLic(l)[0]==='ACTIVA').length;
-  let h = `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px"><span class="mute">${L.length} licencias · ${act} activas</span><button class="btn p" style="margin-left:auto" onclick="formLic(-1)">+ Nueva licencia</button></div>`;
+  if(!PAQ) setTimeout(paqCargar,0);
+  let h = `<div class="card" style="margin-bottom:14px"><h3>Paquete para clientes <span class="r"><button class="btn p" onclick="paqSubir()">Subir .zip</button></span></h3>
+    <div class="mute">${PAQ&&PAQ.ver?`${esc(PAQ.archivo)} · ${Math.round((PAQ.tam||0)/1024)} KB · ${esc(PAQ.fecha||'')}${PAQ.ver!==VERS.ESCANER?` <span class="badge b-y">la última es ${esc(VERS.ESCANER)}</span>`:' <span class="badge b-ok">al día</span>'}`:'Todavía no hay paquete. Los clientes lo descargan desde Mi Zona AV.'}</div></div>`;
+  h += `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px"><span class="mute">${L.length} licencias · ${act} activas</span><button class="btn p" style="margin-left:auto" onclick="formLic(-1)">+ Nueva licencia</button></div>`;
   h += `<div class="lic">` + L.map((l,i)=>{ const [t,c]=estadoLic(l); return `
     <div class="lc ${S.selLic===i?'sel':''}" onclick="S.selLic=${S.selLic===i?-1:i};pintar()">
       <div><div class="t">${esc(l.apodo||'—')}</div><div class="s">Cuenta ${esc(l.cuenta)}</div></div>
@@ -1524,6 +1528,169 @@ function cfgGuardadaQuitar(id){
     <div class="acts"><button class="btn" onclick="cerrar()">Cancelar</button><button class="btn p" style="background:var(--red);border-color:var(--red)" onclick="cfgGuardadaQuitarOk(${id})">Quitar</button></div>`);
 }
 async function cfgGuardadaQuitarOk(id){ cerrar(); try{ const r=await api('guardada_quitar',{id}); if(r.ok){ CFG=r; CFGT=Date.now(); vCfg(); } else toast(r.msg||'Error'); }catch(e){ if(e!=='sesión') toast('Error: '+e); } }
+// ---------------------------------------------------------------- 2.17.0: Señales (admin)
+// Cada toque 3 de los Escáneres seguido hasta que paga, toca el SL o vence (72 h). Datos: funcion web "senales".
+let SEN=null, SENC=false;
+const famDe = i => String(i||'').replace(/\s*\d+$/,'');
+async function senCargar(){
+  if(SENC) return; SENC=true; girando(1);
+  try{ const r=await api('senales',{dias:S.senD||7}); if(r&&r.ok){ SEN=r; if(S.tab==='sen') vSen(); } else if(r) toast(r.msg||'Error'); }
+  catch(e){ if(e!=='sesión') toast('Error: '+e); }
+  finally{ SENC=false; girando(-1); }
+}
+function senSet(k,v){ S[k]=v; guardar(); if(k==='senD'){ SEN=null; senCargar(); } vSen(); }
+function minTx(m){ if(m===null||m===undefined) return '—'; if(m<60) return m+' min'; const h=Math.floor(m/60), r=m%60; return h<48 ? h+' h'+(r?' '+String(r).padStart(2,'0'):'') : Math.round(h/24)+' d'; }
+function pctil(a,p){ if(!a.length) return null; const s=[...a].sort((x,y)=>x-y); return s[Math.min(s.length-1,Math.floor(p*(s.length-1)+0.5))]; }
+function senFiltro(){
+  const L=(SEN&&SEN.senales)||[];
+  return L.filter(x=>(!S.senC||x.cuenta===S.senC)&&(!S.senF||famDe(x.indice)===S.senF)&&(!S.senDir||String(x.dir)===S.senDir));
+}
+const ESC_TX={entro:'Entró la Escalera', pagoAntes:'Pagó antes de entrar', nocabe:'No cabían las entradas', limite:'Límite / máximo de escaleras', otra:'Otra temporalidad o dirección'};
+function senRank(L,key,lab){
+  const m={};
+  for(const x of L){ if(x.res!=='PAGO'&&x.res!=='SL') continue; const k=key(x); (m[k]=m[k]||{p:0,s:0}); x.res==='PAGO'?m[k].p++:m[k].s++; }
+  const fil=Object.entries(m).map(([k,v])=>[k,v.p,v.s,v.p/(v.p+v.s)*100]).sort((a,b)=>(b[1]+b[2])-(a[1]+a[2])).slice(0,8);
+  if(!fil.length) return `<div class="empty">Sin señales cerradas</div>`;
+  return fil.map(([k,p,s,e])=>`<div style="display:flex;align-items:center;gap:8px;padding:5px 0"><span style="width:92px">${esc(k)}</span>
+    <div style="flex:1;height:8px;background:var(--card2);border-radius:4px;overflow:hidden"><div style="height:100%;width:${e.toFixed(0)}%;background:${e>=90?'var(--green)':(e>=75?'var(--gold)':'var(--red)')}"></div></div>
+    <span class="mute" style="font-size:12px;width:96px;text-align:right">${p}/${s} · ${e.toFixed(0)}%</span></div>`).join('');
+}
+function tfGrupo(t){ const n=+String(t).replace(/\D/g,''); return n<=2?'M'+n:(n<=4?'M3–M4':(n<=6?'M5–M6':(n<=15?'M10–M15':'M16+'))); }
+function senCsv(){
+  const L=senFiltro(), q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const t=[['Cuenta','Índice','TF','Dirección','Detectado','Pago máx %','Resultado','Minutos','Escalera','Entradas','Resultado $'].map(q).join(',')]
+    .concat(L.map(x=>[x.cuenta,x.indice,x.tf,x.dir>0?'Compra':'Venta',x.t,x.pm??'',x.res,x.min??'',ESC_TX[x.esc]||'',x.ent||'',x.usd??''].map(q).join(',')));
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+t.join('\n')],{type:'text/csv'})); a.download='Senales_'+(S.senD||7)+'dias.csv'; a.click();
+}
+function vSen(){
+  if(!SEN){ setTimeout(senCargar,0); $('vista').innerHTML=`<div class="card empty">Cargando señales…</div>`; return; }
+  const all=SEN.senales||[], L=senFiltro();
+  const cuentas=[...new Set(all.map(x=>x.cuenta))], fams=[...new Set(all.map(x=>famDe(x.indice)))].sort();
+  const nomC=c=>{ const k=(D.cuentas||[]).find(z=>String(z.cuenta)===c); return (k&&k.dueno)?k.dueno+' '+c:((k&&String(k.modo).toUpperCase()==='REAL')?'Real ':'Demo ')+c; };
+  const pag=L.filter(x=>x.res==='PAGO'), sl=L.filter(x=>x.res==='SL'), ab=L.filter(x=>x.res==='ABIERTA'), ven=L.filter(x=>x.res==='VENCIDA');
+  const cerr=pag.length+sl.length, ef=cerr?pag.length/cerr*100:0;
+  const tm=pag.map(x=>x.min).filter(m=>m!==null&&m!==undefined), md=pctil(tm,.5);
+  const nEsc={}; for(const x of L) if(x.esc) nEsc[x.esc]=(nEsc[x.esc]||0)+1;
+  let h=`<div class="card"><h3>Señales <span class="r">${seg('',[[7,'7 días'],[30,'30 días'],[90,'90 días']],S.senD||7,"senSet.bind(null,'senD')")}<button class="btn" onclick="senCsv()" ${L.length?'':'disabled'}>Exportar CSV</button></span></h3>
+    <div class="nota" style="margin:0 0 10px">Cada toque 3 que detectan los Escáneres, seguido hasta que paga, toca el SL o vence (72 h).</div>
+    <div class="filtros">
+      <select class="${S.senC?'on':''}" onchange="senSet('senC',this.value)"><option value="">Todas las cuentas</option>${cuentas.map(c=>`<option value="${esc(c)}" ${S.senC===c?'selected':''}>${esc(nomC(c))}</option>`).join('')}</select>
+      <select class="${S.senF?'on':''}" onchange="senSet('senF',this.value)"><option value="">Todas las familias</option>${fams.map(f=>`<option ${S.senF===f?'selected':''}>${esc(f)}</option>`).join('')}</select>
+      <select class="${S.senDir?'on':''}" onchange="senSet('senDir',this.value)"><option value="">Compra y venta</option><option value="1" ${S.senDir==='1'?'selected':''}>▲ Compra</option><option value="-1" ${S.senDir==='-1'?'selected':''}>▼ Venta</option></select>
+    </div></div>`;
+  h+=`<div class="grid k6" style="margin-top:14px">
+    ${kpi('Toques 3',L.length,'',ven.length?ven.length+' vencidas':'')}
+    ${kpi('Pagaron',pag.length,'pos','')}
+    ${kpi('Tocaron SL',sl.length,sl.length?'neg':'','')}
+    ${kpi('Abiertas',ab.length,'','siguen vivas')}
+    ${kpi('% que pagó',cerr?ef.toFixed(0)+'%':'—',ef>=90?'pos':(cerr&&ef<75?'neg':''),`${pag.length} de ${cerr} cerradas`)}
+    ${kpi('Tiempo hasta pagar',md===null?'—':minTx(md),'',md===null?'':'P25 '+minTx(pctil(tm,.25))+' · P75 '+minTx(pctil(tm,.75)))}
+  </div>`;
+  h+=`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px">
+    <div class="card"><h3>Ranking por índice</h3>${senRank(L,x=>x.indice)}</div>
+    <div class="card"><h3>Ranking por temporalidad</h3>${senRank(L,x=>tfGrupo(x.tf))}</div>
+    <div class="card"><h3>De los toques 3, cuántos operamos</h3>${Object.keys(ESC_TX).map(k=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)"><span>${ESC_TX[k]}</span><b>${nEsc[k]||0}${k==='entro'&&L.length?` <span class="mute" style="font-weight:400">(${Math.round((nEsc[k]||0)/L.length*100)}%)</span>`:''}</b></div>`).join('')}</div>
+  </div>`;
+  const resB=x=>x.res==='PAGO'?'<span class="badge b-ok">Pagó</span>':x.res==='SL'?'<span class="badge b-r">Tocó SL</span>':x.res==='VENCIDA'?'<span class="badge">Vencida</span>':'<span class="badge b-y">Abierta</span>';
+  const escT=x=>x.esc==='entro'?`Entró${x.ent?' '+x.ent+' entradas':''}${x.usd!==null&&x.usd!==undefined?` · <span class="${cl(x.usd)}">${sg(x.usd)}</span>`:''}`:esc(ESC_TX[x.esc]||'—');
+  const N=S.senTodo?L.length:Math.min(L.length,60);
+  h+=`<div class="card" style="margin-top:14px"><h3>Detalle <span class="r mute" style="font-size:12px;font-weight:400">${L.length} señales</span></h3>${L.length?`<div class="tw"><table><tr><th>Índice</th><th>TF</th><th>Dir.</th><th>Detectado</th><th class="n mh">Pagó máx</th><th>Resultado</th><th class="n">Tardó</th><th class="mh">Escalera</th>${S.senC?'':'<th class="mh">Cuenta</th>'}</tr>`+
+    L.slice(0,N).map(x=>`<tr><td>${esc(x.indice)}${x.vivo?' <span class="badge b-y" title="Encontrado vivo al abrir">vivo</span>':''}</td><td>${esc(x.tf)}</td><td class="${x.dir>0?'pos':'neg'}">${x.dir>0?'▲ Compra':'▼ Venta'}</td><td>${esc(String(x.t).slice(5))}</td>
+      <td class="n mh">${x.pm!==null&&x.pm!==undefined?x.pm+'%':'—'}</td><td>${resB(x)}</td><td class="n">${x.res==='ABIERTA'?'—':minTx(x.min)}</td><td class="mh">${escT(x)}</td>${S.senC?'':`<td class="mh mute">${esc(x.cuenta)}</td>`}</tr>`).join('')+`</table></div>${L.length>N?`<button class="btn" style="width:100%;margin-top:10px" onclick="S.senTodo=1;vSen()">Ver las ${L.length}</button>`:''}`:'<div class="empty">No hay toques 3 con estos filtros.</div>'}
+    <div class="nota" style="margin-top:10px">Sale de los avisos del Escáner y de la Escalera (ea_eventos) y de las escaleras cerradas. "Pagó máx" lo manda el Escáner 2.3.7 al cerrar cada toque 3.</div></div>`;
+  $('vista').innerHTML=h;
+}
+
+// ---------------------------------------------------------------- 2.17.0: Mi Zona AV (portal del cliente)
+let POR=null, PORC=false;
+async function porCargar(){
+  if(PORC) return; PORC=true; girando(1);
+  try{ const r=await api('portal'); if(r&&r.ok){ POR=r; if(S.tab==='por') vPor(); } else if(r) toast(r.msg||'Error'); }
+  catch(e){ if(e!=='sesión') toast('Error: '+e); }
+  finally{ PORC=false; girando(-1); }
+}
+const fechaTx = d => { if(!d) return '—'; const [y,m,dd]=String(d).slice(0,10).split('-'); return (+dd)+' '+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][(+m)-1]+' '+y; };
+function porCuenta(de){
+  modal(`<h3>${de?'Cambiar la cuenta '+esc(de):'Agregar una cuenta'}</h3>
+    <p class="mute" style="font-size:13px">Escribe el número de la cuenta de MT5 (Weltrade). La licencia y tu configuración pasan a la cuenta nueva. Puedes hacer 2 cambios cada 30 días; Fernando recibe un aviso.</p>
+    <input id="porNum" inputmode="numeric" placeholder="Número de cuenta" style="width:100%;margin:10px 0">
+    <div class="acts"><button class="btn" onclick="cerrar()">Cancelar</button><button class="btn p" onclick="porCuentaOk('${esc(de||'')}')">${de?'Cambiar':'Agregar'}</button></div>`);
+}
+async function porCuentaOk(de){
+  const nueva=$('porNum').value.replace(/\D/g,'');
+  try{ const r=await api('portal_cuenta',{de,nueva}); if(!r.ok) return toast(r.msg||'No se pudo');
+    POR=r; cerrar(); toast('Listo. Pon el número nuevo en tu MT5.'); cargar(false,true); vPor(); }
+  catch(e){ if(e!=='sesión') toast('Error: '+e); }
+}
+async function porBajar(){
+  toast('Preparando la descarga…');
+  try{ const r=await api('portal_descarga'); if(!r.ok) return toast(r.msg||'No se pudo');
+    const a=document.createElement('a'); a.href=r.url; a.download=r.archivo; document.body.appendChild(a); a.click(); a.remove(); }
+  catch(e){ if(e!=='sesión') toast('Error: '+e); }
+}
+function porAyuda(){
+  modal(`<h3>¿Problemas?</h3><p class="mute" style="font-size:13px">Cuéntale a Fernando qué pasa. Le llega un aviso al celular.</p>
+    <textarea id="porTx" rows="4" style="width:100%;margin:10px 0" placeholder="Ej.: el Escáner abre la pestaña pero sin la Escalera"></textarea>
+    <div class="acts"><button class="btn" onclick="cerrar()">Cancelar</button><button class="btn p" onclick="porAyudaOk()">Enviar</button></div>`);
+}
+async function porAyudaOk(){
+  try{ const r=await api('portal_ayuda',{texto:$('porTx').value}); if(!r.ok) return toast(r.msg||'No se pudo'); cerrar(); toast('Enviado. Fernando te escribe pronto.'); }
+  catch(e){ if(e!=='sesión') toast('Error: '+e); }
+}
+function vPor(){
+  if(!POR){ setTimeout(porCargar,0); $('vista').innerHTML=`<div class="card empty">Cargando…</div>`; return; }
+  const P=POR, l0=P.licencias[0], hoy=new Date().toISOString().slice(0,10);
+  const act=l0&&l0.activa&&String(l0.vence)>=hoy;
+  const eaTx=e=>String(e||'').toUpperCase()==='TODAS'?'Todos los EAs':String(e||'').split(',').map(x=>({ESCALERA:'Escalera',ESCANER:'Escáner',FIBO:'Fibo',REPORTE:'Reporte'}[x.trim()]||x)).join(' + ');
+  const est=c=>P.estado.find(e=>e.cuenta===c), cfg=c=>P.config.find(e=>e.cuenta===c);
+  const real=P.licencias.find(l=>(est(l.cuenta)||{}).modo==='REAL'), demos=P.licencias.filter(l=>l!==real);
+  const filaC=(t,l)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><span>${t}: <b>${l?esc(l.cuenta):'—'}</b></span>${l?(P.cambios>0?`<button class="btn" style="font-size:12px;padding:5px 10px" onclick="porCuenta('${esc(l.cuenta)}')">Cambiar</button>`:''):(P.licencias.length<2&&P.cambios>0?`<button class="btn p" style="font-size:12px;padding:5px 10px" onclick="porCuenta('')">Agregar</button>`:'')}</div>`;
+  let h=`<div class="card"><h3>Mi licencia <span class="r"><span class="badge ${act?'b-ok':'b-r'}">${act?'Activa':'Vencida'}</span></span></h3>
+    <div class="mute">${l0?esc(eaTx(l0.ea))+' · vence '+fechaTx(l0.vence):'Sin licencia'}</div>
+    ${filaC('Real',real)}${demos.length?demos.map(d=>filaC('Demo',d)).join(''):filaC('Demo',null)}
+    <div class="nota" style="margin-top:8px">Te quedan ${P.cambios} cambio(s) de cuenta en estos 30 días. Fernando recibe un aviso.</div></div>`;
+  const vers=P.estado.map(e=>String(e.version||'').split(' ')[0]).filter(v=>v);
+  const vMin=vers.sort()[0]||'', pq=P.paquete||{};
+  const vieja=pq.ver&&vMin&&vMin!==pq.ver;
+  h+=`<div class="card" style="margin-top:14px"><h3>Mis EAs</h3>
+    ${vieja?`<div class="badge b-y" style="display:block;white-space:normal;padding:8px 10px;margin-bottom:10px">Tu Escáner reporta ${esc(vMin)}. Hay versión nueva: ${esc(pq.ver)}.</div>`:(vMin?`<div class="mute" style="margin-bottom:8px">Tu Escáner reporta ${esc(vMin)} ✓</div>`:'')}
+    ${pq.ver?`<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><b>Paquete completo ${esc(pq.ver)}</b> <span class="mute" style="font-size:12px">${pq.tam?Math.round(pq.tam/1024)+' KB':''}${pq.fecha?' · '+fechaTx(pq.fecha):''}</span><div class="mute" style="font-size:12px">Escalera, Escáner, EMAs_AV3 y la plantilla, listos para pegar en tu carpeta MQL5.</div></div></div>
+      <button class="btn p" style="width:100%;padding:12px;margin-top:10px" onclick="porBajar()" ${act?'':'disabled'}>Descargar ${esc(pq.archivo||'')}</button>`:'<div class="empty">Todavía no hay paquete para descargar.</div>'}</div>`;
+  h+=`<div class="card" style="margin-top:14px"><h3>Cómo instalar</h3><ol style="margin:0;padding-left:20px;line-height:1.7">
+    <li>MT5: <b>Archivo → Abrir carpeta de datos</b>.</li>
+    <li>Pega la carpeta <b>MQL5</b> del zip encima (reemplazar).</li>
+    <li><b>Herramientas → Opciones → Asesores Expertos</b>: permitir WebRequest para la dirección de Zona AV.</li>
+    <li><b>Navegador → Actualizar</b>. Pon el Escáner con "Configuración desde: App".</li>
+    <li>Cierra las pestañas sueltas de índices.</li></ol></div>`;
+  h+=`<div class="card" style="margin-top:14px"><h3>Estado de mi MT5</h3>${P.licencias.map(l=>{ const e=est(l.cuenta), c=cfg(l.cuenta), f=P.fallos.filter(x=>x.cuenta===l.cuenta);
+      const ok=e&&e.mins<10, apl=e&&c&&(+e.cfgv)>=(+c.version);
+      return `<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${esc(l.cuenta)}</b>
+        <div>${e?(ok?'✅':'⚠️')+' Último reporte '+(e.mins<1?'hace menos de 1 min':e.mins<120?'hace '+e.mins+' min':'el '+esc(e.ultimo)):'⚠️ Todavía no reporta'}</div>
+        ${c?`<div>${apl?'✅':'⏳'} Configuración v${esc(c.version)} ${apl?'aplicada':'esperando al MT5'}</div>`:''}
+        <div>${f.length?'⚠️ La Escalera no cargó en una pestaña ('+esc(f[0].t)+')':'✅ La Escalera carga bien en las pestañas'}</div></div>`; }).join('')||'<div class="empty">Sin cuentas</div>'}
+    <button class="btn" style="width:100%;padding:12px;margin-top:12px" onclick="porAyuda()">¿Problemas? Escríbele a Fernando</button></div>`;
+  $('vista').innerHTML=h;
+}
+
+// ---------------------------------------------------------------- 2.17.0: paquete para clientes (admin, en Licencias)
+let PAQ=null;
+async function paqCargar(){ try{ const r=await api('paquete'); if(r&&r.ok){ PAQ=r.paquete; if(S.tab==='lic') vLic(); } }catch(e){} }
+function paqSubir(){
+  modal(`<h3>Subir paquete para clientes</h3><p class="mute" style="font-size:13px">Un .zip con la carpeta MQL5 (solo .ex5, nunca .mq5), EMAs_AV3 y la plantilla limpia. Reemplaza al anterior.</p>
+    <input id="paqVer" placeholder="Versión (ej. 2.3.7)" value="${esc(VERS.ESCANER)}" style="width:100%;margin:8px 0">
+    <input id="paqZip" type="file" accept=".zip" style="width:100%;margin:8px 0">
+    <div class="acts"><button class="btn" onclick="cerrar()">Cancelar</button><button class="btn p" onclick="paqSubirOk()">Subir</button></div>`);
+}
+async function paqSubirOk(){
+  const f=$('paqZip').files[0], ver=$('paqVer').value.trim();
+  if(!f) return toast('Elige el .zip');
+  if(f.size>10*1024*1024) return toast('Máximo 10 MB');
+  toast('Subiendo…');
+  const b=new Uint8Array(await f.arrayBuffer()); let s=''; for(let i=0;i<b.length;i+=32768) s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));
+  try{ const r=await api('paquete_subir',{ver,zip:btoa(s)}); if(!r.ok) return toast(r.msg||'No se pudo'); PAQ=r.paquete; cerrar(); toast('Paquete '+ver+' listo para los clientes'); vLic(); }
+  catch(e){ if(e!=='sesión') toast('Error: '+e); }
+}
+
 // ---------------------------------------------------------------- 2.9.0: avisos de conexion (Telegram, correo, celular)
 let AL=null, PUSHON=false;
 async function pushEstado(){
@@ -1594,7 +1761,11 @@ function alTarjeta(){
     ${alFila('Notificación del celular', (AL.celulares||0)+' celular(es) activado(s) · este: '+(PUSHON?'activado ✓':'no activado'), AL.push, `alSet({push:${!AL.push}})`,
        `<button class="btn ${PUSHON?'d':'p'}" style="margin-top:6px;font-size:12px;padding:5px 10px" onclick="alPush(${!PUSHON})">${PUSHON?'Desactivar en este celular':'Activar en este celular'}</button>`)}
     <div style="margin-top:10px"><b style="font-size:14px">Cuentas a vigilar</b></div>
-    ${ctas.map(c=>alFila((String(c.modo).toUpperCase()==='REAL'?'Real':'Demo')+' · '+esc(c.cuenta),'Avisar si deja de reportar', AL.cuentas[c.cuenta]!==false, `alSet({cuenta:{cuenta:'${esc(c.cuenta)}',valor:${AL.cuentas[c.cuenta]===false}}})`)).join('')}
+    ${ctas.map(c=>{ const on=AL.cuentas[c.cuenta]!==false, h=(AL.hasta||{})[c.cuenta], cu=esc(c.cuenta);
+      const ex = !on ? '' : h
+        ? `<div style="margin-top:6px;font-size:12px"><span class="badge b-y">🔕 Silenciado hasta ${esc(h.slice(5).replace('-','/'))}</span> <button class="btn" style="font-size:12px;padding:4px 9px" onclick="alSet({silencio:{cuenta:'${cu}',quitar:true}})">Quitar</button></div>`
+        : `<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="mute" style="font-size:12px">Silenciar:</span>${[['1 h','horas:1'],['4 h','horas:4'],['Hasta mañana','manana:true']].map(([t,o])=>`<button class="btn" style="font-size:12px;padding:4px 9px" onclick="alSet({silencio:{cuenta:'${cu}',${o}}})">${t}</button>`).join('')}</div>`;
+      return alFila((c.dueno?esc(c.dueno)+' · ':'')+(String(c.modo).toUpperCase()==='REAL'?'Real':'Demo')+' · '+cu, on?'Avisar si deja de reportar':'Sin avisos (cuenta de cliente o mantenimiento)', on, `alSet({cuenta:{cuenta:'${cu}',valor:${!on}}})`, ex); }).join('')}
     <button class="btn p" style="width:100%;padding:12px;margin-top:12px" onclick="alPrueba()">Enviar prueba</button>`:''}
   </div>`;
 }
