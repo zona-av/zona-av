@@ -242,7 +242,7 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.18.0';
+const APP_VER = '2.18.1';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
 const VERS = {ESCALERA:'2.3.6', ESCANER:'2.3.7', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
@@ -828,9 +828,9 @@ let LB = null, LOP = null, LCARGA = '';                 // ultimo resumen, opcio
 const L_ENT = ['EMA30','EMA50','EMA100','0 del Fibo'], L_AV = ['AV1 (−0.38)','AV2 (−0.68)','AV3 (−1.0)'], L_AVC = ['AV1','AV2','AV3'];
 const L_MOT = {T:'TP', S:'SL', a:'Abierta'};
 // 2.12.0: regla de toques del Laboratorio (base = la de los EAs; las demas se simularon hasta M15)
-const L_REGLAS = [['base','Emas'],['r4','Emas 2']];   // 2.17.0: solo Emas y Emas 2
+const L_REGLAS = [['base','Emas'],['r4','Emas 3']];   // 2.18.1: Emas 3 = la Emas 2 vieja (r4), guardada; la Emas 2 actual (e3) se ve en Comparar reglas
 const L_REGLA_TX = {base:'Emas: ToquesCore 1.8.1, la misma que usan la Escalera y el Escáner.',
-  r4:'Emas 2: una ruptura en contra con cuerpo solo reinicia el conteo si el cierre pasa la EMA50. Simulada de M1 a M15.'};
+  r4:'Emas 3 (la Emas 2 antigua, ya no está en los EAs): una ruptura en contra con cuerpo solo reinicia el conteo si el cierre pasa la EMA50. Simulada de M1 a M15.'};
 function labClave(){ const x=S.lab; return JSON.stringify([x.e,x.m,x.a,x.t,x.fam,x.ind,x.tfs.slice().sort(),x.dir,x.desde,x.hasta,x.fuente,x.regla||'base']); }
 function labParams(){ const x=S.lab; return {entrada:x.e, maxn:x.m, av:x.a, tp:x.t, familia:x.fam||null, indice:x.ind||null, tfs:x.tfs,
   dir:x.dir?+x.dir:null, desde:x.desde||null, hasta:x.hasta||null, fuente:x.fuente||null, regla:x.regla||'base'}; }
@@ -1119,8 +1119,8 @@ function labTabla(rows,nom,orden){
 }
 // ---------------------------------------------------------------- 2.18.0: Comparar reglas (Laboratorio)
 // Misma combinacion (dónde entrar, entradas, AV, TP), fechas, TF y riesgo de la tarjeta "Combinación"; varias familias y reglas lado a lado.
-// Servidor: funcion "cuenta" 1.3 (accion "comp") -> SQL lab_comparar. Emas 3 solo esta simulada en FlipX y FX Vol, M1 a M4 (no esta en el selector de arriba).
-const L_COMP_REGLAS = [['base','Emas'],['r4','Emas 2'],['e3','Emas 3']];
+// Servidor: funcion "cuenta" 1.3 (accion "comp") -> SQL lab_comparar. Emas 2 actual (e3) solo esta simulada en FlipX y FX Vol, M1 a M4 (no esta en el selector de arriba).
+const L_COMP_REGLAS = [['base','Emas'],['e3','Emas 2'],['r4','Emas 3']];   // 2.18.1: e3 = Emas 2 actual (ToquesCore 1.9.6); r4 = Emas 3 (la Emas 2 antigua)
 let LC = null, LCK = '';
 const lcFams = () => (S.lab.cf && S.lab.cf.length) ? S.lab.cf : ['FlipX'];
 const lcRegs = () => (S.lab.cr && S.lab.cr.length) ? S.lab.cr : ['base','r4','e3'];
@@ -1148,7 +1148,7 @@ function vLabComp(){
   const todas = (LOP ? [...new Set(LOP.ind.map(i=>i[0]))] : ['FlipX','FX Vol','FiboX','PainX','GainX']);
   const chip = (k2,v,t,on) => `<button class="chip ${on?'on':''}" onclick="lcTog('${k2}','${esc(v)}')">${esc(t)}</button>`;
   let h = `<div class="card" style="margin-top:14px"><h3>Comparar reglas <span class="r"><button class="btn" onclick="lcVer()">${x.ctf?'Ocultar':'Ver'} por temporalidad</button></span></h3>
-    <div class="nota" style="margin:0 0 8px">Usa la combinación, las fechas, las temporalidades y el riesgo de la tarjeta de arriba (sin TF marcadas: M1 a M4, que es lo que tiene Emas 3). Fuente: ${x.fuente==='vivo'?'en vivo':'simulación'}.</div>
+    <div class="nota" style="margin:0 0 8px">Usa la combinación, las fechas, las temporalidades y el riesgo de la tarjeta de arriba (sin TF marcadas: M1 a M4, que es lo que tiene Emas 2). Fuente: ${x.fuente==='vivo'?'en vivo':'simulación'}.</div>
     <div class="lctl"><div class="g"><span>Familias (puedes combinar)</span><div class="chips">${todas.map(f=>chip('cf',f,f,fams.indexOf(f)>=0)).join('')}</div></div>
     <div class="g"><span>Reglas</span><div class="chips">${L_COMP_REGLAS.map(([v,t])=>chip('cr',v,t,regs.indexOf(v)>=0)).join('')}</div></div></div>`;
   if(!LC){ return h + '<div class="empty">Cargando…</div></div>'; }
@@ -1173,7 +1173,7 @@ function vLabComp(){
       r2 += `<tr><td>${esc(f)}</td><td>${rt}</td>${tfl.map(t=>{ const q=(LC.tf||[]).find(z=>z.familia===f&&z.regla===rv&&z.tf===t); const r=q?q.r*fr:null; return `<td class="n ${r==null?'':cl(r)}">${r==null?'—':sg(r,0)}</td>`; }).join('')}</tr>`; }
     h += `<div class="nota" style="margin:12px 0 6px">Resultado por temporalidad</div><div class="tw"><table><tr><th>Familia</th><th>Regla</th>${tfl.map(t=>`<th class="n">${t}</th>`).join('')}</tr>${r2}</table></div>`;
   }
-  return h + `</div><div class="nota">Escaleras = setups que entraron con la combinación elegida, cada uno con $${rs} de riesgo. Emas 3 (ToquesCore 1.9.6 en Emas 2) solo existe en FlipX y FX Vol, M1 a M4; en otras familias sale vacía.</div></div>`;
+  return h + `</div><div class="nota">Escaleras = setups que entraron con la combinación elegida, cada uno con $${rs} de riesgo. Emas 2 (la actual, ToquesCore 1.9.6) solo está simulada en FlipX y FX Vol, M1 a M4; en otras familias sale vacía. Emas 3 es la Emas 2 antigua, guardada.</div></div>`;
 }
 function labRanking(R){
   const x = S.lab, C = (R.combos||[]).slice();
@@ -1881,7 +1881,7 @@ function vCfgEditar(c){
     ${p.fam?`<button class="btn d" style="margin-top:6px" onclick="cfgFamQuitar()">Quitar la familia ${esc(p.fam)}</button>`:''}`:''}
   </div>
   ${pCam('perfiles')?`<div class="card"><h3>Regla de toques ${cb(p.regla|0,q.regla|0)}</h3><div class="ops">${REGLA_TX.map((t,i)=>`<button class="op ${(p.regla|0)===i?'on':''}" onclick="cfgP('regla',${i})">${t}</button>`).join('')}</div>
-    <div class="nota" style="margin-top:8px">${(p.regla|0)===1?'Emas 2: una ruptura en contra solo reinicia el conteo si el cierre pasa también la EMA50. Da más toques 3 (y más SL en FlipX según el Laboratorio).':'Emas: la regla de siempre.'} El Escáner y la Escalera usan la misma regla. Las escaleras abiertas terminan con la que tenían. Necesita EAs 2.3.0.</div></div>
+    <div class="nota" style="margin-top:8px">${(p.regla|0)===1?'Emas 2 (ToquesCore 1.9.6): una ruptura en contra solo reinicia el conteo si el cierre pasa también la EMA50, y el 1 puede quedar dentro de la zona (se confirma al romper con cuerpo). Da más toques 3 y más SL que Emas; ver Laboratorio > Comparar reglas.':'Emas: la regla de siempre.'} El Escáner y la Escalera usan la misma regla. Las escaleras abiertas terminan con la que tenían. Necesita EAs 2.3.0.</div></div>
   <div class="card"><h3>Entrada automática ${cb(p.ent,q.ent)}</h3><div class="ops">${ENT_TX.map((t,i)=>`<button class="op ${p.ent===i?'on':''}" onclick="cfgP('ent',${i})">${t}</button>`).join('')}</div></div>
   <div class="card"><h3>Stop loss (SL) ${cb(p.sl,q.sl)}</h3><div class="ops">${SL_OP.map(([v,t])=>`<button class="op ${Math.abs(p.sl-v)<1e-6?'on':''}" onclick="cfgP('sl',${v})">${t}</button>`).join('')}</div></div>
   <div class="card"><h3>Take profit y entradas ${cb([p.tp,p.maxN,p.minN],[q.tp,q.maxN,q.minN])}</h3>
