@@ -242,7 +242,7 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.17.0';
+const APP_VER = '2.18.0';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
 const VERS = {ESCALERA:'2.3.6', ESCANER:'2.3.7', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
@@ -903,8 +903,8 @@ function vLab(){
     <div class="nota" style="margin:0 0 8px">${esc(L_REGLA_TX[rg]||'')}</div>
     <div class="chips"><button class="chip ${x.tfs.length?'':'on'}" onclick="labTf('')">Todas las TF</button>${tfs.map(t=>`<button class="chip ${x.tfs.indexOf(t)>=0?'on':''}" onclick="labTf('${t}')">${t}</button>`).join('')}</div>
   </div>`;
-  if(!LB){ $('vista').innerHTML = h + cuBloque(); return; }
-  h += cuBloque();
+  if(!LB){ $('vista').innerHTML = h + vLabComp() + cuBloque(); return; }
+  h += vLabComp() + cuBloque();
   const R = labEsc(LB, fr), K = R.k || {};
   h += `<div id="labRes" class="${fresco?'':'cargando'}">`;
   if(!K.n){
@@ -1116,6 +1116,64 @@ function labTabla(rows,nom,orden){
   return `<div class="tw"><table><tr><th></th><th class="n">Esc.</th><th class="n">Efect.</th><th class="n mh">DD medio</th><th class="n">Peor DD</th><th class="n mh">SL</th><th class="n">Resultado</th><th class="mh" style="width:22%"></th></tr>` +
     rows.map(r=>`<tr><td>${esc(nom(r.k))}</td><td class="n">${r.n}</td><td class="n">${pct(r.ga,r.n).toFixed(0)}%</td><td class="n neg mh">${$$(r.dd)}</td><td class="n neg">${$$(r.dp)}</td><td class="n mh ${r.sl?'neg':''}">${r.sl}</td>
       <td class="n ${cl(r.r)}"><b>${sg(r.r)}</b></td><td class="mh"><span class="bar" style="width:${Math.abs(r.r)/max*100}%;background:var(${r.r>=0?'--blue':'--red'})"></span></td></tr>`).join('') + `</table></div>`;
+}
+// ---------------------------------------------------------------- 2.18.0: Comparar reglas (Laboratorio)
+// Misma combinacion (dónde entrar, entradas, AV, TP), fechas, TF y riesgo de la tarjeta "Combinación"; varias familias y reglas lado a lado.
+// Servidor: funcion "cuenta" 1.3 (accion "comp") -> SQL lab_comparar. Emas 3 solo esta simulada en FlipX y FX Vol, M1 a M4 (no esta en el selector de arriba).
+const L_COMP_REGLAS = [['base','Emas'],['r4','Emas 2'],['e3','Emas 3']];
+let LC = null, LCK = '';
+const lcFams = () => (S.lab.cf && S.lab.cf.length) ? S.lab.cf : ['FlipX'];
+const lcRegs = () => (S.lab.cr && S.lab.cr.length) ? S.lab.cr : ['base','r4','e3'];
+const lcTfs  = () => S.lab.tfs.length ? S.lab.tfs : ['M1','M2','M3','M4'];
+function lcClave(){ const x=S.lab; return JSON.stringify([x.e,x.m,x.a,x.t,lcFams(),lcRegs(),lcTfs(),x.desde,x.hasta,x.fuente||'simulacion']); }
+function lcTog(k,v){ const a=(k==='cf'?lcFams():lcRegs()).slice(), i=a.indexOf(v); if(i>=0){ if(a.length>1) a.splice(i,1); else return; } else a.push(v); S.lab[k]=a; guardar(); pintar(); }
+function lcVer(){ S.lab.ctf=!S.lab.ctf; guardar(); pintar(); }
+async function lcCargar(){
+  const k = lcClave(); if(LCK===k) return; LCK = k;
+  const x = S.lab; girando(1);
+  try{
+    const r = await api('comp', {entrada:x.e, maxn:x.m, av:x.a, tp:x.t, familias:lcFams(), reglas:lcRegs(), tfs:lcTfs(), desde:x.desde||null, hasta:x.hasta||null, fuente:x.fuente||null}, API_CU);
+    if(LCK!==k) return;
+    if(!r.ok){ LCK=''; toast(r.msg||'Error'); return; }
+    LC = r.comp; LC._k = k; if(S.tab==='lab') pintar();
+  }catch(e){ LCK=''; if(e!=='sesión') toast('Sin conexión: '+e); }
+  finally{ girando(-1); }
+}
+function vLabComp(){
+  const x = S.lab, k = lcClave();
+  if(!LC || LC._k!==k) lcCargar();
+  const fresco = LC && LC._k===k;
+  const rs = +x.riesgo>0 ? +x.riesgo : 100, fr = rs/100;
+  const fams = lcFams(), regs = lcRegs();
+  const todas = (LOP ? [...new Set(LOP.ind.map(i=>i[0]))] : ['FlipX','FX Vol','FiboX','PainX','GainX']);
+  const chip = (k2,v,t,on) => `<button class="chip ${on?'on':''}" onclick="lcTog('${k2}','${esc(v)}')">${esc(t)}</button>`;
+  let h = `<div class="card" style="margin-top:14px"><h3>Comparar reglas <span class="r"><button class="btn" onclick="lcVer()">${x.ctf?'Ocultar':'Ver'} por temporalidad</button></span></h3>
+    <div class="nota" style="margin:0 0 8px">Usa la combinación, las fechas, las temporalidades y el riesgo de la tarjeta de arriba (sin TF marcadas: M1 a M4, que es lo que tiene Emas 3). Fuente: ${x.fuente==='vivo'?'en vivo':'simulación'}.</div>
+    <div class="lctl"><div class="g"><span>Familias (puedes combinar)</span><div class="chips">${todas.map(f=>chip('cf',f,f,fams.indexOf(f)>=0)).join('')}</div></div>
+    <div class="g"><span>Reglas</span><div class="chips">${L_COMP_REGLAS.map(([v,t])=>chip('cr',v,t,regs.indexOf(v)>=0)).join('')}</div></div></div>`;
+  if(!LC){ return h + '<div class="empty">Cargando…</div></div>'; }
+  const F = LC.f||[];
+  const fila = (nom,rn,o,neg) => { const n=o.n, r=o.r*fr; return `<tr><td>${esc(nom)}</td><td>${rn}</td><td class="n">${n}</td><td class="n">${n?pct(o.g,n).toFixed(1)+'%':'—'}</td><td class="n ${o.sl?'neg':''}">${o.sl}</td><td class="n ${cl(r)}"><b>${n?sg(r,0):'—'}</b></td><td class="n ${cl(r)}">${n?sg(r/n):'—'}</td></tr>`; };
+  const vacio = {n:0,g:0,sl:0,r:0};
+  let rows = '';
+  for(const f of fams) for(const [rv,rt] of L_COMP_REGLAS){ if(regs.indexOf(rv)<0) continue;
+    const o = F.find(q=>q.familia===f && q.regla===rv) || vacio;
+    rows += fila(f, rv==='e3'?`<b>${rt}</b>`:rt, o); }
+  if(fams.length>1){
+    for(const [rv,rt] of L_COMP_REGLAS){ if(regs.indexOf(rv)<0) continue;
+      const a = F.filter(q=>q.regla===rv && fams.indexOf(q.familia)>=0);
+      const o = a.reduce((s2,q)=>({n:s2.n+q.n,g:s2.g+q.g,sl:s2.sl+q.sl,r:s2.r+q.r}),{n:0,g:0,sl:0,r:0});
+      rows += fila('Todas las marcadas', `<b>${rt}</b>`, o); }
+  }
+  h += `<div id="lcRes" class="${fresco?'':'cargando'}"><div class="tw"><table><tr><th>Familia</th><th>Regla</th><th class="n">Escaleras</th><th class="n">Ganadas</th><th class="n">SL</th><th class="n">Resultado</th><th class="n">Promedio</th></tr>${rows}</table></div>`;
+  if(x.ctf){
+    const tfl = lcTfs().slice().sort((a,b)=>tfMin(a)-tfMin(b));
+    let r2 = '';
+    for(const f of fams) for(const [rv,rt] of L_COMP_REGLAS){ if(regs.indexOf(rv)<0) continue;
+      r2 += `<tr><td>${esc(f)}</td><td>${rt}</td>${tfl.map(t=>{ const q=(LC.tf||[]).find(z=>z.familia===f&&z.regla===rv&&z.tf===t); const r=q?q.r*fr:null; return `<td class="n ${r==null?'':cl(r)}">${r==null?'—':sg(r,0)}</td>`; }).join('')}</tr>`; }
+    h += `<div class="nota" style="margin:12px 0 6px">Resultado por temporalidad</div><div class="tw"><table><tr><th>Familia</th><th>Regla</th>${tfl.map(t=>`<th class="n">${t}</th>`).join('')}</tr>${r2}</table></div>`;
+  }
+  return h + `</div><div class="nota">Escaleras = setups que entraron con la combinación elegida, cada uno con $${rs} de riesgo. Emas 3 (ToquesCore 1.9.6 en Emas 2) solo existe en FlipX y FX Vol, M1 a M4; en otras familias sale vacía.</div></div>`;
 }
 function labRanking(R){
   const x = S.lab, C = (R.combos||[]).slice();
