@@ -242,10 +242,10 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.18.1';
+const APP_VER = '2.19.0';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
-const VERS = {ESCALERA:'2.3.6', ESCANER:'2.3.7', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
+const VERS = {ESCALERA:'2.3.8', ESCANER:'2.3.9', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
 const TABS = [['por','Mi Zona AV','★'],['dash','Dashboard','◧'],['est','Estadísticas','▤'],['sen','Señales','◉'],['lab','Laboratorio','⚗'],['lic','Licencias','⚿'],['cfg','Configuración','☰'],['aj','Ajustes','⚙']];
 
 // ---------------------------------------------------------------- estado
@@ -1400,7 +1400,10 @@ const PRE_FIJAS=[
 const slTx = v => { const o=SL_OP.find(x=>Math.abs(x[0]-v)<1e-6); return o?o[1]:String(v); };
 const cpy = o => JSON.parse(JSON.stringify(o));
 const NP_MAX=6;   // 2.11.0: hasta 6 familias (EAs 1.9.6)
-const PERF_BASE={on:false,ent:1,maxN:5,minN:3,sl:-0.68,tp:40,tfs:'M1,M2,M3,M4',et:1,dd:false,ddFrom:20,ddX:0.5,rm:0,rv:0,dir:0,hIni:0,hFin:24,dias:127,regla:0};
+const PERF_BASE={on:false,ent:1,maxN:5,minN:3,sl:-0.68,tp:40,tfs:'M1,M2,M3,M4',et:1,dd:false,ddFrom:20,ddX:0.5,rm:0,rv:0,dir:0,hIni:0,hFin:24,dias:127,regla:0,
+  eaOn:false,eaEma:100,eaAv:3,eaResp:20,eaRel:1,eaLm:2};   // 2.19.0: escalera EMA -> AV (Escalera 2.3.8)
+const EA_EMAS=[30,50,100];
+const eaTx=p=>`EMA${p.eaEma} → AV${p.eaAv} · respiro ${(+p.eaResp).toFixed(0)}% · relación ${(+p.eaRel).toFixed(2)} · lote mín. ${(+p.eaLm).toFixed(0)}×`;
 const nuevoPerfil=(fam,extra)=>Object.assign({fam:fam||''}, cpy(PERF_BASE), extra||{});
 function cfgDefecto(){
   const p=(fam,on,ent,mx,sl,tp,dd)=>nuevoPerfil(fam,{on,ent,maxN:mx,sl,tp,dd});
@@ -1444,7 +1447,7 @@ const horTx=p=>(p.hIni===0&&p.hFin>=24)||p.hIni===p.hFin?'todo el día':String(p
 const diasTx=m=>m===127?'todos':DIA_N.filter((_,i)=>(m>>i)&1).join(' ');
 const rmTx=p=>p.rm===1?'fijo '+$$(+p.rv,0):(p.rm===2?(+p.rv).toFixed(0)+'% del balance':'el de la cuenta');
 function perfTags(p){
-  const t=[REGLA_TX[p.regla|0], ENT_TX[p.ent]||'?', p.maxN+' entradas', 'SL '+slTx(p.sl), 'TP '+(+p.tp).toFixed(0)+'%', p.tfs.replace(/,/g,' '), 'ET '+(ET_TX[p.et]??p.et)].concat(p.dd?['TP x DD']:[]);
+  const t=[REGLA_TX[p.regla|0]].concat(p.eaOn?['EMA'+p.eaEma+' → AV'+p.eaAv, 'respiro '+(+p.eaResp).toFixed(0)+'%', p.minN+' a '+p.maxN+' entradas']:[ENT_TX[p.ent]||'?', p.maxN+' entradas', 'SL '+slTx(p.sl)]).concat([ 'TP '+(+p.tp).toFixed(0)+'%', p.tfs.replace(/,/g,' '), 'ET '+(ET_TX[p.et]??p.et)]).concat(p.dd?['TP x DD']:[]);
   if(p.rm) t.push('riesgo '+rmTx(p));
   if(p.dir) t.push(dirTx(p.dir));
   if(horTx(p)!=='todo el día') t.push(horTx(p)+' (CR)');
@@ -1889,6 +1892,17 @@ function vCfgEditar(c){
     ${stp('Entradas máximas', p.maxN, "cfgN('maxN',-1,1,40)", "cfgN('maxN',1,1,40)")}
     ${stp('Entradas mínimas', p.minN, "cfgN('minN',-1,1,"+p.maxN+")", "cfgN('minN',1,1,"+p.maxN+")")}
   </div>
+  <div class="card"><h3>Escalera EMA → AV ${cb([!!p.eaOn,p.eaEma,p.eaAv,p.eaResp,p.eaRel,p.eaLm],[!!q.eaOn,q.eaEma,q.eaAv,q.eaResp,q.eaRel,q.eaLm])}</h3>
+    <div class="row"><div class="tx"><b>Usar la escalera EMA → AV</b><span>Después del toque 3, al llegar a la EMA reparte las entradas hasta el AV con 1 a 1 por tramo. Necesita Escalera 2.3.8 y Escáner 2.3.9.</span></div><button class="sw ${p.eaOn?'on':''}" onclick="cfgP('eaOn',${!p.eaOn})"></button></div>
+    ${p.eaOn?`<div class="mute" style="font-size:13px;margin-top:8px">Inicio (desde dónde empieza a buscar)</div>
+    <div class="ops">${EA_EMAS.map(v=>`<button class="op ${p.eaEma===v?'on':''}" onclick="cfgP('eaEma',${v})">EMA${v}</button>`).join('')}</div>
+    <div class="mute" style="font-size:13px;margin-top:8px">Última entrada (el SL queda más allá, según el respiro)</div>
+    <div class="ops">${[1,2,3].map(v=>`<button class="op ${p.eaAv===v?'on':''}" onclick="cfgP('eaAv',${v})">AV${v}</button>`).join('')}</div>
+    ${stp('Respiro (% del riesgo después del AV)', (+p.eaResp).toFixed(0)+'%', "cfgN('eaResp',-5,0,50)", "cfgN('eaResp',5,0,50)")}
+    ${stp('Relación mínima (pago ÷ DD por tramo)', (+p.eaRel).toFixed(2), "cfgN('eaRel',-0.05,0.3,3)", "cfgN('eaRel',0.05,0.3,3)")}
+    ${stp('Lote mínimo de la 1ª entrada (× el mínimo del índice)', (+p.eaLm).toFixed(0)+'×', "cfgN('eaLm',-1,1,20)", "cfgN('eaLm',1,1,20)")}
+    <div class="nota">Usa las entradas máximas y mínimas de arriba (toma la mayor cantidad que cumpla), el ET del perfil y el multiplicador de Escalera avanzada. Con esto encendido no se usan "Entrada automática" ni "Stop loss" de este perfil. Si no da 1 a 1 desde la EMA, corre el inicio hacia el AV; si ni con el mínimo de entradas da, no entra. Recalcula al cierre de cada vela; al llenarse la primera entrada, las entradas, el SL y el TP quedan fijos.</div>`:''}
+  </div>
   <div class="card"><h3>Temporalidades ${cb(p.tfs,q.tfs)}</h3><div class="ops">${TF_OP.map(t=>`<button class="op ${tfs.includes(t)?'on':''}" onclick="cfgTf('${t}')">${t}</button>`).join('')}${TF_MAS.map(t=>`<button class="op ${tfs.includes(t)?'on':''}" style="opacity:.8" onclick="cfgTf('${t}')">${t}</button>`).join('')}</div>
     <div class="nota" style="margin-top:8px">El Laboratorio simula todas hasta H4 con el histórico, pero en vivo solo M1 a M6. En H6, H8, H12 y D1 no hay datos del Laboratorio. Entre más grande la temporalidad, menos escaleras habrá.</div></div>
   <div class="card"><h3>Every Trade (ET) ${cb([p.et,p.dd,p.ddFrom,p.ddX],[q.et,q.dd,q.ddFrom,q.ddX])}</h3>
@@ -2032,6 +2046,8 @@ function cfgDifs(){
     if(p.maxN!==q.maxN) out.push([f+'Entradas máx.', q.maxN, p.maxN]);
     if(p.minN!==q.minN) out.push([f+'Entradas mín.', q.minN, p.minN]);
     if(p.tfs!==q.tfs) out.push([f+'Temporalidades', q.tfs, p.tfs]);
+    if(!!p.eaOn!==!!q.eaOn || (p.eaOn && (p.eaEma!==q.eaEma||p.eaAv!==q.eaAv||+p.eaResp!==+q.eaResp||+p.eaRel!==+q.eaRel||+p.eaLm!==+q.eaLm)))
+      out.push([f+'Escalera EMA → AV', q.eaOn?eaTx(q):'apagada', p.eaOn?eaTx(p):'apagada']);
     if(p.et!==q.et) out.push([f+'ET', ET_TX[q.et], ET_TX[p.et]]);
     if(p.rm!==q.rm||p.rv!==q.rv) out.push([f+'Riesgo propio', rmTx(q), rmTx(p)]);
     if(p.dir!==q.dir) out.push([f+'Dirección', dirTx(q.dir), dirTx(p.dir)]);
