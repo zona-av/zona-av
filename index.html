@@ -114,6 +114,7 @@ tr:last-child td{border-bottom:0}
 .seg{display:inline-flex;background:var(--card2);border-radius:8px;padding:3px;gap:2px}
 .seg button{border:0;background:none;padding:5px 10px;border-radius:6px;cursor:pointer;color:var(--mute);font-size:12px;font-weight:600}
 .seg button.on{background:var(--card);color:var(--txt);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.seg.azul button.on{background:var(--blue);color:#fff;box-shadow:none}   /* 2.19.3: cuenta elegida en azul */
 .seg.sm button{padding:4px 9px;font-size:11px}.seg button:disabled{cursor:default;opacity:.85}
 .bar{height:16px;border-radius:4px;display:inline-block;vertical-align:middle}
 .badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;white-space:nowrap}
@@ -242,7 +243,7 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.19.2';
+const APP_VER = '2.19.3';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
 const VERS = {ESCALERA:'2.3.14', ESCANER:'2.3.10', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
@@ -557,6 +558,9 @@ function vDash(){
     ${kpi('Este mes', sg(mes), cl(mes), nm+' escaleras')}
     ${kpi('Riesgo abierto', $$(c.riesgo), c.riesgo>0?'neg':'', c.nAbiertas+' escalera(s) abierta(s)')}
   </div>`;
+  // 2.19.3: el calendario va justo debajo de los KPIs
+  const dias=diasCta(c);
+  h += `<div class="card" style="margin-top:14px">${calendario(E,c,dias)}</div>`;
   const ab = c.abiertas||[];
   h += `<div class="grid two" style="margin-top:14px"><div class="card"><h3>Escaleras abiertas</h3>` +
     (ab.length ? `<div class="tw"><table><tr><th>Índice</th><th>TF</th><th></th><th class="n">Ent.</th><th class="n">Flotante</th><th class="n">Peor DD</th><th class="n mh">Riesgo</th></tr>` +
@@ -568,8 +572,6 @@ function vDash(){
       ul.map(e=>`<tr><td class="mute">${esc(e[8].slice(5))}</td><td>${esc(e[2])}</td><td class="mh">${esc(e[3]||'—')}</td><td class="n mh">${e[5]}</td><td class="n neg">${e[11]==null?'—':$$(e[11])}</td><td class="n ${cl(e[10])}"><b>${sg(e[10])}</b></td></tr>`).join('') + `</table></div>`
       : `<div class="empty">Sin escaleras cerradas</div>`) + `</div></div>`;
   h += resumenDash(E);
-  const dias=diasCta(c);
-  h += `<div class="card" style="margin-top:14px">${calendario(E,c,dias)}</div>`;
   h += `<div class="card" style="margin-top:14px">${anual(dias)}</div>`;
   $('vista').innerHTML = h;
   dibujarCurva();
@@ -1481,7 +1483,7 @@ function vCfg(){
   $('vista').innerHTML = `<div class="grid" style="max-width:760px">
   ${D.ajustes.pausa?`<div class="aviso" style="display:flex;align-items:center;gap:10px;justify-content:space-between;background:color-mix(in srgb,var(--red) 18%,transparent)"><span><b>Todas las cuentas están en pausa.</b> Ninguna abre escaleras nuevas.</span>${esUsr()?'':'<button class="btn p" style="font-size:12px;padding:6px 10px;white-space:nowrap" onclick="aj({pausa:false})">▶ Reanudar</button>'}</div>`:''}
   <div class="card">
-    <div class="seg" style="display:flex;width:100%">${CFG.cuentas.map(k=>`<button style="flex:1;padding:9px" class="${k.cuenta===c.cuenta?'on':''}" onclick="cfgSetCta('${esc(k.cuenta)}')">${esc(k.dueno?k.dueno:(String(k.modo).toUpperCase()==='REAL'?'Real':'Demo'))} · ${esc(k.cuenta)}</button>`).join('')}</div>
+    <div class="seg azul" style="display:flex;width:100%">${CFG.cuentas.map(k=>`<button style="flex:1;padding:9px" class="${k.cuenta===c.cuenta?'on':''}" onclick="cfgSetCta('${esc(k.cuenta)}')">${esc(k.dueno?k.dueno:(String(k.modo).toUpperCase()==='REAL'?'Real':'Demo'))} · ${esc(k.cuenta)}</button>`).join('')}</div>
     <div class="mute" style="font-size:13px;margin-top:10px;display:flex;align-items:center;gap:8px"><span class="dot ${c.hace>=0&&c.hace<=12?'g':'r'}"></span>${c.hace>=0&&c.hace<=12?'EA conectado · hace '+c.hace+' min':'Sin reporte hace '+c.hace+' min'} · Balance ${$$(c.balance)}</div>
   </div>
   ${cfgModoTarjetas(c, base)}
