@@ -242,7 +242,7 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.19.1';
+const APP_VER = '2.19.2';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
 const VERS = {ESCALERA:'2.3.14', ESCANER:'2.3.10', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
@@ -2100,8 +2100,14 @@ async function cfgEnviar(){
     if(!t.X && JSON.stringify(CE.escalera)===JSON.stringify(CB.escalera)) delete datos.escalera;
     const r=await api('config_guardar',{cuentas, datos, nombre:CNOM});
     if(!r.ok){ toast(r.msg||'Error'); if(b){ b.disabled=false; b.textContent='Confirmar y enviar'; } return; }
-    CFG=r; CFGT=Date.now(); BIT=null; CV='inicio'; CE=null; vCfg(); window.scrollTo(0,0);
-    toast('Enviado. El EA lo toma en menos de 1 minuto.');
+    // 2.19.2: la escalera EMA -> AV va aparte (la funcion web la borra al guardar; la base conserva la anterior)
+    const ea={}; (datos.perfiles||[]).forEach(p=>{ if(p.fam) ea[p.fam]={eaOn:!!p.eaOn, eaEma:+p.eaEma, eaAv:+p.eaAv, eaResp:+p.eaResp, eaRel:+p.eaRel, eaLm:+p.eaLm}; });
+    let eaMal='';
+    for(const cu of cuentas){ try{ const x=await api('ea',{cuenta:cu, ea}, API_CU); if(!x||!x.ok) eaMal=(x&&x.msg)||'Error'; }catch(e){ eaMal=String(e); } }
+    CFG=r; CFGT=Date.now(); BIT=null; CV='inicio'; CE=null;
+    if(eaMal) toast('Enviado, pero la escalera EMA → AV no se guardó: '+eaMal);
+    else toast('Enviado. El EA lo toma en menos de 1 minuto.');
+    await cfgCargar(true); vCfg(); window.scrollTo(0,0);
   }catch(e){ if(e!=='sesión'){ toast('Error: '+e); if(b){ b.disabled=false; b.textContent='Confirmar y enviar'; } } }
 }
 async function cfgPreGuardar(){
