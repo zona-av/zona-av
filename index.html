@@ -251,10 +251,10 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.20.2';
+const APP_VER = '2.20.3';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
-const VERS = {ESCALERA:'2.3.14', ESCANER:'2.3.13', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
+const VERS = {ESCALERA:'2.3.15', ESCANER:'2.3.14', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
 const TABS = [['por','Mi Zona AV','★'],['dash','Dashboard','◧'],['est','Estadísticas','▤'],['sen','Señales','◉'],['lab','Laboratorio','⚗'],['lic','Licencias','⚿'],['cfg','Configuración','☰'],['aj','Ajustes','⚙']];
 
 // ---------------------------------------------------------------- estado
@@ -825,7 +825,7 @@ function grafico(E){
 }
 
 // ---------------------------------------------------------------- LABORATORIO (2.20.0, nuevo)
-// Solo Emas 2. Los datos NO vienen de Supabase: lab/meta.json y lab/<entrada>-<AV>-<TP>.bin estan junto a la app, cifrados
+// Regla Emas (la que hasta el 22-dic-2026 se llamaba Emas 2). Los datos NO vienen de Supabase: lab/meta.json y lab/<entrada>-<AV>-<TP>.bin estan junto a la app, cifrados
 // (gzip + AES-GCM). La funcion "cuenta" (accion labk) entrega la llave solo con sesion; el telefono calcula todo.
 // Cada escalera viene en R (1 = el riesgo de la escalera): inicio, indice, TF, direccion, minutos hasta cerrar, entradas, SL, R y DD.
 const LF = ['FlipX','FX Vol','FiboX','PainX','GainX'], LC_TF = [1,2,3,4,5,6,10,12,15,20,30,60], L_ENTR = [['0','0 del Fibo'],['30','EMA30'],['50','EMA50'],['100','EMA100']];
@@ -949,7 +949,7 @@ function vLab(){
   h+=`<div class="grid lb3" style="margin-top:14px"><div class="card"><h3>Hasta dónde llegó</h3>${lbTabla('Entradas',grp(L,e=>String(e.n)),r)}</div>
     <div class="card"><h3>Por índice</h3>${lbTabla('Índice',grp(L,e=>e.s),r)}</div>
     <div class="card"><h3>Compra y venta</h3>${lbTabla('Dirección',grp(L,e=>e.d>0?'▲ Compra':'▼ Venta'),r)}</div></div>
-   <div class="nota">${esc(nf)} · regla Emas 2 (${esc(LM.motor)}) · lotes ×${LM.mult} · de 3 a ${LM.maxn} entradas · respiro ${LM.resp}%. ${x.modo==='pct'?'En % de la cuenta se respeta el máximo de escaleras y una por índice y dirección; las tablas usan $100 fijos para comparar parejo.':'Cada escalera cuenta sola, sin límite de escaleras abiertas.'} Es una simulación: no incluye el lote mínimo ni el spread de la entrada, así que la cuenta real puede dar menos. Horas de Costa Rica.</div>`;
+   <div class="nota">${esc(nf)} · regla Emas (${esc(LM.motor)}) · lotes ×${LM.mult} · de 3 a ${LM.maxn} entradas · respiro ${LM.resp}%. ${x.modo==='pct'?'En % de la cuenta se respeta el máximo de escaleras y una por índice y dirección; las tablas usan $100 fijos para comparar parejo.':'Cada escalera cuenta sola, sin límite de escaleras abiertas.'} Es una simulación: no incluye el lote mínimo ni el spread de la entrada, así que la cuenta real puede dar menos. Horas de Costa Rica.</div>`;
   $('vista').innerHTML='<div class="lbv">'+h+'</div>';
 }
 
@@ -1114,7 +1114,7 @@ function bitBuscar(el){ S.bitQ=el.value; S.bitN=20; const p=el.selectionStart; v
 // ---------------------------------------------------------------- CONFIGURACION (2.6.0): Escaner y Escalera desde la app
 let CFG=null, CFGT=0, CV='inicio', CE=null, CB=null, CP=0, CNOM='', CCTAS={};
 const ENT_TX=['EMA30','EMA50','EMA100','0 del Fibo'];
-const REGLA_TX=['Regla vieja','Emas 2'];   // 2.20.2: solo Emas 2; al editar o usar una guardada, todo pasa a Emas 2
+const REGLA_TX=['Regla vieja','Emas'];   // 2.20.3: una sola regla, Emas (antes Emas 2)
 const soloEmas2=c=>{ (c.perfiles||[]).forEach(p=>{ if(p.fam) p.regla=1; }); return c; };
 const SL_OP=[[-0.38,'AV1'],[-0.68,'AV2'],[-1.0,'AV3']];
 const TF_OP=['M1','M2','M3','M4','M5','M6','M10','M12','M15','M20','M30','H1','H2','H3','H4'];
