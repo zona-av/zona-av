@@ -251,7 +251,7 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.20.3';
+const APP_VER = '2.21.0';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
 const VERS = {ESCALERA:'2.3.15', ESCANER:'2.3.14', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
@@ -825,17 +825,17 @@ function grafico(E){
 }
 
 // ---------------------------------------------------------------- LABORATORIO (2.20.0, nuevo)
-// Regla Emas (la que hasta el 22-dic-2026 se llamaba Emas 2). Los datos NO vienen de Supabase: lab/meta.json y lab/<entrada>-<AV>-<TP>.bin estan junto a la app, cifrados
+// Regla Emas (la que hasta el 22-dic-2026 se llamaba Emas 2). Los datos NO vienen de Supabase: lab/meta.json y lab/<entrada>-<AV>-<TP>-<entradas max.>.bin estan junto a la app, cifrados
 // (gzip + AES-GCM). La funcion "cuenta" (accion labk) entrega la llave solo con sesion; el telefono calcula todo.
 // Cada escalera viene en R (1 = el riesgo de la escalera): inicio, indice, TF, direccion, minutos hasta cerrar, entradas, SL, R y DD.
 const LF = ['FlipX','FX Vol','FiboX','PainX','GainX'], LC_TF = [1,2,3,4,5,6,10,12,15,20,30,60], L_ENTR = [['0','0 del Fibo'],['30','EMA30'],['50','EMA50'],['100','EMA100']];
-const LAB0 = {e:'50', a:'2', t:'40', fam:'FlipX', ind:'', dir:'', per:'todo', d1:'', d2:'', modo:'fijo', rs:100, pc:5, cap:1000, max:2, cel:'FlipX|1'};
+const LAB0 = {e:'50', a:'2', t:'40', n:'4', fam:'FlipX', ind:'', dir:'', per:'todo', d1:'', d2:'', modo:'fijo', rs:100, pc:5, cap:1000, max:2, cel:'FlipX|1'};
 S.lb = Object.assign({}, LAB0, (S.lb && typeof S.lb==='object') ? S.lb : {});
 delete S.lab;
 let LM = null, LK = null, LCG = '', LERR = ''; const LD = {};    // meta, llave, combinacion en carga, error, datos por combinacion
 const lbTf = f => f>=60 ? 'H1+' : 'M'+f, lbCol = f => f>=60 ? 60 : f, lbFam = s => LF.find(f=>s.indexOf(f)===0)||s;
 const lbDia = t => new Date((t-360)*60000).toISOString().slice(0,10);          // minutos UTC -> dia de Costa Rica
-const lbClave = () => S.lb.e+'-'+S.lb.a+'-'+S.lb.t;
+const lbClave = () => S.lb.e+'-'+S.lb.a+'-'+S.lb.t+'-'+S.lb.n;
 const lbB64 = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
 function lbSet(k,v){ S.lb[k]=v; if(k==='fam'){ S.lb.ind=''; if(v) S.lb.cel=v+'|'+String(S.lb.cel).split('|')[1]; } guardar(); pintar(); }
 function lbNum(k,v){ v=+v; const mx={rs:1e6,pc:100,cap:1e7,max:10}[k]; if(!(v>0)){ toast('Pon un número mayor que 0'); pintar(); return; } S.lb[k]=k==='max'?Math.max(1,Math.min(mx,Math.round(v))):Math.min(mx,v); guardar(); pintar(); }
@@ -907,6 +907,7 @@ function vLab(){
     ${G('Dirección',sel('dir',[['','Ambas'],['1','▲ Compra'],['-1','▼ Venta']]))}
     ${G('Dónde empieza a entrar',sel('e',L_ENTR))}
     ${G('Última entrada',sel('a',[['1','AV1'],['2','AV2'],['3','AV3']]))}
+    ${G('Entradas máximas',sel('n',[['3','3'],['4','4'],['5','5']]))}
     ${G('TP',sel('t',[['40','40%'],['45','45%']]))}
     ${G('Período',sel('per',[['todo','Todo'],['3m','3 meses'],['mes','Este mes'],['fechas','Fechas']]))}
     ${x.per==='fechas'?G('Desde',`<input type="date" value="${esc(x.d1)}" onchange="lbSet('d1',this.value)">`)+G('Hasta',`<input type="date" value="${esc(x.d2)}" onchange="lbSet('d2',this.value)">`):''}
@@ -949,7 +950,7 @@ function vLab(){
   h+=`<div class="grid lb3" style="margin-top:14px"><div class="card"><h3>Hasta dónde llegó</h3>${lbTabla('Entradas',grp(L,e=>String(e.n)),r)}</div>
     <div class="card"><h3>Por índice</h3>${lbTabla('Índice',grp(L,e=>e.s),r)}</div>
     <div class="card"><h3>Compra y venta</h3>${lbTabla('Dirección',grp(L,e=>e.d>0?'▲ Compra':'▼ Venta'),r)}</div></div>
-   <div class="nota">${esc(nf)} · regla Emas (${esc(LM.motor)}) · lotes ×${LM.mult} · de 3 a ${LM.maxn} entradas · respiro ${LM.resp}%. ${x.modo==='pct'?'En % de la cuenta se respeta el máximo de escaleras y una por índice y dirección; las tablas usan $100 fijos para comparar parejo.':'Cada escalera cuenta sola, sin límite de escaleras abiertas.'} Es una simulación: no incluye el lote mínimo ni el spread de la entrada, así que la cuenta real puede dar menos. Horas de Costa Rica.</div>`;
+   <div class="nota">${esc(nf)} · regla Emas (${esc(LM.motor)}) · lotes ×${LM.mult} · ${x.n==='3'?'3':'de 3 a '+x.n} entradas · respiro ${LM.resp}%. ${x.modo==='pct'?'En % de la cuenta se respeta el máximo de escaleras y una por índice y dirección; las tablas usan $100 fijos para comparar parejo.':'Cada escalera cuenta sola, sin límite de escaleras abiertas.'} Es una simulación: no incluye el lote mínimo ni el spread de la entrada, así que la cuenta real puede dar menos. Horas de Costa Rica.</div>`;
   $('vista').innerHTML='<div class="lbv">'+h+'</div>';
 }
 
