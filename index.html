@@ -242,10 +242,10 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.19.0';
+const APP_VER = '2.19.1';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
-const VERS = {ESCALERA:'2.3.8', ESCANER:'2.3.9', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
+const VERS = {ESCALERA:'2.3.14', ESCANER:'2.3.10', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
 const TABS = [['por','Mi Zona AV','★'],['dash','Dashboard','◧'],['est','Estadísticas','▤'],['sen','Señales','◉'],['lab','Laboratorio','⚗'],['lic','Licencias','⚿'],['cfg','Configuración','☰'],['aj','Ajustes','⚙']];
 
 // ---------------------------------------------------------------- estado
@@ -1402,8 +1402,9 @@ const cpy = o => JSON.parse(JSON.stringify(o));
 const NP_MAX=6;   // 2.11.0: hasta 6 familias (EAs 1.9.6)
 const PERF_BASE={on:false,ent:1,maxN:5,minN:3,sl:-0.68,tp:40,tfs:'M1,M2,M3,M4',et:1,dd:false,ddFrom:20,ddX:0.5,rm:0,rv:0,dir:0,hIni:0,hFin:24,dias:127,regla:0,
   eaOn:false,eaEma:100,eaAv:3,eaResp:20,eaRel:1,eaLm:2};   // 2.19.0: escalera EMA -> AV (Escalera 2.3.8)
-const EA_EMAS=[30,50,100];
-const eaTx=p=>`EMA${p.eaEma} → AV${p.eaAv} · respiro ${(+p.eaResp).toFixed(0)}% · relación ${(+p.eaRel).toFixed(2)} · lote mín. ${(+p.eaLm).toFixed(0)}×`;
+const EA_EMAS=[30,50,100,0];   // 2.19.1: 0 = el 0 del Fibo (Escalera 2.3.14)
+const eaIni=v=>(+v===0)?'0 del Fibo':'EMA'+v;
+const eaTx=p=>`${eaIni(p.eaEma)} → AV${p.eaAv} · respiro ${(+p.eaResp).toFixed(0)}% · relación ${(+p.eaRel).toFixed(2)} · lote mín. ${(+p.eaLm).toFixed(0)}×`;
 const nuevoPerfil=(fam,extra)=>Object.assign({fam:fam||''}, cpy(PERF_BASE), extra||{});
 function cfgDefecto(){
   const p=(fam,on,ent,mx,sl,tp,dd)=>nuevoPerfil(fam,{on,ent,maxN:mx,sl,tp,dd});
@@ -1447,7 +1448,7 @@ const horTx=p=>(p.hIni===0&&p.hFin>=24)||p.hIni===p.hFin?'todo el día':String(p
 const diasTx=m=>m===127?'todos':DIA_N.filter((_,i)=>(m>>i)&1).join(' ');
 const rmTx=p=>p.rm===1?'fijo '+$$(+p.rv,0):(p.rm===2?(+p.rv).toFixed(0)+'% del balance':'el de la cuenta');
 function perfTags(p){
-  const t=[REGLA_TX[p.regla|0]].concat(p.eaOn?['EMA'+p.eaEma+' → AV'+p.eaAv, 'respiro '+(+p.eaResp).toFixed(0)+'%', p.minN+' a '+p.maxN+' entradas']:[ENT_TX[p.ent]||'?', p.maxN+' entradas', 'SL '+slTx(p.sl)]).concat([ 'TP '+(+p.tp).toFixed(0)+'%', p.tfs.replace(/,/g,' '), 'ET '+(ET_TX[p.et]??p.et)]).concat(p.dd?['TP x DD']:[]);
+  const t=[REGLA_TX[p.regla|0]].concat(p.eaOn?[eaIni(p.eaEma)+' → AV'+p.eaAv, 'respiro '+(+p.eaResp).toFixed(0)+'%', p.minN+' a '+p.maxN+' entradas']:[ENT_TX[p.ent]||'?', p.maxN+' entradas', 'SL '+slTx(p.sl)]).concat([ 'TP '+(+p.tp).toFixed(0)+'%', p.tfs.replace(/,/g,' '), 'ET '+(ET_TX[p.et]??p.et)]).concat(p.dd?['TP x DD']:[]);
   if(p.rm) t.push('riesgo '+rmTx(p));
   if(p.dir) t.push(dirTx(p.dir));
   if(horTx(p)!=='todo el día') t.push(horTx(p)+' (CR)');
@@ -1893,9 +1894,9 @@ function vCfgEditar(c){
     ${stp('Entradas mínimas', p.minN, "cfgN('minN',-1,1,"+p.maxN+")", "cfgN('minN',1,1,"+p.maxN+")")}
   </div>
   <div class="card"><h3>Escalera EMA → AV ${cb([!!p.eaOn,p.eaEma,p.eaAv,p.eaResp,p.eaRel,p.eaLm],[!!q.eaOn,q.eaEma,q.eaAv,q.eaResp,q.eaRel,q.eaLm])}</h3>
-    <div class="row"><div class="tx"><b>Usar la escalera EMA → AV</b><span>Después del toque 3, al llegar a la EMA reparte las entradas hasta el AV con 1 a 1 por tramo. Necesita Escalera 2.3.8 y Escáner 2.3.9.</span></div><button class="sw ${p.eaOn?'on':''}" onclick="cfgP('eaOn',${!p.eaOn})"></button></div>
-    ${p.eaOn?`<div class="mute" style="font-size:13px;margin-top:8px">Inicio (desde dónde empieza a buscar)</div>
-    <div class="ops">${EA_EMAS.map(v=>`<button class="op ${p.eaEma===v?'on':''}" onclick="cfgP('eaEma',${v})">EMA${v}</button>`).join('')}</div>
+    <div class="row"><div class="tx"><b>Usar la escalera EMA → AV</b><span>Después del toque 3, al llegar a la EMA reparte las entradas hasta el AV con 1 a 1 por tramo. Necesita Escalera 2.3.8 y Escáner 2.3.9 (0 del Fibo: Escalera 2.3.14 y Escáner 2.3.10).</span></div><button class="sw ${p.eaOn?'on':''}" onclick="cfgP('eaOn',${!p.eaOn})"></button></div>
+    ${p.eaOn?`<div class="mute" style="font-size:13px;margin-top:8px">Inicio (desde dónde empieza a buscar). 0 del Fibo = la mecha del 1 (con AV3 es el 50% de la línea del 100 al AV3).</div>
+    <div class="ops">${EA_EMAS.map(v=>`<button class="op ${p.eaEma===v?'on':''}" onclick="cfgP('eaEma',${v})">${eaIni(v)}</button>`).join('')}</div>
     <div class="mute" style="font-size:13px;margin-top:8px">Última entrada (el SL queda más allá, según el respiro)</div>
     <div class="ops">${[1,2,3].map(v=>`<button class="op ${p.eaAv===v?'on':''}" onclick="cfgP('eaAv',${v})">AV${v}</button>`).join('')}</div>
     ${stp('Respiro (% del riesgo después del AV)', (+p.eaResp).toFixed(0)+'%', "cfgN('eaResp',-5,0,50)", "cfgN('eaResp',5,0,50)")}
