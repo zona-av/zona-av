@@ -175,7 +175,7 @@ button.lbc{cursor:pointer}.lbc.on{border-color:var(--blue)}.lbc b{font-size:14px
 .cfr{border:2px solid var(--blue)}.cfr .big{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}.cfr .big b{font-size:42px;line-height:1.05}.cfr .big span{font-size:21px;font-weight:600}.cfr .cfl{margin-top:14px}.cff .tx span.rg{display:block;color:var(--blue);font-weight:600}.cfr .cff .tx b{font-size:17px}.cff .tx .cb{color:var(--gold);font-size:11px}.cfr .pro{margin:16px 0 8px;padding-top:14px;border-top:1px solid var(--line)}.cfr .cfl:first-child{margin-top:0}
 .cfi{border-top:1px solid var(--line);padding-top:12px}.cfi .op.on{background:var(--blue);border:1px solid var(--blue);color:#fff}.cfc .row{padding:10px 0}
 .cfb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cfb .btn{padding:13px 8px;font-size:14px}
-.cfok{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0!important;background:color-mix(in srgb,var(--green) 16%,transparent)!important}
+.cfok{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0!important;background:color-mix(in srgb,var(--green) 16%,transparent)!important}.cfok.cfy{background:color-mix(in srgb,var(--gold) 16%,transparent)!important}
 .cfs{position:sticky;bottom:12px;z-index:30;background:var(--card);border:2px solid var(--blue);border-radius:14px;padding:12px;display:grid;gap:9px;box-shadow:0 6px 24px rgba(0,0,0,.35)}.cfs2{max-height:30vh;overflow:auto;display:grid;gap:5px;font-size:13px}.cfs2>div{display:flex;justify-content:space-between;gap:12px}.cfs2>div>span:last-child{text-align:right}
 .cfs3{display:grid;grid-template-columns:1fr 2fr;gap:8px}.cfs3 .btn{padding:13px 8px;font-size:14px}
 .cmp{display:grid;gap:5px 4px;font-size:12.5px;text-align:center;align-items:center}.cmp>.x{background:color-mix(in srgb,var(--gold) 22%,transparent);border-radius:6px;padding:3px 2px}.cmp>.mute:not(b){text-align:left}
@@ -270,7 +270,7 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.25.0';
+const APP_VER = '2.26.0';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
 const VERS = {ESCALERA:'2.3.15', ESCANER:'2.3.14', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
@@ -1168,7 +1168,7 @@ function cfgBase(c){
 function cfgEstado(c){
   if(!c||!c.app) return null;
   if(c.app.aplicado_version>=c.app.version || (c.eav!=null && c.eav>=c.app.version)) return {ok:true, t:'Aplicado', s:'Aplicado '+(c.app.aplicado||c.app.actualizado)};
-  return {ok:false, t:'Pendiente', s:'Enviado '+c.app.actualizado+' · el EA lo toma en menos de 1 min'};
+  return {ok:false, t:'Pendiente', s:'Enviado '+c.app.actualizado+' · el MT5 lo toma en menos de 1 minuto'};
 }
 const DIA_N=['L','M','X','J','V','S','D'];
 const dirTx=v=>v>0?'solo compras':(v<0?'solo ventas':'compras y ventas');
@@ -1274,7 +1274,7 @@ function vCfg(){
     ${varias?`<div class="seg azul" style="display:flex;width:100%">${CFG.cuentas.map(k=>`<button style="flex:1;padding:11px 6px;font-size:14px" class="${k.cuenta===c.cuenta?'on':''}" onclick="cfgSetCta('${esc(k.cuenta)}')">${esc(ctaNom(k))}</button>`).join('')}</div>`:''}
     <div class="mute" style="font-size:13px;${varias?'margin-top:10px;':''}display:flex;align-items:center;gap:8px"><span class="dot ${c.hace>=0&&c.hace<=12?'g':'r'}"></span>${esc(c.cuenta)} · ${c.hace>=0&&c.hace<=12?'conectada, hace '+c.hace+' min':'sin reporte hace '+c.hace+' min'} · ${$$(c.balance)}</div>
   </div>
-  ${UNDO&&UNDO.cuenta===c.cuenta&&!cfHay()?`<div class="aviso cfok"><span>${esc(UNDO.t)}</span><button class="btn" onclick="cfDeshacer()">Deshacer</button></div>`:''}
+  ${UNDO&&UNDO.cuenta===c.cuenta&&!cfHay()?cfEnviado(c,est):''}
   ${cfRiesgo(c)}
   <div class="card"><h3>En uso ahora <span class="r">${pc?'<span class="badge b-r">En pausa</span> ':''}${est?`<span class="badge ${est.ok?'b-ok':'b-y'}" title="${esc(est.s)}">${est.t}</span>`:''}</span></h3>
     ${hayEA?'':'<div class="aviso">El EA de esta cuenta todavía no reporta su configuración. Mientras, ves lo último enviado o los valores de fábrica.</div>'}
@@ -1287,6 +1287,25 @@ function vCfg(){
   <div class="cfb">${varias&&pf?`<button class="btn p" onclick="cfCopiar()">Copiar a…</button>`:''}${varias&&pVer('perfiles')?`<button class="btn" onclick="CV='comparar';vCfg();window.scrollTo(0,0)">Comparar cuentas</button>`:''}${pVer('perfiles')?`<button class="btn" onclick="CV='hist';vCfg();window.scrollTo(0,0)">Historial</button>`:''}${esUsr()?'':'<button class="btn" onclick="cfgGuardadaForm()">Guardar esta</button>'}</div>
   ${esUsr()?cfRecs():cfGuard()+alTarjeta()}
   ${cfBarra(c)}</div>`;
+}
+// 2.26.0: el mensaje de envio dice si el MT5 ya lo tomo. El limite diario y la pausa tambien suben la version de config_cuenta
+// (trigger zav_limite_rapido), asi que "Aplicado" cubre todo.
+function cfEnviado(c,est){
+  const ok=!!(est&&est.ok), lento=!ok&&Date.now()-UNDO.ts>120000, off=!(c.hace>=0&&c.hace<=12), hora=ok&&c.app.aplicado?String(c.app.aplicado).slice(11,16):'';
+  const e=ok?`<b style="color:var(--green)">✓ Aplicado en el MT5${hora?' a las '+esc(hora):''}</b>`:lento||off?`<b style="color:var(--gold)">El MT5 todavía no responde</b>`:'<b>Esperando al MT5…</b>';
+  return `<div class="aviso cfok${lento||off&&!ok?' cfy':''}"><span>${esc(UNDO.t)} ${UNDO.err?'':e}<span class="mute" style="display:${UNDO.err?'none':'block'};font-size:12.5px">${ok?(Object.keys(UNDO.d).length?'Vale desde la próxima escalera.':'Ya está activo.'):lento||off?'Revisa que el MT5 de esta cuenta esté abierto y con internet. Lo toma solo al conectarse.':'Tarda menos de 1 minuto.'}</span></span><button class="btn" onclick="cfDeshacer()">Deshacer</button></div>`;
+}
+// mientras el MT5 no lo toma, pregunta cada 8 s (hasta 5 minutos)
+let ESPT=null;
+function cfEspera(){
+  clearTimeout(ESPT);
+  ESPT=setTimeout(async()=>{ const u=UNDO; if(!u) return; if(S.tab==='cfg'&&CV==='inicio'&&!document.hidden) await cfgCargar(true);
+    const c=((CFG&&CFG.cuentas)||[]).find(x=>x.cuenta===u.cuenta), e=cfgEstado(c); if(UNDO===u&&e&&!e.ok&&Date.now()-u.ts<300000) cfEspera(); },8000);
+}
+async function cfPausa(cu,v){
+  if(cfHay()) return toast('Primero envía o descarta los cambios sin enviar');
+  if(!await aj({pausaCuenta:{cuenta:cu,valor:v}})) return;
+  UNDO={cuenta:cu,d:{},t:v?'Cuenta en pausa.':'Cuenta reanudada.',ts:Date.now(),pausa:!v}; await cfgCargar(true); vCfg(); window.scrollTo(0,0); cfEspera();
 }
 function cfBarra(c){
   if(!cfHay()) return '';
@@ -1381,10 +1400,9 @@ async function cfGuardar(cu,N,B,nombre,texto){
   try{
     const r=await api('cfg',{cuenta:cu, v:c.app?c.app.version:0, datos:d, nombre:nombre||''},API_CU);
     if(!r.ok){ toast(r.msg||'No se pudo'); if(r.cambio){ CE=null; await cfgCargar(true); if(CPY&&CV==='copiar') vCfg(); } else vCfg(); return false; }
-    UNDO={cuenta:cu, d:ant, t:texto}; delete CHS[cu]; BIT=null; CE=null; CPY=null; NAB=''; NOT=''; CNOM=''; CV='inicio'; S.cfgCta=cu; guardar();
+    UNDO={cuenta:cu, d:ant, t:texto, ts:Date.now()}; delete CHS[cu]; BIT=null; CE=null; CPY=null; NAB=''; NOT=''; CNOM=''; CV='inicio'; S.cfgCta=cu; guardar();
     await cfgCargar(true); vCfg(); window.scrollTo(0,0);
-    toast('Enviado. El EA lo toma en menos de 1 minuto.');
-    setTimeout(()=>{ if(S.tab==='cfg'&&CV==='inicio'&&!document.hidden) cfgCargar(true); },45000);
+    toast('Enviado'); cfEspera();
     return true;
   }catch(e){ if(e!=='sesión'){ toast('Error: '+e); vCfg(); } return false; }
 }
@@ -1400,12 +1418,12 @@ async function cfEnviar(){
   if(conf&&!await cfGuardar(cu,CE,CB,CNOM,t)) return false;
   if(!dia) return true;
   if(!await limGuardar(cu,dia)) return false;
-  UNDO={cuenta:cu, d:conf&&UNDO?UNDO.d:{}, t, dia:antes}; DIA=null; NAB=''; NOT=''; vCfg(); window.scrollTo(0,0); toast(conf?'Enviado. El EA lo toma en menos de 1 minuto.':'Límite diario guardado. Llega al EA en máx. 5 min.'); return true;
+  UNDO={cuenta:cu, d:conf&&UNDO?UNDO.d:{}, t, dia:antes, ts:Date.now()}; DIA=null; NAB=''; NOT=''; await cfgCargar(true); vCfg(); window.scrollTo(0,0); toast('Enviado'); cfEspera(); return true;
 }
 async function cfDeshacer(){
-  const u=UNDO; if(!u) return; const c=CFG.cuentas.find(x=>x.cuenta===u.cuenta), B=cfgBase(c), N=Object.assign(cpy(B),cpy(u.d));
+  const u=UNDO; if(!u) return; if('pausa' in u) return cfPausa(u.cuenta,u.pausa); const c=CFG.cuentas.find(x=>x.cuenta===u.cuenta), B=cfgBase(c), N=Object.assign(cpy(B),cpy(u.d)), limAntes=limAct(u.cuenta);
   UNDO=null; if(Object.keys(u.d).length){ const r=await cfGuardar(u.cuenta,N,B,'Deshacer','Quedó como estaba antes.'); if(r===false){ UNDO=u; return; } }
-  if(u.dia){ if(await limGuardar(u.cuenta,u.dia)){ DIA=null; vCfg(); toast('Quedó como estaba antes.'); } else { UNDO={cuenta:u.cuenta,d:{},t:'El límite diario no se deshizo.',dia:u.dia}; vCfg(); } }
+  if(u.dia){ if(await limGuardar(u.cuenta,u.dia)){ DIA=null; UNDO={cuenta:u.cuenta,d:Object.keys(u.d).length&&UNDO?UNDO.d:{},dia:limAntes,t:'Quedó como estaba antes.',ts:Date.now()}; await cfgCargar(true); vCfg(); toast('Enviado'); cfEspera(); } else { UNDO={cuenta:u.cuenta,d:{},t:'El límite diario no se deshizo.',dia:u.dia,ts:Date.now(),err:true}; vCfg(); } }
 }
 // ---- copiar de una cuenta a otra
 function cfCopiar(){
@@ -1883,7 +1901,7 @@ function ajLim(c){ aj({limiteCuenta:{cuenta:c, valor:+$('lim_'+c).value}}); }
 // ---------------------------------------------------------------- 2.8.0: pausa y limite diario dentro de En uso ahora
 function ctrlCuenta(c){
   const a=D.ajustes, pc=!!(a.pausas||{})[c.cuenta];
-  return `<div class="row" style="margin-top:8px"><div class="tx"><b>Pausar esta cuenta ${pc?'<span class="badge b-r">En pausa</span>':''}</b><span>No abre escaleras nuevas; las abiertas se siguen administrando. Llega en máx. 5 min.</span></div><button class="sw ${pc?'on':''}" aria-label="Pausar esta cuenta" onclick="aj({pausaCuenta:{cuenta:'${esc(c.cuenta)}',valor:${!pc}}})"></button></div>`;
+  return `<div class="row" style="margin-top:8px"><div class="tx"><b>Pausar esta cuenta ${pc?'<span class="badge b-r">En pausa</span>':''}</b><span>No abre escaleras nuevas; las abiertas se siguen administrando. Llega en menos de 1 minuto.</span></div><button class="sw ${pc?'on':''}" aria-label="Pausar esta cuenta" onclick="cfPausa('${esc(c.cuenta)}',${!pc})"></button></div>`;
 }
 function pausarTodas(){
   modal(`<h3>Pausar todas las cuentas</h3><p>Ninguna cuenta abre escaleras nuevas hasta que la reanudes. Las abiertas se siguen administrando.</p>
@@ -1966,7 +1984,7 @@ async function quitarUsr2(i){
 function setLock(v){ marca('zavlock',v); vAj(); toast(v==='no'?'Ya no pedirá la huella al abrir':'Pedirá la huella al abrir ('+LK_OP.find(x=>x[0]===v)[1].toLowerCase()+')'); }
 function setTema(v){ S.tema=v; guardar(); tema(); pintar(); }
 async function aj(o){
-  try{ const r=await api('ajustes',{o}); if(!r.ok){toast(r.msg);return;} D.ajustes=r.ajustes; pintar(); toast('Guardado'); }
+  try{ const r=await api('ajustes',{o}); if(!r.ok){toast(r.msg);return false;} D.ajustes=r.ajustes; if('pausa' in o&&CFG) setTimeout(()=>cfgCargar(true),0); pintar(); toast('Guardado'); return true; }
   catch(e){ toast('Error: '+e); }
 }
 function quitarHuella(id,nom){
