@@ -163,7 +163,7 @@ tr.ck{cursor:pointer}
 .nota{font-size:12px;color:var(--mute);margin-top:10px}
 .lbf{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}.lctl.lbf .g:first-child .seg{display:inline-flex}.lbf .g{justify-items:start;align-content:start}.lbf .seg button{padding:5px 9px}
 .lbk .kpi{text-align:center}@media(min-width:1200px){.lbk.k6{grid-template-columns:repeat(6,minmax(0,1fr))}}.lbf .seg button{white-space:nowrap}.lbv .pos{color:var(--green)}.lbv .kp div{text-align:center}.lbv .kp b{font-size:17px;white-space:nowrap}.lb3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
-.lbm{display:grid;grid-template-columns:62px repeat(12,minmax(62px,1fr)) minmax(78px,1.2fr);gap:4px;min-width:960px}
+.lbm{display:grid;gap:4px}
 .lbh{text-align:center;font-size:11px;font-weight:700;color:var(--mute);padding:2px 0}.lbn{align-self:center;font-weight:700;font-size:13px;position:sticky;left:0;background:var(--card);height:100%;display:flex;align-items:center;z-index:1}
 .lbc{border:2px solid transparent;border-radius:8px;background:var(--card2);color:var(--txt);text-align:center;padding:7px 2px;font:inherit;line-height:1.25;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 button.lbc{cursor:pointer}.lbc.on{border-color:var(--blue)}.lbc b{font-size:14px}.lbc span{font-size:11px;font-weight:600}
@@ -180,7 +180,10 @@ button.lbc{cursor:pointer}.lbc.on{border-color:var(--blue)}.lbc b{font-size:14px
 .cmp{display:grid;gap:5px 4px;font-size:12.5px;text-align:center;align-items:center}.cmp>.x{background:color-mix(in srgb,var(--gold) 22%,transparent);border-radius:6px;padding:3px 2px}.cmp>.mute:not(b){text-align:left}
 .lbt2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:560px}.lbt2>div{display:grid;gap:5px;font-size:13px;align-content:start}.lbt2>div>span{font-size:12px;color:var(--mute)}.lbt2 select{min-height:40px}
 .lbh2{border-top:1px solid var(--line);margin-top:12px;padding-top:4px;max-width:560px}.lbt3{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px!important}.lbt3 .op{padding:0}
-.lbm2{display:grid;grid-template-columns:36px repeat(5,minmax(0,1fr));gap:4px}.lbm2 .lbc{padding:5px 1px;min-height:42px}.lbm2 .lbc b{font-size:13px}.lbm2 .lbc span{font-size:10.5px}
+.lbc small{font-size:10.5px;line-height:1.3;opacity:.85;white-space:nowrap}.lbc span{white-space:nowrap}
+.lba,.lbi{width:100%;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font:inherit;font-size:12px;font-weight:700;padding:0 2px;display:flex;align-items:center;justify-content:center;text-align:center}button.lba,button.lbi{cursor:pointer}.lba.on{border-color:var(--blue)}
+.lbi{border-color:transparent;background:none;font-weight:600;color:var(--mute)}.lbi.on{color:var(--blue);border-color:var(--blue)}.lbi.mm{color:var(--txt)}.lbi.mm.on{background:var(--blue);color:#fff}
+.lbme{margin-top:14px}.lbme .ops{margin-top:7px;gap:6px}.lbme .op{padding:0 9px;font-size:13px}.lbme .lbme2{display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr))}.lbme2 .op{padding:0!important;min-width:0}
 .estp{display:flex;flex:1 1 300px;max-width:560px}.estp button{flex:1;padding:10px 4px;font-size:13px}.esto .op{flex:1 1 auto;padding:0 8px;font-size:13px}.estt tr{cursor:pointer}
 .estc{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px}.estg{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:6px 8px;font-size:13.5px}.estg>*:not(:nth-child(3n+1)){text-align:right}
 .cargando{opacity:.45;pointer-events:none;transition:opacity .2s}
@@ -266,7 +269,7 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.22.3';
+const APP_VER = '2.23.0';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
 const VERS = {ESCALERA:'2.3.15', ESCANER:'2.3.14', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
@@ -790,6 +793,7 @@ const LF = ['FlipX','FX Vol','FiboX','PainX','GainX'], LC_TF = [1,2,3,4,5,6,10,1
 const LAB0 = {e:'50', a:'2', t:'40', n:'4', fam:'FlipX', ind:'', dir:'', per:'todo', d1:'', d2:'', modo:'fijo', rs:100, pc:5, cap:1000, max:2, cel:'FlipX|1', tfs:[]};
 S.lb = Object.assign({}, LAB0, (S.lb && typeof S.lb==='object') ? S.lb : {});
 if(!Array.isArray(S.lb.tfs)) S.lb.tfs=[];
+if(!Array.isArray(S.lb.mes)) S.lb.mes=[]; if(!Array.isArray(S.lb.ab)) S.lb.ab=['FlipX'];
 delete S.lab;
 let LM = null, LK = null, LCG = '', LERR = ''; const LD = {};    // meta, llave, combinacion en carga, error, datos por combinacion
 // 2.22.0: S.lb.tfs = temporalidades elegidas en minutos; vacio = todas (y en la tabla de colores H1 o mas van juntas)
@@ -802,7 +806,14 @@ const lbTf = f => f>=60 && !S.lb.tfs.length ? 'H1+' : lbNom(f), lbCol = f => f>=
 const lbDia = t => new Date((t-360)*60000).toISOString().slice(0,10);          // minutos UTC -> dia de Costa Rica
 const lbClave = () => S.lb.e+'-'+S.lb.a+'-'+S.lb.t+'-'+S.lb.n;
 const lbB64 = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
-function lbSet(k,v){ S.lb[k]=v; if(k==='fam'){ S.lb.ind=''; if(v) S.lb.cel=v+'|'+String(S.lb.cel).split('|')[1]; } guardar(); pintar(); }
+function lbSet(k,v){ const x=S.lb, t=String(x.cel).split('|')[1]; x[k]=v; if(k==='fam'){ x.ind=''; if(v) x.cel=v+'|'+t; } if(k==='ind'){ if(v){ x.fam=lbFam(v); x.cel=v+'|'+t; } else if(x.fam) x.cel=x.fam+'|'+t; } guardar(); pintar(); }
+// 2.23.0: meses (S.lb.per = todo | meses | fechas; S.lb.mes = ['2026-05',...]), familias que se abren por indice y tabla mes por mes
+function lbMeses(){ const L=[], a=lbDia(LM.desde+1440), b=lbDia(LM.hasta).slice(0,7); for(let y=+a.slice(0,4),m=+a.slice(5,7);;){ const k=y+'-'+String(m).padStart(2,'0'); if(k>b) return L; L.push(k); if(++m>12){ m=1; y++; } } }
+const lbMesTx=k=>MESES[+k.slice(5)-1].slice(0,3)+(LM&&k.slice(0,4)!==lbDia(LM.hasta).slice(0,4)?' '+k.slice(2,4):'');
+function lbMesSet(L){ S.lb.mes=L; S.lb.per=L.length?'meses':'todo'; guardar(); pintar(); }
+function lbMesUno(k){ const x=S.lb, L=x.per==='meses'?x.mes:[]; lbMesSet(L.includes(k)?L.filter(m=>m!==k):L.concat(k).sort()); }
+const lbPerTx=()=>{ const x=S.lb; return x.per==='meses'?(x.mes.length>4?x.mes.length+' meses':x.mes.map(lbMesTx).join(', ')):x.per==='fechas'?'fechas elegidas':''; };
+function lbAbrir(f){ const x=S.lb; x.ab=x.ab.includes(f)?x.ab.filter(q=>q!==f):x.ab.concat(f); guardar(); pintar(); }
 function lbNum(k,v){ v=+v; const mx={rs:1e6,pc:100,cap:1e7,max:10}[k]; if(!(v>0)){ toast('Pon un número mayor que 0'); pintar(); return; } S.lb[k]=k==='max'?Math.max(1,Math.min(mx,Math.round(v))):Math.min(mx,v); guardar(); pintar(); }
 function lbReintentar(){ LERR=''; LM=null; LK=null; pintar(); }
 async function lbCargar(k=lbClave()){
@@ -815,14 +826,12 @@ async function lbCargar(k=lbClave()){
     const b=await r.arrayBuffer();
     const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},LK,b.slice(12));
     const o=JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
-    let t=0; LD[k]=o.t.map((d,i)=>{ t+=d; return {t, s:o.s[o.i[i]], fam:lbFam(o.s[o.i[i]]), f:o.f[o.g[i]], d:o.d[i], m:Math.max(0,o.m[i]), n:o.n[i], x:o.x[i], r:o.r[i]/1e4, q:o.q[i]/1e3}; });
+    let t=0; LD[k]=o.t.map((d,i)=>{ t+=d; return {t, mk:lbDia(t).slice(0,7), s:o.s[o.i[i]], fam:lbFam(o.s[o.i[i]]), f:o.f[o.g[i]], d:o.d[i], m:Math.max(0,o.m[i]), n:o.n[i], x:o.x[i], r:o.r[i]/1e4, q:o.q[i]/1e3}; });
   }catch(e){ if(e!=='sesión') LERR=typeof e==='string'?e:'No se pudieron abrir los datos ('+(e.message||e.name)+')'; }
   finally{ girando(-1); LCG=''; if(S.tab==='lab'||S.tab==='est'){ ANIM=false; pintar(); ANIM=true; } }
 }
 function lbRango(){
-  const x=S.lb, h=lbDia(LM.hasta);
-  if(x.per==='mes') return [h.slice(0,7)+'-01',h];
-  if(x.per==='3m'){ const d=new Date(h+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()-90); return [d.toISOString().slice(0,10),h]; }
+  const x=S.lb;
   if(x.per==='fechas') return [x.d1||'0', x.d2||'9'];
   return ['0','9'];
 }
@@ -854,24 +863,28 @@ function lbTabla(hd,rows,k){
 }
 function lbCelda(o,k,sel,cel){
   if(!o||!o.n) return `<div class="lbc" style="color:var(--mute)">—</div>`;
-  const u=o.r*k, a=Math.abs(o.r), p=a<0.05?0:a<1?12:a<5?24:42;
-  const po=o.n<30, st=po?'background:none;border:1px dashed var(--mute)':p?`background:color-mix(in srgb,var(${u>0?'--green':'--red'}) ${p}%,var(--card))`:'';
-  const tx=`<b>${pct(o.g,o.n).toFixed(0)}%</b><span>${po?o.n+' esc.':sg(u,0)}</span>`;
-  return cel?`<button class="lbc${sel?' on':''}" style="${st}${sel&&po?';border:2px solid var(--blue)':''}" onclick="lbSet('cel','${cel}')" title="${o.n} escaleras · ${o.sl} SL">${tx}</button>`:`<div class="lbc" style="${st}" title="${o.n} escaleras · ${o.sl} SL">${tx}</div>`;
+  const u=o.r*k, a=Math.abs(o.r), po=o.n<30, p=a<0.05?0:po||a<1?12:a<5?24:42;
+  const st=(p?`background:color-mix(in srgb,var(${u>0?'--green':'--red'}) ${p}%,var(--card));`:'')+(po?'border:1px dashed var(--mute);':'');
+  const tx=`<b>${pct(o.g,o.n).toFixed(0)}%</b><span>${sg(u,0)}</span><small>${o.n.toLocaleString('en-US')} esc.</small>`;
+  return cel?`<button class="lbc${sel?' on':''}" style="${st}${sel?'border:2px solid var(--blue)':''}" onclick="lbSet('cel','${cel}')" title="${o.n} escaleras · ${o.sl} SL">${tx}</button>`:`<div class="lbc" style="${st}" title="${o.n} escaleras · ${o.sl} SL">${tx}</div>`;
 }
 function vLab(){
   const x=S.lb, k=lbClave(), T=LD[k];
   if(!T) lbCargar();
+  const MK=LM?lbMeses():[]; if(LM){ if(x.per==='3m'||x.per==='mes'){ x.mes=MK.slice(x.per==='mes'?-1:-3); x.per='meses'; } if(x.per==='meses'){ x.mes=x.mes.filter(m=>MK.includes(m)); if(!x.mes.length) x.per='todo'; } }
   const sel=(id,ops)=>seg('',ops,x[id],`lbSet.bind(null,'${id}')`), nu=(id,t,w)=>`<div class="g"><span>${t}</span><input type="number" min="0" step="any" value="${x[id]}" style="width:${w||110}px" onchange="lbNum('${id}',this.value)"></div>`;
   const G=(t,h)=>`<div class="g"><span>${t}</span>${h}</div>`;
   const inds=T?[...new Set(T.filter(e=>!x.fam||e.fam===x.fam).map(e=>e.s))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true})):(x.ind?[x.ind]:[]);
-  const cel=innerWidth<=820, fil=!cel||LBF, tx=[(x.ind||x.fam||'Todas las familias')+' · '+lbTfsTx(), (x.e==='0'?'0 del Fibo':'EMA'+x.e)+' → AV'+x.a+' · '+x.n+' entradas · TP '+x.t+'% · '+(x.modo==='pct'?x.pc+'% de la cuenta':$$(+x.rs,0))+({'3m':' · 3 meses',mes:' · este mes',fechas:' · fechas'}[x.per]||'')+({'1':' · compras','-1':' · ventas'}[x.dir]||'')];
+  const cel=innerWidth<=820, fil=!cel||LBF, tx=[(x.ind||x.fam||'Todas las familias')+' · '+lbTfsTx(), (x.e==='0'?'0 del Fibo':'EMA'+x.e)+' → AV'+x.a+' · '+x.n+' entradas · TP '+x.t+'% · '+(x.modo==='pct'?x.pc+'% de la cuenta':$$(+x.rs,0))+(lbPerTx()?' · '+lbPerTx():'')+({'1':' · compras','-1':' · ventas'}[x.dir]||'')];
   const tfB=`<button class="btn${x.tfs.length?' p':''}" style="text-align:left;width:100%;padding:11px 12px" aria-expanded="${LBH}" onclick="LBH=!LBH;pintar()">${x.tfs.length>4&&!LB_AT.some(q=>q[1].join()===x.tfs.join())?x.tfs.length+' elegidas':lbTfsTx()} ▾</button>`;
   const indS=`<select class="${x.ind?'on':''}" style="width:100%" onchange="lbSet('ind',this.value)"><option value="">Todos</option>${inds.map(i=>`<option ${i===x.ind?'selected':''}>${esc(i)}</option>`).join('')}</select>`;
   let h=`<div class="card"><h3>Probar combinación <span class="r">${LM?`<span class="badge b-ok">Historial al ${+lbDia(LM.hasta).slice(8)} de ${MESES[+lbDia(LM.hasta).slice(5,7)-1].toLowerCase()}${cel?'':' '+lbDia(LM.hasta).slice(0,4)}</span>`:''}</span></h3>
    ${cel?`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px"><div style="font-size:14px;line-height:1.45"><b>${esc(tx[0])}</b><br><span class="mute">${esc(tx[1])}</span></div><button class="btn" style="padding:11px 12px" onclick="LBF=!LBF;pintar()">${LBF?'Listo':'Filtros'}</button></div>`:''}
    <div class="lbt2"><div>${`<span>Índice</span>${indS}`}</div><div><span>Temporalidad</span>${tfB}</div></div>
    ${LBH?`<div class="lbh2 cfn"><div class="ops">${LB_AT.map(([t,L])=>cfOp(t,L.join()===x.tfs.join(),`lbTfs([${L}])`)).join('')}</div><div class="mute" style="font-size:12px;margin:12px 0 0">O marca las que quieras:</div><div class="ops lbt3">${LB_T.map(t=>cfOp(lbNom(t),x.tfs.includes(t),`lbTfUno(${t})`)).join('')}</div><button class="btn p" style="width:100%;padding:12px;margin-top:12px" onclick="LBH=false;pintar()">Listo</button></div>`:''}
+   ${MK.length?`<div class="cfn lbme"><div class="mute" style="font-size:12px">Meses (puedes marcar varios)</div><div class="ops">${[[MK.length>12?'Todo':'Todo el año',[]],['Últimos 3',MK.slice(-3)],['Últimos 6',MK.slice(-6)]].map(([t,L])=>cfOp(t,L.length?x.per==='meses'&&L.join()===x.mes.join():x.per==='todo',`lbMesSet([${L.map(m=>`'${m}'`)}])`)).join('')}${cfOp('Fechas',x.per==='fechas',"lbSet('per','fechas')")}</div>
+    <div class="ops lbme2">${MK.map(m=>cfOp(lbMesTx(m),x.per==='meses'&&x.mes.includes(m),`lbMesUno('${m}')`)).join('')}</div>
+    ${x.per==='fechas'?`<div class="lctl" style="margin-top:10px">${G('Desde',`<input type="date" value="${esc(x.d1)}" onchange="lbSet('d1',this.value)">`)}${G('Hasta',`<input type="date" value="${esc(x.d2)}" onchange="lbSet('d2',this.value)">`)}</div>`:''}</div>`:''}
    ${fil?`<div class="lctl lbf" style="margin-top:14px">
     ${G('Familia',seg('',[['','Todas']].concat(LF.map(f=>[f,f])),x.fam,"lbSet.bind(null,'fam')"))}
     ${G('Dirección',sel('dir',[['','Ambas'],['1','▲ Compra'],['-1','▼ Venta']]))}
@@ -879,15 +892,14 @@ function vLab(){
     ${G('Última entrada',sel('a',[['1','AV1'],['2','AV2'],['3','AV3']]))}
     ${G('Entradas máximas',sel('n',[['3','3'],['4','4'],['5','5']]))}
     ${G('TP',sel('t',[['40','40%'],['45','45%']]))}
-    ${G('Período',sel('per',[['todo','Todo'],['3m','3 meses'],['mes','Este mes'],['fechas','Fechas']]))}
-    ${x.per==='fechas'?G('Desde',`<input type="date" value="${esc(x.d1)}" onchange="lbSet('d1',this.value)">`)+G('Hasta',`<input type="date" value="${esc(x.d2)}" onchange="lbSet('d2',this.value)">`):''}
     ${G('Riesgo por escalera',sel('modo',[['fijo','$ fijo'],['pct','% de la cuenta']]))}
     ${x.modo==='pct'?nu('pc','% del balance')+nu('cap','Balance inicial ($)')+nu('max','Máximo de escaleras abiertas'):nu('rs','Riesgo ($)')}
    </div>`:''}</div>`;
   if(!T){ $('vista').innerHTML='<div class="lbv">'+h+`<div class="card empty" style="margin-top:14px">${LERR?esc(LERR)+'<br><button class="btn" style="margin-top:10px" onclick="lbReintentar()">Reintentar</button>':'Cargando historial…'}</div></div>`; return; }
-  const [d1,d2]=lbRango(), M=T.filter(e=>{ if(x.ind&&e.s!==x.ind) return false; if(x.dir&&String(e.d)!==x.dir) return false; if(x.tfs.length&&!x.tfs.includes(e.f)) return false; if(x.per==='todo') return true; const d=lbDia(e.t); return d>=d1&&d<=d2; });
-  const L=x.fam?M.filter(e=>e.fam===x.fam):M, r=x.modo==='pct'?100:x.rs, nf=(x.ind||x.fam||'Todas las familias')+(x.tfs.length?' · '+lbTfsTx():''), o=lbSum(L), num=v=>v.toLocaleString('en-US');
-  if(!L.length){ $('vista').innerHTML='<div class="lbv">'+h+`<div class="card empty" style="margin-top:14px">No hay escaleras con estos filtros.</div></div>`; return; }
+  const [d1,d2]=lbRango(), enPer=e=>{ if(x.per==='todo') return true; if(x.per==='meses') return x.mes.includes(e.mk); const d=lbDia(e.t); return d>=d1&&d<=d2; };
+  const A=T.filter(e=>(!x.dir||String(e.d)===x.dir)&&(!x.tfs.length||x.tfs.includes(e.f))), M=A.filter(enPer), mia=e=>x.ind?e.s===x.ind:!x.fam||e.fam===x.fam;   // A = todo el historial; M = lo elegido, todas las familias
+  const L=M.filter(mia), r=x.modo==='pct'?100:x.rs, nf=(x.ind||x.fam||'Todas las familias')+(x.tfs.length?' · '+lbTfsTx():'')+(lbPerTx()?' · '+lbPerTx():''), o=lbSum(L), num=v=>v.toLocaleString('en-US');
+  if(!L.length) h+='<div class="card empty" style="margin-top:14px">No hay escaleras con estos filtros.</div>'; else {
   h+=`<div class="grid k6 lbk" style="margin-top:14px">`;
   if(x.modo==='pct'){
     const c=lbCuenta(L,x.cap,x.pc,x.max), gn=c.fin-x.cap;
@@ -900,14 +912,27 @@ function vLab(){
      +kpi('Resultado',sg(o.r*r,0),cl(Math.round(o.r*r)),`${sg(o.r*r/o.n)} por escalera`)+kpi('DD medio',$$(-o.q*r/o.n,0),'neg','por escalera')+kpi('Peor caída',$$(-c.caida,0),'neg','desde el punto más alto');
     h+=`</div><div class="card" style="margin-top:14px"><h3>Resultado acumulado · ${esc(nf)} <span class="r mute" style="font-size:12px;font-weight:400">${$$(r,0)} por escalera</span></h3>${lbCurva(c.C,0,v=>sg(v,0))}</div>`;
   }
-  // tabla de colores (todas las familias)
-  const Z={}; M.forEach(e=>{ [e.fam+'|'+lbCol(e.f), e.fam+'|T'].forEach(q=>(Z[q]=Z[q]||[]).push(e)); });
-  const COL=x.tfs.length?x.tfs:LC_TF, cd=(f,t)=>lbCelda(Z[f+'|'+t]&&lbSum(Z[f+'|'+t]),r,x.cel===f+'|'+t,f+'|'+t);
-  h+=`<div class="card" style="margin-top:14px"><h3>Efectividad por temporalidad <span class="r mute" style="font-size:12px;font-weight:400">% que pagan · resultado con ${$$(r,0)} fijos</span></h3>
-   ${cel?`<div class="lbm2"><div></div>${LF.map(f=>`<div class="lbh">${f}</div>`).join('')}${COL.map(t=>`<div class="lbh" style="align-self:center;font-size:12px">${lbTf(t)}</div>`+LF.map(f=>cd(f,t)).join('')).join('')}${COL.length>1?`<div class="lbh" style="align-self:center">Total</div>`+LF.map(f=>lbCelda(Z[f+'|T']&&lbSum(Z[f+'|T']),r)).join(''):''}</div>`
-    :`<div class="tw"><div class="lbm" style="grid-template-columns:62px repeat(${COL.length},minmax(62px,1fr)) minmax(78px,1.2fr);min-width:${140+COL.length*68}px"><div></div>${COL.map(f=>`<div class="lbh">${lbTf(f)}</div>`).join('')}<div class="lbh">Total</div>
-   ${LF.map(f=>`<div class="lbn">${f}</div>`+COL.map(t=>cd(f,t)).join('')+lbCelda(Z[f+'|T']&&lbSum(Z[f+'|T']),r)).join('')}</div></div>`}
-   <div class="nota">Verde gana, rojo pierde; más fuerte = más dinero. Borde punteado = menos de 30 escaleras: son pocas para decidir. Toca una celda para ver su detalle.</div></div>`;
+  }
+  // tabla de colores: familias (se abren por indice) x temporalidad
+  const Z={}; M.forEach(e=>{ const c=lbCol(e.f), K=[e.fam+'|'+c, e.fam+'|T']; if(e.s!==e.fam) K.push(e.s+'|'+c, e.s+'|T'); K.forEach(q=>(Z[q]=Z[q]||[]).push(e)); });
+  const COL=x.tfs.length?x.tfs:LC_TF, cd=(f,t)=>lbCelda(Z[f+'|'+t]&&lbSum(Z[f+'|'+t]),r,x.cel===f+'|'+t,f+'|'+t), to=q=>lbCelda(q&&lbSum(q),r);
+  const IND=f=>[...new Set(T.filter(e=>e.fam===f).map(e=>e.s))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
+  const gr=(w,n)=>{ const lar=n>(cel?6:9), a=58; return `grid-template-columns:${w}px repeat(${n},minmax(${lar?a:0}px,1fr))${lar?`;min-width:${w+n*(a+4)}px`:''}`; }, nT=COL.length>1?1:0;
+  const filaT=q=>COL.map(t=>cd(q,t)).join('')+(nT?to(Z[q+'|T']):'');
+  h+=`<div class="card" style="margin-top:14px"><h3>Efectividad por temporalidad${lbPerTx()?' · '+esc(lbPerTx()):''} <span class="r mute" style="font-size:12px;font-weight:400">% que pagan · resultado con ${$$(r,0)} fijos</span></h3>
+   <div class="tw"><div class="lbm" style="${gr(cel?58:84,COL.length+nT)}"><div class="lbn"></div>${COL.map(f=>`<div class="lbh">${lbTf(f)}</div>`).join('')}${nT?'<div class="lbh">Total</div>':''}
+   ${LF.map(f=>{ const I=IND(f), ab=I.length>1&&x.ab.includes(f); return `<div class="lbn">${I.length>1?`<button class="lba${ab?' on':''}" aria-expanded="${ab}" onclick="lbAbrir('${f}')">${f} ${ab?'▴':'▾'}</button>`:`<span class="lba">${f}</span>`}</div>`+filaT(f)+(ab?I.map(q=>`<div class="lbn"><button class="lbi${x.ind===q?' on':''}" title="${x.ind===q?'Quitar el filtro':'Ver solo este índice'}" onclick="lbSet('ind','${x.ind===q?'':q}')">${q}</button></div>`+filaT(q)).join(''):''); }).join('')}</div></div>
+   <div class="nota">Toca una familia para abrir sus índices y una celda para ver su detalle. Verde gana, rojo pierde; más fuerte = más dinero. Borde punteado = menos de 30 escaleras: son pocas para decidir.</div></div>`;
+  // mes por mes: siempre todo el historial; por temporalidad, o por indice (por familia si no hay una elegida)
+  const fm=x.ind?lbFam(x.ind):x.fam, cI=fm?IND(fm):LF, porI=x.mm==='ind'&&cI.length>1, B=A.filter(porI?e=>!fm||e.fam===fm:mia), cols=porI?cI:COL, enC=porI?(fm?(e,c)=>e.s===c:(e,c)=>e.fam===c):(e,c)=>lbCol(e.f)===c;
+  const Y={}; B.forEach(e=>{ const m=Y[e.mk]=Y[e.mk]||{T:[]}; m.T.push(e); const c=cols.find(q=>enC(e,q)); (m[c]=m[c]||[]).push(e); });
+  const claves=cols.concat(cols.length>1?['T']:[]), res=c=>MK.map(m=>Y[m]&&Y[m][c]).filter(q=>q).map(q=>lbSum(q).r*r), cuenta=c=>{ const v=res(c); return v.length?v.filter(q=>q>0).length+'/'+v.length:'—'; }, rt=res('T').sort((a,b)=>b-a), st=rt.reduce((a,b)=>a+b,0);
+  h+=`<div class="card" style="margin-top:14px"><h3>Mes por mes · ${esc(porI?fm||'Todas las familias':x.ind||x.fam||'Todas las familias')} <span class="r mute" style="font-size:12px;font-weight:400">${$$(r,0)} fijos por escalera</span></h3>
+   ${cI.length>1?`<div class="cfn"><div class="ops" style="margin-bottom:10px">${cfOp('Por temporalidad',!porI,"lbSet('mm','tf')")}${cfOp(fm?'Por índice':'Por familia',porI,"lbSet('mm','ind')")}</div></div>`:''}
+   <div class="tw"><div class="lbm" style="${gr(cel?44:64,claves.length)}"><div class="lbn"></div>${claves.map(c=>`<div class="lbh" style="align-self:center">${c==='T'?'Total':porI?esc(c):lbTf(c)}</div>`).join('')}
+   ${MK.map(m=>`<div class="lbn"><button class="lbi mm${x.per==='meses'&&x.mes.includes(m)?' on':''}" onclick="lbMesUno('${m}')">${lbMesTx(m)}</button></div>`+claves.map(c=>to(Y[m]&&Y[m][c])).join('')).join('')}
+   <div class="lbn mute" style="font-size:12px;justify-content:center">Ganan</div>${claves.map(c=>`<div class="lbh" style="color:var(--txt);font-size:12.5px;padding:7px 0">${cuenta(c)}</div>`).join('')}</div></div>
+   <div class="nota">${rt.length} ${rt.length===1?'mes':'meses'}: ${rt.filter(v=>v>0).length} ganan y ${rt.filter(v=>v<0).length} pierden. Total <b>${sg(st,0)}</b>${rt.length>4?`; sin los 2 mejores meses, <b>${sg(st-rt[0]-rt[1],0)}</b>`:''}. Toca un mes para filtrarlo; esta tabla siempre enseña todo el historial.</div></div>`;
   const [cf,ct]=String(x.cel).split('|'), Q=Z[x.cel]||[], cn=cf+' '+lbTf(+ct);
   if(Q.length){
     const q=lbSum(Q), gm=q.g?(q.r+q.sl)/q.g*r:0, nec=gm>0?100*r/(r+gm):100, ms={};
