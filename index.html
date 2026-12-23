@@ -169,6 +169,20 @@ tr.ck{cursor:pointer}
 button.lbc{cursor:pointer}.lbc.on{border-color:var(--blue)}.lbc b{font-size:14px}.lbc span{font-size:11px;font-weight:600}
 .lbt th,.lbt td{text-align:center}.lbt th:first-child,.lbt td:first-child{text-align:left}
 .lbb{display:flex;gap:clamp(2px,.6vw,5px);align-items:flex-end;min-height:130px}.lbb div{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-size:11px}.lbb span{font-size:clamp(9px,2.4vw,11px);letter-spacing:-.3px}.lbb i{display:block;width:100%;border-radius:4px}.lbb em{font-style:normal;color:var(--mute)}
+.cfn .aviso{border-radius:10px}.cff{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.cff .tx{flex:1;min-width:0}.cff .tx b{display:block;font-size:15px}.cff .tx span{font-size:12.5px;color:var(--mute);line-height:1.45}.cff .btn{padding:10px 12px}
+.cfc{display:grid;gap:14px;background:var(--card2);border-radius:12px;padding:12px;margin-bottom:12px}.cfl>span{font-size:13px;font-weight:600}.cfl .ops{gap:6px;margin-top:6px}.cfl .op{flex:1 1 auto;padding:0 8px;min-width:46px;font-size:13px;white-space:nowrap}
+.cfl .op.on,.cfn .ops .op.on{background:var(--blue);border:1px solid var(--blue);color:#fff}.cfl .m7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.cfl .m7 .op{min-width:0;padding:0}
+.cfi{border-top:1px solid var(--line);padding-top:12px}.cfi .op.on{background:var(--blue);border:1px solid var(--blue);color:#fff}.cfc .row{padding:10px 0}
+.cfb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cfb .btn{padding:13px 8px;font-size:14px}
+.cfok{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0!important;background:color-mix(in srgb,var(--green) 16%,transparent)!important}
+.cfs{position:sticky;bottom:12px;z-index:30;background:var(--card);border:2px solid var(--blue);border-radius:14px;padding:12px;display:grid;gap:9px;box-shadow:0 6px 24px rgba(0,0,0,.35)}.cfs2{max-height:30vh;overflow:auto;display:grid;gap:5px;font-size:13px}.cfs2>div{display:flex;justify-content:space-between;gap:12px}.cfs2>div>span:last-child{text-align:right}
+.cfs3{display:grid;grid-template-columns:1fr 2fr;gap:8px}.cfs3 .btn{padding:13px 8px;font-size:14px}
+.cmp{display:grid;gap:5px 4px;font-size:12.5px;text-align:center;align-items:center}.cmp>.x{background:color-mix(in srgb,var(--gold) 22%,transparent);border-radius:6px;padding:3px 2px}.cmp>.mute:not(b){text-align:left}
+.lbt2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:560px}.lbt2>div{display:grid;gap:5px;font-size:13px;align-content:start}.lbt2>div>span{font-size:12px;color:var(--mute)}.lbt2 select{min-height:40px}
+.lbh2{border-top:1px solid var(--line);margin-top:12px;padding-top:4px;max-width:560px}.lbt3{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px!important}.lbt3 .op{padding:0}
+.lbm2{display:grid;grid-template-columns:36px repeat(5,minmax(0,1fr));gap:4px}.lbm2 .lbc{padding:5px 1px;min-height:42px}.lbm2 .lbc b{font-size:13px}.lbm2 .lbc span{font-size:10.5px}
+.estp{display:flex;flex:1 1 300px;max-width:560px}.estp button{flex:1;padding:10px 4px;font-size:13px}.esto .op{flex:1 1 auto;padding:0 8px;font-size:13px}.estt tr{cursor:pointer}
+.estc{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px}.estg{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:6px 8px;font-size:13.5px}.estg>*:not(:nth-child(3n+1)){text-align:right}
 .cargando{opacity:.45;pointer-events:none;transition:opacity .2s}
 nav.bot{display:none}
 @media(max-width:820px){
@@ -190,6 +204,7 @@ nav.bot{display:none}
  .lc{grid-template-columns:1fr 1fr}
  .k6{grid-template-columns:1fr 1fr}
  .filtros{grid-template-columns:1fr 1fr}
+ .cfs{bottom:calc(74px + env(safe-area-inset-bottom))}
  select,input[type=text],input[type=number],input[type=date],input[type=password],textarea{font-size:16px}  /* evita el zoom de iPhone */
 }
 .btn.salir{color:var(--red);border-color:color-mix(in srgb,var(--red) 55%,var(--line));background:color-mix(in srgb,var(--red) 10%,var(--card));font-weight:700}
@@ -251,7 +266,7 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.21.0';
+const APP_VER = '2.22.0';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
 const VERS = {ESCALERA:'2.3.15', ESCANER:'2.3.14', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
@@ -697,12 +712,13 @@ function calendario(E,c,dias){
 function selDia(k){ S.dia = S.dia===k ? '' : k; pintar(); }
 function mover(k){ const [y,m]=S.mes.split('-').map(Number); const d=new Date(y,m-1+k,1); S.mes=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); S.dia=''; guardar(); pintar(); }
 
-// ---------------------------------------------------------------- ESTADISTICAS (con filtros combinables)
+// ---------------------------------------------------------------- ESTADISTICAS (2.22.0: una tabla con botones; tocar una fila filtra)
 const DDN = {a:'DD menor a $20', b:'DD $20 – $40', c:'DD $40 – $60', d:'DD más de $60', x:'Sin DD medido'};
 const BLQ = ['Madrugada (00–06 h)','Mañana (06–12 h)','Tarde (12–18 h)','Noche (18–24 h)'];
 function ddB(e){ if(e[11]==null) return 'x'; const d=-e[11]; return d<20?'a':d<40?'b':d<60?'c':'d'; }
 function horaDe(e){ const d=pd(e[8]); return d?d.getHours():-1; }
 const FIL = {
+  fam:  {t:'Todas las familias',   k:e=>famDe(e[2]),       n:v=>v},
   ind:  {t:'Todos los índices',     k:e=>e[2],       n:v=>v},
   tf:   {t:'Todas las TF',          k:e=>e[3]||'Sin TF',  n:v=>v, o:(a,b)=>tfMin(a)-tfMin(b)},
   ent:  {t:'Todas las entradas',    k:e=>String(e[5]), n:v=>v+' entrada'+(v==='1'?'':'s'), o:(a,b)=>a-b},
@@ -722,126 +738,75 @@ function filtrar(sinFiltro){
 }
 function seg(id,opts,val,fn){ return `<span class="seg">`+opts.map(([v,t])=>`<button class="${val===v?'on':''}" onclick="${fn}('${v}')">${t}</button>`).join('')+`</span>`; }
 function setPer(v){ S.per=v; guardar(); pintar(); }
-function setGraf(v){ S.graf=v; guardar(); pintar(); }
 function setF(f,v){ if(v) S.f[f]=v; else delete S.f[f]; guardar(); pintar(); }
 function limpiarF(){ S.f={}; guardar(); pintar(); }
-function selFiltro(f){
-  const v=S.f[f]||'';
-  let op;
-  if(f==='hora'){
-    op = `<optgroup label="Bloques">${BLQ.map((t,i)=>`<option value="b${i}" ${v==='b'+i?'selected':''}>${t}</option>`).join('')}</optgroup>` +
-         `<optgroup label="Por hora">${Array.from({length:24},(x,i)=>`<option value="h${i}" ${v==='h'+i?'selected':''}>${String(i).padStart(2,'0')}:00 – ${String(i).padStart(2,'0')}:59</option>`).join('')}</optgroup>`;
-  } else {
-    const F=FIL[f]; const base=filtrar(f);   // opciones posibles con los demas filtros puestos
-    let ks=[...new Set(base.map(F.k))]; if(v && ks.indexOf(v)<0) ks.push(v);
-    ks.sort(F.o||undefined);
-    op = ks.map(k=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(F.n(k))}</option>`).join('');
-  }
-  return `<select class="${v?'on':''}" onchange="setF('${f}',this.value)"><option value="">${FIL[f].t}</option>${op}</select>`;
-}
-
+const EST_T={fam:'Familia',ind:'Índice',tf:'TF',ent:'Entradas',hora:'Hora'};
+const filTx=(f,v)=>f==='hora'?(v[0]==='b'?BLQ[+v.slice(1)]:v.slice(1)+' h'):FIL[f].n(v);
 function vEst(){
-  const E = filtrar();
-  const nf = Object.keys(S.f).length;
-  let h = `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
-     ${seg('per',[['7','7 días'],['30','30 días'],['mes','Este mes'],['todo','Todo']],S.per,'setPer')}
-     ${nf?`<button class="btn" onclick="limpiarF()">Quitar filtros (${nf})</button>`:''}</div>
-     <div class="filtros">${Object.keys(FIL).map(selFiltro).join('')}</div>`;
-  if(!E.length){ $('vista').innerHTML = h+'<div class="card empty">No hay escaleras con estos filtros.</div>'; return; }
-  const g=E.filter(e=>e[10]>0), p=E.filter(e=>e[10]<=0);
-  const tot=E.reduce((s,e)=>s+e[10],0), sg_=g.reduce((s,e)=>s+e[10],0), sp=p.reduce((s,e)=>s+e[10],0);
-  const dds=E.filter(e=>e[11]!=null);
-  const ddm = dds.length ? dds.reduce((s,e)=>s+e[11],0)/dds.length : null;
-  const mx = E.reduce((a,e)=>e[10]>a[10]?e:a,E[0]), mn = E.reduce((a,e)=>e[10]<a[10]?e:a,E[0]);
-  h += `<div class="grid k6">
-    ${kpi('Resultado', sg(tot), cl(tot), E.length+' escaleras')}
-    ${kpi('Ganadas', pct(g.length,E.length).toFixed(0)+'%', '', g.length+' de '+E.length)}
-    ${kpi('Factor de beneficio', sp? (sg_/-sp).toFixed(2):'∞', '', 'ganado ÷ perdido')}
-    ${kpi('Ganancia media', $$(g.length?sg_/g.length:0), 'pos', 'pérdida media <span class="neg">'+$$(p.length?sp/p.length:0)+'</span>')}
-    ${kpi('Mejor / peor', '<span class="pos">'+sg(mx[10])+'</span>', '', 'peor <span class="neg">'+sg(mn[10])+'</span> · '+esc(mn[2]))}
-    ${kpi('DD medio', ddm==null?'—':$$(ddm), 'neg', dds.length+' con DD medido')}
-  </div>`;
-  h += `<div class="card" style="margin-top:14px"><h3>Resultado <span class="r">${seg('g',[['linea','Línea'],['area','Área'],['barras','Barras diarias']],S.graf,'setGraf')}</span></h3>${grafico(E)}</div>`;
-  h += `<div class="grid two" style="margin-top:14px">
-    <div class="card"><h3>Por índice</h3>${tabla(E,e=>e[2])}</div>
-    <div class="card"><h3>Por temporalidad</h3>${tabla(E,e=>e[3]||'Sin TF',(a,b)=>tfMin(a)-tfMin(b))}</div>
-    <div class="card"><h3>Por número de entradas</h3>${tabla(E,e=>e[5]+' entrada'+(e[5]>1?'s':''),(a,b)=>parseInt(a)-parseInt(b))}</div>
-    <div class="card"><h3>Por profundidad del DD</h3>${dds.length?tabla(dds,e=>DDN[ddB(e)],(a,b)=>ddOrd(a)-ddOrd(b)):'<div class="empty">Aún no hay escaleras con DD medido.</div>'}</div>
-    <div class="card"><h3>Dirección</h3>${tabla(E,e=>e[4]==='COMPRA'?'▲ Compra':'▼ Venta')}</div>
-    <div class="card"><h3>Por hora del día <span class="r mute" style="font-size:12px">según la hora de cierre</span></h3>${horas(E)}</div>
-  </div>`;
-  $('vista').innerHTML = h;
-}
-function ddOrd(t){ return ['a','b','c','d','x'].indexOf(Object.keys(DDN).find(k=>DDN[k]===t)); }
-function tabla(E,key,orden){
-  const G={}; E.forEach(e=>{ const k=key(e); G[k]=G[k]||{n:0,g:0,r:0,dd:0,nd:0}; const x=G[k]; x.n++; if(e[10]>0)x.g++; x.r+=e[10]; if(e[11]!=null){x.dd+=e[11];x.nd++;} });
-  let ks = Object.keys(G); ks.sort(orden||((a,b)=>G[b].r-G[a].r));
-  const max = Math.max(...ks.map(k=>Math.abs(G[k].r)),1);
-  return `<div class="tw"><table><tr><th></th><th class="n">Esc.</th><th class="n">Ganadas</th><th class="n">DD medio</th><th class="n">Resultado</th><th style="width:30%"></th></tr>` +
-    ks.map(k=>{ const x=G[k]; return `<tr><td>${esc(k)}</td><td class="n">${x.n}</td><td class="n">${pct(x.g,x.n).toFixed(0)}%</td><td class="n neg">${x.nd?$$(x.dd/x.nd):'—'}</td>
-      <td class="n ${cl(x.r)}"><b>${sg(x.r)}</b></td><td><span class="bar" style="width:${Math.abs(x.r)/max*100}%;background:var(${x.r>=0?'--blue':'--red'})"></span></td></tr>`; }).join('') + `</table></div>`;
-}
-function horas(E){
-  const H=Array.from({length:24},()=>({g:0,p:0})); E.forEach(e=>{ const h=horaDe(e); if(h<0) return; if(e[10]>0) H[h].g+=e[10]; else H[h].p+=-e[10]; });
-  const mx=Math.max(1,...H.map(x=>Math.max(x.g,x.p)));
-  return `<div class="hr2 mute"><span></span><span style="text-align:right">perdido</span><span>ganado</span><span style="text-align:right">neto</span></div>`+H.map((x,i)=>x.g||x.p?`<div class="hr2"><span class="mute">${String(i).padStart(2,'0')}h</span><span class="l" style="width:${x.p/mx*100}%"></span><span class="w" style="width:${x.g/mx*100}%"></span><b class="${cl(x.g-x.p)}" style="text-align:right">${sg(x.g-x.p,0)}</b></div>`:'').join('');
-}
-function mapa(E){
-  const M={}; E.forEach(e=>{ const d=pd(e[8]); if(!d)return; const k=((d.getDay()+6)%7)+'_'+Math.floor(d.getHours()/2); M[k]=(M[k]||0)+e[10]; });
-  const mx=Math.max(...Object.values(M).map(Math.abs),1);
-  let h=`<div class="hm"><div></div>`+['L','M','X','J','V','S','D'].map(x=>`<div class="lb" style="justify-content:center">${x}</div>`).join('');
-  for(let b=0;b<12;b++){ h+=`<div class="lb">${String(b*2).padStart(2,'0')}h</div>`;
-    for(let w=0;w<7;w++){ const v=M[w+'_'+b]; const a=v?0.15+0.75*Math.abs(v)/mx:0;
-      h+=`<div title="${v?sg(v):''}" style="background:${v?`color-mix(in srgb,var(${v>=0?'--blue':'--red'}) ${Math.round(a*100)}%,transparent)`:'var(--card2)'}"></div>`; } }
-  return h+`</div>`;
-}
-function grafico(E){
-  const W=900,H=240,P=46;
-  let pts;
-  if(S.graf==='barras'){
-    const d={}; E.forEach(e=>d[e[12]]=(d[e[12]]||0)+e[10]); pts=Object.keys(d).sort().map(k=>[k,d[k]]);
-  } else { let s=0; pts=E.map(e=>[e[8],s+=e[10]]); pts.unshift([E[0][7],0]); }
-  const vs=pts.map(p=>p[1]); const mx=Math.max(0,...vs), mn=Math.min(0,...vs), rg=(mx-mn)||1;
-  const Y=v=>10+(mx-v)/rg*(H-30), n=pts.length;
-  const X=i=>P+(n<=1?0:i*(W-P-10)/(n-1));
-  let g=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
-  [mx,(mx+mn)/2,mn].forEach(v=>{ g+=`<line x1="${P}" x2="${W-10}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="${v===0?'':'3 4'}"/><text x="${P-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${$$(v,0)}</text>`; });
-  g+=`<line x1="${P}" x2="${W-10}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mute)" stroke-width="1"/>`;
-  if(S.graf==='barras'){
-    const bw=Math.max(3,Math.min(28,(W-P-10)/n*0.7));
-    pts.forEach((p,i)=>{ const x=P+(i+0.5)*(W-P-10)/n-bw/2, y=Math.min(Y(p[1]),Y(0)), h=Math.max(1,Math.abs(Y(p[1])-Y(0)));
-      g+=`<rect class="bb" style="transform-origin:50% ${p[1]>=0?'100%':'0%'};animation-delay:${Math.min(i*15,600)}ms" x="${x}" y="${y}" width="${bw}" height="${h}" rx="2" fill="var(${p[1]>=0?'--blue':'--red'})"><title>${p[0]}: ${sg(p[1])}</title></rect>`; });
-    const lb=[0,Math.floor(n/2),n-1].filter((v,i,a)=>a.indexOf(v)===i);
-    lb.forEach(i=>g+=`<text x="${P+(i+0.5)*(W-P-10)/n}" y="${H-2}" text-anchor="middle" font-size="11" fill="var(--mute)">${pts[i][0].slice(5)}</text>`);
-  } else {
-    const line = pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ');
-    const last = vs[vs.length-1], col = last>=0?'--blue':'--red';
-    if(S.graf==='area') g+=`<path class="fd" d="${line} L${X(n-1)} ${Y(0)} L${X(0)} ${Y(0)} Z" fill="var(${col})" opacity=".18"/>`;
-    g+=`<path class="dr" pathLength="1" d="${line}" fill="none" stroke="var(${col})" stroke-width="2.2" stroke-linejoin="round"/>`;
-    g+=`<circle class="fd" cx="${X(n-1)}" cy="${Y(last)}" r="4" fill="var(${col})"/>`;
-    g+=`<text x="${P}" y="${H-2}" font-size="11" fill="var(--mute)">${esc(String(pts[0][0]).slice(5,10))}</text><text x="${W-10}" y="${H-2}" text-anchor="end" font-size="11" fill="var(--mute)">${esc(String(pts[n-1][0]).slice(5,10))} · ${sg(last)}</text>`;
+  const E=filtrar(), t=EST_T[S.et]?S.et:'fam', fs=Object.keys(S.f).filter(f=>FIL[f]), suma=L=>L.reduce((s,e)=>s+e[10],0);
+  let h=`<div class="cfn" style="display:grid;gap:14px"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="seg azul estp">${[['7','7 días'],['30','30 días'],['mes','Este mes'],['todo','Todo']].map(([v,x])=>`<button class="${S.per===v?'on':''}" onclick="setPer('${v}')">${x}</button>`).join('')}</div>
+    ${fs.map(f=>`<button class="btn" style="border-color:var(--blue);color:var(--blue)" onclick="setF('${f}','')">${esc(filTx(f,S.f[f]))} ✕</button>`).join('')}</div>`;
+  if(E.length){
+    const g=E.filter(e=>e[10]>0), p=E.filter(e=>e[10]<=0), tot=suma(E), sp=suma(p), dds=E.filter(e=>e[11]!=null), mx=E.reduce((a,e)=>e[10]>a[10]?e:a), mn=E.reduce((a,e)=>e[10]<a[10]?e:a);
+    h+=`<div class="grid k6 lbk">${kpi('Resultado',sg(tot),cl(tot),E.length+' escalera'+(E.length>1?'s':''))}${kpi('Ganadas',pct(g.length,E.length).toFixed(0)+'%','',g.length+' de '+E.length)}${kpi('Factor de beneficio',p.length&&sp?(suma(g)/-sp).toFixed(2):'—','','ganado ÷ perdido')}
+      ${kpi('Cada ganada',g.length?sg(suma(g)/g.length):'—','pos','cada perdida <span class="neg">'+(p.length?$$(sp/p.length):'—')+'</span>')}${kpi('Mejor',sg(mx[10]),cl(mx[10]),'peor <span class="neg">'+sg(mn[10])+'</span> · '+esc(mn[2]))}${kpi('DD medio',dds.length?$$(dds.reduce((s,e)=>s+e[11],0)/dds.length):'—','neg','por escalera')}</div>`;
   }
-  return g+`</svg>`;
+  const G={}, k=e=>t==='hora'?'b'+Math.floor(horaDe(e)/6):FIL[t].k(e); E.forEach(e=>{ if(t==='hora'&&horaDe(e)<0) return; const q=k(e); (G[q]=G[q]||[]).push(e); });
+  const ks=Object.keys(G).sort(t==='hora'?undefined:FIL[t].o||((a,b)=>suma(G[b])-suma(G[a])));
+  h+=`<div class="card"><h3>Resultado por…</h3><div class="ops esto">${Object.keys(EST_T).map(x=>cfOp(EST_T[x],x===t,`S.et='${x}';guardar();pintar()`)).join('')}</div>
+    ${ks.length?`<div class="tw" style="margin-top:10px"><table class="estt"><tr><th></th><th class="n">Escaleras</th><th class="n">Ganadas</th><th class="n">Resultado</th></tr>${ks.map(q=>{ const L=G[q], r=suma(L); return `<tr onclick="setF('${t}','${esc(q)}')" title="Ver solo estas"><td><b>${esc(filTx(t,q))}</b></td><td class="n">${L.length}</td><td class="n">${pct(L.filter(e=>e[10]>0).length,L.length).toFixed(0)}%</td><td class="n ${cl(r)}"><b>${sg(r)}</b></td></tr>`; }).join('')}</table></div><div class="nota">Toca una fila para ver solo esas escaleras.</div>`:'<div class="empty">No hay escaleras cerradas en estas fechas.</div>'}</div>`;
+  $('vista').innerHTML=h+estLab()+'</div>';
 }
+// ---- la cuenta contra el Laboratorio: solo escaleras abiertas con la configuracion de ahora
+const EST_MIN=20;
+const estKey=(p,x)=>JSON.stringify([p.on,tfTx(p.tfs),p.eaOn,p.eaEma,p.eaAv,p.eaResp,p.eaRel,p.eaLm,p.maxN,p.minN,p.tp,p.dir,p.et,p.dd,x.mult]);
+function estLab(){
+  const c=cta(); if(!c||(esUsr()&&!(pVer('lab')&&pVer('perfiles')))) return '';
+  const T=t=>`<div class="card"><h3>${esc(ctaTx(c))} contra el Laboratorio</h3>${t}</div>`; chCargar(c.cuenta); const x=CHS[c.cuenta];
+  if(!x||!x.h) return T('<div class="empty">Cargando…</div>'); if(!x.h.length) return T(`<div class="empty">${esc(x.msg||'Esta cuenta todavía no tiene configuración enviada desde la app.')}</div>`);
+  const H=x.h.map(h=>({t:h.t,n:soloEmas2(cfgNorm(h.d))})), N=H[0].n, X=N.escalera, todas=D.escaleras.filter(e=>e[0]===c.cuenta), aprox=[];
+  const out=famsDe(N).filter(p=>p.on).map(p=>{
+    let i=0; const id=estKey(p,X); while(i+1<H.length){ const q=famsDe(H[i+1].n).find(y=>y.fam===p.fam); if(!q||estKey(q,H[i+1].n.escalera)!==id) break; i++; }
+    const ini=H[i].t, L=todas.filter(e=>famDe(e[2])===p.fam&&String(e[7]).slice(0,16)>=ini), k=(p.eaOn?p.eaEma:'x')+'-'+p.eaAv+'-'+(+p.tp)+'-'+p.maxN;
+    const hay=p.eaOn&&[0,30,50,100].includes(+p.eaEma)&&[40,45].includes(+p.tp)&&[3,4,5].includes(p.maxN)&&p.minN===3; let l=null;
+    if(hay&&!LERR){ const Z=LD[k]; if(!Z) lbCargar(k); else { const M=Z.filter(e=>e.fam===p.fam&&p.tfs.split(',').some(t=>tfMin(t)===e.f)&&(!p.dir||e.d===p.dir)), s=(LM.hasta-LM.desde)/10080; l={n:M.length,g:pct(M.filter(e=>e.r>0).length,M.length),w:M.length/s,r:M.length?M.reduce((a,e)=>a+e.r,0)/M.length*100:0}; } }
+    if(+p.eaResp!==20||Math.abs(X.mult-1.3)>1e-6) aprox.push(p.fam);
+    const rie=e=>{ if(p.rm===1) return +p.rv; if(!p.rm&&!N.riesgo.capital) return +N.riesgo.fijo; const bal=c.balance-todas.filter(z=>z[8]>e[7]).reduce((a,z)=>a+z[10],0); return bal*(p.rm===2?+p.rv:+N.riesgo.pct)/100; };
+    const dias=Math.max(1,(pd(D.ahora)-pd(ini))/864e5), v=L.length?{g:pct(L.filter(e=>e[10]>0).length,L.length),w:L.length/dias*7,r:L.reduce((a,e)=>a+e[10]/Math.max(1,rie(e)),0)/L.length*100}:null;
+    const est=!hay?['Sin medición','b-m']:!l?[LERR?'Sin datos':'Cargando…','b-m']:L.length<EST_MIN?[`Faltan datos: ${L.length} de ${EST_MIN}`,'b-m']:v.g>=l.g-5&&v.r>=l.r-3?['Como el Laboratorio','b-ok']:['Peor que el Laboratorio','b-y'];
+    const f=(t,a,b)=>`<span class="mute">${t}</span><b>${a}</b><span>${b}</span>`, s1=q=>(q>0?'+':'')+q.toFixed(1)+'%';
+    return `<div class="estc"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:15px">${esc(p.fam)}</b><span class="badge ${est[1]}">${est[0]}</span></div>
+      ${hay?`<div class="estg"><span></span><span class="mute">${esc(ctaTx(c))}</span><span class="mute">Laboratorio</span>${f('Ganadas',v?v.g.toFixed(0)+'%':'—',l?l.g.toFixed(0)+'%':'—')}${f('Por semana',v&&dias>=7?v.w.toFixed(1):'—',l?l.w.toFixed(1):'—')}${f('Resultado c/u*',v?s1(v.r):'—',l?s1(l.r):'—')}</div>`:'<div class="nota" style="margin:0">El Laboratorio solo tiene TP 40 o 45, de 3 a 5 entradas (mínimo 3) y escalera hasta el AV.</div>'}
+      <div class="mute" style="font-size:12px">Desde el ${esc(ini.slice(8,10)+'/'+ini.slice(5,7)+' '+ini.slice(11))}, cuando quedó esta configuración.</div></div>`; });
+  return T((out.join('')||'<div class="empty">Ninguna familia encendida.</div>')+`<div class="nota">Solo cuentan las escaleras abiertas con la configuración de ahora; si la cambias, empieza de nuevo. *En % de lo que arriesga cada escalera (aproximado). El Laboratorio cuenta todas las escaleras, sin el máximo a la vez.${aprox.length?` En ${esc(aprox.join(', '))} la comparación es aproximada: el Laboratorio usa respiro 20% y lote ×1.3.`:''}</div>`);
+}
+const ctaTx=c=>esUsr()?'Mi cuenta':c.dueno?c.dueno:String(c.modo).toUpperCase()==='REAL'?'Real':'Demo';
 
 // ---------------------------------------------------------------- LABORATORIO (2.20.0, nuevo)
 // Regla Emas (la que hasta el 22-dic-2026 se llamaba Emas 2). Los datos NO vienen de Supabase: lab/meta.json y lab/<entrada>-<AV>-<TP>-<entradas max.>.bin estan junto a la app, cifrados
 // (gzip + AES-GCM). La funcion "cuenta" (accion labk) entrega la llave solo con sesion; el telefono calcula todo.
 // Cada escalera viene en R (1 = el riesgo de la escalera): inicio, indice, TF, direccion, minutos hasta cerrar, entradas, SL, R y DD.
 const LF = ['FlipX','FX Vol','FiboX','PainX','GainX'], LC_TF = [1,2,3,4,5,6,10,12,15,20,30,60], L_ENTR = [['0','0 del Fibo'],['30','EMA30'],['50','EMA50'],['100','EMA100']];
-const LAB0 = {e:'50', a:'2', t:'40', n:'4', fam:'FlipX', ind:'', dir:'', per:'todo', d1:'', d2:'', modo:'fijo', rs:100, pc:5, cap:1000, max:2, cel:'FlipX|1'};
+const LAB0 = {e:'50', a:'2', t:'40', n:'4', fam:'FlipX', ind:'', dir:'', per:'todo', d1:'', d2:'', modo:'fijo', rs:100, pc:5, cap:1000, max:2, cel:'FlipX|1', tfs:[]};
 S.lb = Object.assign({}, LAB0, (S.lb && typeof S.lb==='object') ? S.lb : {});
+if(!Array.isArray(S.lb.tfs)) S.lb.tfs=[];
 delete S.lab;
 let LM = null, LK = null, LCG = '', LERR = ''; const LD = {};    // meta, llave, combinacion en carga, error, datos por combinacion
-const lbTf = f => f>=60 ? 'H1+' : 'M'+f, lbCol = f => f>=60 ? 60 : f, lbFam = s => LF.find(f=>s.indexOf(f)===0)||s;
+// 2.22.0: S.lb.tfs = temporalidades elegidas en minutos; vacio = todas (y en la tabla de colores H1 o mas van juntas)
+const LB_T=[1,2,3,4,5,6,10,12,15,20,30,60,120,180,240,360,480,720,1440], LB_AT=[['Todas',[]],['M1–M4',[1,2,3,4]],['M5–M30',[5,6,10,12,15,20,30]],['H1–D1',[60,120,180,240,360,480,720,1440]]];
+const lbNom=t=>t>=1440?'D1':t>=60?'H'+t/60:'M'+t, lbTfsTx=()=>{ const L=S.lb.tfs, a=LB_AT.find(q=>q[1].join()===L.join()); return a?a[0]:L.map(lbNom).join(', '); };
+let LBH=false, LBF=false;
+function lbTfs(L){ S.lb.tfs=L.length===LB_T.length?[]:L; const [f,t]=String(S.lb.cel).split('|'), C=S.lb.tfs.length?S.lb.tfs:LC_TF; if(!C.includes(+t)) S.lb.cel=f+'|'+C[0]; guardar(); pintar(); }
+function lbTfUno(t){ const L=S.lb.tfs, N=!L.length?[t]:L.includes(t)?L.filter(x=>x!==t):LB_T.filter(x=>x===t||L.includes(x)); lbTfs(N); }
+const lbTf = f => f>=60 && !S.lb.tfs.length ? 'H1+' : lbNom(f), lbCol = f => f>=60 && !S.lb.tfs.length ? 60 : f, lbFam = s => LF.find(f=>s.indexOf(f)===0)||s;
 const lbDia = t => new Date((t-360)*60000).toISOString().slice(0,10);          // minutos UTC -> dia de Costa Rica
 const lbClave = () => S.lb.e+'-'+S.lb.a+'-'+S.lb.t+'-'+S.lb.n;
 const lbB64 = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
 function lbSet(k,v){ S.lb[k]=v; if(k==='fam'){ S.lb.ind=''; if(v) S.lb.cel=v+'|'+String(S.lb.cel).split('|')[1]; } guardar(); pintar(); }
 function lbNum(k,v){ v=+v; const mx={rs:1e6,pc:100,cap:1e7,max:10}[k]; if(!(v>0)){ toast('Pon un número mayor que 0'); pintar(); return; } S.lb[k]=k==='max'?Math.max(1,Math.min(mx,Math.round(v))):Math.min(mx,v); guardar(); pintar(); }
 function lbReintentar(){ LERR=''; LM=null; LK=null; pintar(); }
-async function lbCargar(){
-  const k=lbClave(); if(LCG===k || LD[k] || LERR) return; LCG=k; girando(1);
+async function lbCargar(k=lbClave()){
+  if(LCG || LD[k] || LERR) return; LCG=k; girando(1);
   try{
     if(!window.DecompressionStream || !crypto.subtle) throw 'Actualiza el navegador o el sistema del teléfono para ver el Laboratorio';
     if(!LM){ const r=await fetch('./lab/meta.json?'+Date.now(),{cache:'no-store'}); if(!r.ok) throw 'No se encontraron los datos'; LM=await r.json(); LK=null; }
@@ -852,7 +817,7 @@ async function lbCargar(){
     const o=JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
     let t=0; LD[k]=o.t.map((d,i)=>{ t+=d; return {t, s:o.s[o.i[i]], fam:lbFam(o.s[o.i[i]]), f:o.f[o.g[i]], d:o.d[i], m:Math.max(0,o.m[i]), n:o.n[i], x:o.x[i], r:o.r[i]/1e4, q:o.q[i]/1e3}; });
   }catch(e){ if(e!=='sesión') LERR=typeof e==='string'?e:'No se pudieron abrir los datos ('+(e.message||e.name)+')'; }
-  finally{ girando(-1); LCG=''; if(S.tab==='lab') pintar(); }
+  finally{ girando(-1); LCG=''; if(S.tab==='lab'||S.tab==='est'){ ANIM=false; pintar(); ANIM=true; } }
 }
 function lbRango(){
   const x=S.lb, h=lbDia(LM.hasta);
@@ -890,9 +855,9 @@ function lbTabla(hd,rows,k){
 function lbCelda(o,k,sel,cel){
   if(!o||!o.n) return `<div class="lbc" style="color:var(--mute)">—</div>`;
   const u=o.r*k, a=Math.abs(o.r), p=a<0.05?0:a<1?12:a<5?24:42;
-  const st=p?`background:color-mix(in srgb,var(${u>0?'--green':'--red'}) ${p}%,var(--card))`:'';
-  const tx=`<b>${pct(o.g,o.n).toFixed(0)}%</b><span>${sg(u,0)}</span>`;
-  return cel?`<button class="lbc${sel?' on':''}" style="${st}" onclick="lbSet('cel','${cel}')" title="${o.n} escaleras · ${o.sl} SL">${tx}</button>`:`<div class="lbc" style="${st}" title="${o.n} escaleras · ${o.sl} SL">${tx}</div>`;
+  const po=o.n<30, st=po?'background:none;border:1px dashed var(--mute)':p?`background:color-mix(in srgb,var(${u>0?'--green':'--red'}) ${p}%,var(--card))`:'';
+  const tx=`<b>${pct(o.g,o.n).toFixed(0)}%</b><span>${po?o.n+' esc.':sg(u,0)}</span>`;
+  return cel?`<button class="lbc${sel?' on':''}" style="${st}${sel&&po?';border:2px solid var(--blue)':''}" onclick="lbSet('cel','${cel}')" title="${o.n} escaleras · ${o.sl} SL">${tx}</button>`:`<div class="lbc" style="${st}" title="${o.n} escaleras · ${o.sl} SL">${tx}</div>`;
 }
 function vLab(){
   const x=S.lb, k=lbClave(), T=LD[k];
@@ -900,10 +865,15 @@ function vLab(){
   const sel=(id,ops)=>seg('',ops,x[id],`lbSet.bind(null,'${id}')`), nu=(id,t,w)=>`<div class="g"><span>${t}</span><input type="number" min="0" step="any" value="${x[id]}" style="width:${w||110}px" onchange="lbNum('${id}',this.value)"></div>`;
   const G=(t,h)=>`<div class="g"><span>${t}</span>${h}</div>`;
   const inds=T?[...new Set(T.filter(e=>!x.fam||e.fam===x.fam).map(e=>e.s))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true})):(x.ind?[x.ind]:[]);
-  let h=`<div class="card"><h3>Probar combinación <span class="r">${LM?`<span class="badge b-ok">Historial al ${+lbDia(LM.hasta).slice(8)} de ${MESES[+lbDia(LM.hasta).slice(5,7)-1].toLowerCase()} ${lbDia(LM.hasta).slice(0,4)}</span>`:''}</span></h3>
-   <div class="lctl lbf">
+  const cel=innerWidth<=820, fil=!cel||LBF, tx=[(x.ind||x.fam||'Todas las familias')+' · '+lbTfsTx(), (x.e==='0'?'0 del Fibo':'EMA'+x.e)+' → AV'+x.a+' · '+x.n+' entradas · TP '+x.t+'% · '+(x.modo==='pct'?x.pc+'% de la cuenta':$$(+x.rs,0))+({'3m':' · 3 meses',mes:' · este mes',fechas:' · fechas'}[x.per]||'')+({'1':' · compras','-1':' · ventas'}[x.dir]||'')];
+  const tfB=`<button class="btn${x.tfs.length?' p':''}" style="text-align:left;width:100%;padding:11px 12px" aria-expanded="${LBH}" onclick="LBH=!LBH;pintar()">${x.tfs.length>4&&!LB_AT.some(q=>q[1].join()===x.tfs.join())?x.tfs.length+' elegidas':lbTfsTx()} ▾</button>`;
+  const indS=`<select class="${x.ind?'on':''}" style="width:100%" onchange="lbSet('ind',this.value)"><option value="">Todos</option>${inds.map(i=>`<option ${i===x.ind?'selected':''}>${esc(i)}</option>`).join('')}</select>`;
+  let h=`<div class="card"><h3>Probar combinación <span class="r">${LM?`<span class="badge b-ok">Historial al ${+lbDia(LM.hasta).slice(8)} de ${MESES[+lbDia(LM.hasta).slice(5,7)-1].toLowerCase()}${cel?'':' '+lbDia(LM.hasta).slice(0,4)}</span>`:''}</span></h3>
+   ${cel?`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px"><div style="font-size:14px;line-height:1.45"><b>${esc(tx[0])}</b><br><span class="mute">${esc(tx[1])}</span></div><button class="btn" style="padding:11px 12px" onclick="LBF=!LBF;pintar()">${LBF?'Listo':'Filtros'}</button></div>`:''}
+   <div class="lbt2"><div>${`<span>Índice</span>${indS}`}</div><div><span>Temporalidad</span>${tfB}</div></div>
+   ${LBH?`<div class="lbh2 cfn"><div class="ops">${LB_AT.map(([t,L])=>cfOp(t,L.join()===x.tfs.join(),`lbTfs([${L}])`)).join('')}</div><div class="mute" style="font-size:12px;margin:12px 0 0">O marca las que quieras:</div><div class="ops lbt3">${LB_T.map(t=>cfOp(lbNom(t),x.tfs.includes(t),`lbTfUno(${t})`)).join('')}</div><button class="btn p" style="width:100%;padding:12px;margin-top:12px" onclick="LBH=false;pintar()">Listo</button></div>`:''}
+   ${fil?`<div class="lctl lbf" style="margin-top:14px">
     ${G('Familia',seg('',[['','Todas']].concat(LF.map(f=>[f,f])),x.fam,"lbSet.bind(null,'fam')"))}
-    ${G('Índice',`<select class="${x.ind?'on':''}" onchange="lbSet('ind',this.value)"><option value="">Todos</option>${inds.map(i=>`<option ${i===x.ind?'selected':''}>${esc(i)}</option>`).join('')}</select>`)}
     ${G('Dirección',sel('dir',[['','Ambas'],['1','▲ Compra'],['-1','▼ Venta']]))}
     ${G('Dónde empieza a entrar',sel('e',L_ENTR))}
     ${G('Última entrada',sel('a',[['1','AV1'],['2','AV2'],['3','AV3']]))}
@@ -913,10 +883,10 @@ function vLab(){
     ${x.per==='fechas'?G('Desde',`<input type="date" value="${esc(x.d1)}" onchange="lbSet('d1',this.value)">`)+G('Hasta',`<input type="date" value="${esc(x.d2)}" onchange="lbSet('d2',this.value)">`):''}
     ${G('Riesgo por escalera',sel('modo',[['fijo','$ fijo'],['pct','% de la cuenta']]))}
     ${x.modo==='pct'?nu('pc','% del balance')+nu('cap','Balance inicial ($)')+nu('max','Máximo de escaleras abiertas'):nu('rs','Riesgo ($)')}
-   </div></div>`;
+   </div>`:''}</div>`;
   if(!T){ $('vista').innerHTML='<div class="lbv">'+h+`<div class="card empty" style="margin-top:14px">${LERR?esc(LERR)+'<br><button class="btn" style="margin-top:10px" onclick="lbReintentar()">Reintentar</button>':'Cargando historial…'}</div></div>`; return; }
-  const [d1,d2]=lbRango(), M=T.filter(e=>{ if(x.ind&&e.s!==x.ind) return false; if(x.dir&&String(e.d)!==x.dir) return false; if(x.per==='todo') return true; const d=lbDia(e.t); return d>=d1&&d<=d2; });
-  const L=x.fam?M.filter(e=>e.fam===x.fam):M, r=x.modo==='pct'?100:x.rs, nf=x.ind||x.fam||'Todas las familias', o=lbSum(L), num=v=>v.toLocaleString('en-US');
+  const [d1,d2]=lbRango(), M=T.filter(e=>{ if(x.ind&&e.s!==x.ind) return false; if(x.dir&&String(e.d)!==x.dir) return false; if(x.tfs.length&&!x.tfs.includes(e.f)) return false; if(x.per==='todo') return true; const d=lbDia(e.t); return d>=d1&&d<=d2; });
+  const L=x.fam?M.filter(e=>e.fam===x.fam):M, r=x.modo==='pct'?100:x.rs, nf=(x.ind||x.fam||'Todas las familias')+(x.tfs.length?' · '+lbTfsTx():''), o=lbSum(L), num=v=>v.toLocaleString('en-US');
   if(!L.length){ $('vista').innerHTML='<div class="lbv">'+h+`<div class="card empty" style="margin-top:14px">No hay escaleras con estos filtros.</div></div>`; return; }
   h+=`<div class="grid k6 lbk" style="margin-top:14px">`;
   if(x.modo==='pct'){
@@ -932,10 +902,12 @@ function vLab(){
   }
   // tabla de colores (todas las familias)
   const Z={}; M.forEach(e=>{ [e.fam+'|'+lbCol(e.f), e.fam+'|T'].forEach(q=>(Z[q]=Z[q]||[]).push(e)); });
+  const COL=x.tfs.length?x.tfs:LC_TF, cd=(f,t)=>lbCelda(Z[f+'|'+t]&&lbSum(Z[f+'|'+t]),r,x.cel===f+'|'+t,f+'|'+t);
   h+=`<div class="card" style="margin-top:14px"><h3>Efectividad por temporalidad <span class="r mute" style="font-size:12px;font-weight:400">% que pagan · resultado con ${$$(r,0)} fijos</span></h3>
-   <div class="tw"><div class="lbm"><div></div>${LC_TF.map(f=>`<div class="lbh">${lbTf(f)}</div>`).join('')}<div class="lbh">Total</div>
-   ${LF.map(f=>`<div class="lbn">${f}</div>`+LC_TF.map(t=>lbCelda(Z[f+'|'+t]&&lbSum(Z[f+'|'+t]),r,x.cel===f+'|'+t,f+'|'+t)).join('')+lbCelda(Z[f+'|T']&&lbSum(Z[f+'|T']),r)).join('')}</div></div>
-   <div class="nota">Verde gana, rojo pierde; más fuerte = más dinero. Toca una celda para ver su detalle.</div></div>`;
+   ${cel?`<div class="lbm2"><div></div>${LF.map(f=>`<div class="lbh">${f}</div>`).join('')}${COL.map(t=>`<div class="lbh" style="align-self:center;font-size:12px">${lbTf(t)}</div>`+LF.map(f=>cd(f,t)).join('')).join('')}${COL.length>1?`<div class="lbh" style="align-self:center">Total</div>`+LF.map(f=>lbCelda(Z[f+'|T']&&lbSum(Z[f+'|T']),r)).join(''):''}</div>`
+    :`<div class="tw"><div class="lbm" style="grid-template-columns:62px repeat(${COL.length},minmax(62px,1fr)) minmax(78px,1.2fr);min-width:${140+COL.length*68}px"><div></div>${COL.map(f=>`<div class="lbh">${lbTf(f)}</div>`).join('')}<div class="lbh">Total</div>
+   ${LF.map(f=>`<div class="lbn">${f}</div>`+COL.map(t=>cd(f,t)).join('')+lbCelda(Z[f+'|T']&&lbSum(Z[f+'|T']),r)).join('')}</div></div>`}
+   <div class="nota">Verde gana, rojo pierde; más fuerte = más dinero. Borde punteado = menos de 30 escaleras: son pocas para decidir. Toca una celda para ver su detalle.</div></div>`;
   const [cf,ct]=String(x.cel).split('|'), Q=Z[x.cel]||[], cn=cf+' '+lbTf(+ct);
   if(Q.length){
     const q=lbSum(Q), gm=q.g?(q.r+q.sl)/q.g*r:0, nec=gm>0?100*r/(r+gm):100, ms={};
@@ -1122,11 +1094,6 @@ const TF_OP=['M1','M2','M3','M4','M5','M6','M10','M12','M15','M20','M30','H1','H
 const TF_MAS=['H6','H8','H12','D1'];   // 2.10.0: el Escaner las entiende; el Laboratorio no tiene datos de ellas
 const TF_TODAS=TF_OP.concat(TF_MAS);
 const ET_TX={1:'1',2:'2',0:'AUTO'};
-// configuraciones fijas (perfil FlipX). Referencia: cartera simulada del año ($65, una escalera a la vez)
-const PRE_FIJAS=[
-  {id:'actual', nombre:'Actual', perfil:{ent:1,maxN:5,minN:3,sl:-0.68,tp:40,tfs:'M1,M2,M3,M4',et:1,dd:false,ddFrom:20,ddX:0.5}, ref:'Simulado en el año: ganó +$727 · tocó el SL 24 veces'},
-  {id:'candidata', nombre:'Candidata', perfil:{ent:2,maxN:4,minN:3,sl:-0.68,tp:45,tfs:'M1,M2,M3,M4',et:1,dd:false,ddFrom:20,ddX:0.5}, ref:'Simulado en el año: ganó +$1,060 · tocó el SL 29 veces'}
-];
 const slTx = v => { const o=SL_OP.find(x=>Math.abs(x[0]-v)<1e-6); return o?o[1]:String(v); };
 const cpy = o => JSON.parse(JSON.stringify(o));
 const NP_MAX=6;   // 2.11.0: hasta 6 familias (EAs 1.9.6)
@@ -1143,12 +1110,12 @@ function cfgDefecto(){
     escalera:{mult:1.5,rel:1.0,micro:true,emerg:-2.236}};
 }
 function cfgNorm(d){
-  const b=cfgDefecto(); if(!d) return b;
+  const b=cfgDefecto(); if(!d) return Object.assign({modo:{'*':1},velas:null},b);
   const r=Object.assign({}, b.riesgo, d.riesgo||{});
   if(!(+r.fijo>0)) r.fijo=b.riesgo.fijo;
   const P=(d.perfiles||[]).slice(0,NP_MAX).map(x=>Object.assign({}, b.perfiles[0], x));
   while(P.length<NP_MAX) P.push(nuevoPerfil(''));
-  return {riesgo:r, perfiles:P, limites:Object.assign({}, b.limites, d.limites||{}), escaner:Object.assign({}, b.escaner, d.escaner||{}), escalera:Object.assign({}, b.escalera, d.escalera||{})};
+  return {modo:Object.assign({},d.modo||{'*':1}), velas:typeof d.velas==='boolean'?d.velas:null, riesgo:r, perfiles:P, limites:Object.assign({}, b.limites, d.limites||{}), escaner:Object.assign({}, b.escaner, d.escaner||{}), escalera:Object.assign({}, b.escalera, d.escalera||{})};
 }
 // 2.7.0: que informa el EA (Escaner/Escalera 1.9.3); lo que no informa solo se envia si lo cambias
 function cfgTiene(c){ const e=c&&c.ea; return {L:!!(e&&e.limites), E:!!(e&&e.escaner), X:!!(e&&e.escalera)}; }
@@ -1157,7 +1124,7 @@ const emTx = v => { if(Math.abs(v)<1e-9) return 'APAGADO (sin SL en el broker)';
 const sinEsp = t => String(t||'').replace(/\s/g,'').toLowerCase();
 async function cfgCargar(forzar){
   if(!forzar && CFG && Date.now()-CFGT<60000) return;
-  try{ const r=await api('config'); if(r&&r.ok){ CFG=r; CFGT=Date.now(); if(S.tab==='cfg') vCfg(); } else if(r) toast(r.msg||'Error'); }catch(e){}
+  try{ const r=await api('config'); if(r&&r.ok){ CFG=r; CFGT=Date.now(); await recCargar(); if(S.tab==='cfg') vCfg(); } else if(r) toast(r.msg||'Error'); }catch(e){}
   alCargar();
 }
 function cfgCta(){
@@ -1165,8 +1132,13 @@ function cfgCta(){
   if(!S.cfgCta || !CFG.cuentas.find(c=>c.cuenta===S.cfgCta)) S.cfgCta=(CFG.cuentas.find(c=>String(c.modo).toUpperCase()==='REAL')||CFG.cuentas[0]||{}).cuenta||'';
   return CFG.cuentas.find(c=>c.cuenta===S.cfgCta)||null;
 }
-// lo que tiene puesto el EA (si ya reporta con el Escaner 1.9.2); si no, lo ultimo enviado o los valores de fabrica
-function cfgBase(c){ return cfgNorm(c&&c.ea&&c.ea.perfiles&&c.ea.perfiles.length ? c.ea : (c&&c.app ? c.app.datos : null)); }
+// lo que tiene puesto el EA; si hay un envio que todavia no toma, lo enviado (2.22.0). La parte "escalera" sale de lo enviado:
+// el Escaner la lee de la ultima Escalera que corrio y puede ser vieja.
+function cfgBase(c){
+  const a=(c&&c.app&&c.app.datos)||null, e=c&&c.ea&&c.ea.perfiles&&c.ea.perfiles.length?c.ea:null;
+  const n=cfgNorm(!a&&!e?null:cfgPend(c)||!e?Object.assign({},e,a):Object.assign({},e,a&&a.escalera?{escalera:a.escalera}:{}));
+  n.modo=Object.assign({},modoDe(c||{})||{'*':1}); n.velas=velasDe(c||{}); return soloEmas2(n);
+}
 function cfgEstado(c){
   if(!c||!c.app) return null;
   if(c.app.aplicado_version>=c.app.version || (c.eav!=null && c.eav>=c.app.version)) return {ok:true, t:'Aplicado', s:'Aplicado '+(c.app.aplicado||c.app.actualizado)};
@@ -1177,132 +1149,271 @@ const dirTx=v=>v>0?'solo compras':(v<0?'solo ventas':'compras y ventas');
 const horTx=p=>(p.hIni===0&&p.hFin>=24)||p.hIni===p.hFin?'todo el día':String(p.hIni).padStart(2,'0')+':00 a '+String(p.hFin%24).padStart(2,'0')+':00';
 const diasTx=m=>m===127?'todos':DIA_N.filter((_,i)=>(m>>i)&1).join(' ');
 const rmTx=p=>p.rm===1?'fijo '+$$(+p.rv,0):(p.rm===2?(+p.rv).toFixed(0)+'% del balance':'el de la cuenta');
-function perfTags(p){
-  const t=((p.regla|0)===1?[]:p.on?[REGLA_TX[0]]:[]).concat(p.eaOn?[eaIni(p.eaEma)+' → AV'+p.eaAv, 'respiro '+(+p.eaResp).toFixed(0)+'%', p.minN+' a '+p.maxN+' entradas']:[ENT_TX[p.ent]||'?', p.maxN+' entradas', 'SL '+slTx(p.sl)]).concat([ 'TP '+(+p.tp).toFixed(0)+'%', p.tfs.replace(/,/g,' '), 'ET '+(ET_TX[p.et]??p.et)]).concat(p.dd?['TP x DD']:[]);
-  if(p.rm) t.push('riesgo '+rmTx(p));
-  if(p.dir) t.push(dirTx(p.dir));
-  if(horTx(p)!=='todo el día') t.push(horTx(p)+' (CR)');
-  if(p.dias!==127) t.push('días '+diasTx(p.dias));
-  return t;
+// ---------------------------------------------------------------- 2.22.0: Configuracion a un toque (cambios juntos con "Enviar"), copiar, comparar e historial
+let NAB='', NMAS=false, NOT='', CEC='', UNDO=null, RECS=[], RECST=0, CPY=null; const CHS={};
+const ig=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const ctaNom=k=>k.dueno?k.dueno:(String(k.modo).toUpperCase()==='REAL'?'Real':'Demo');
+const tfTx=s=>{ const L=TF_TODAS.filter(t=>String(s).split(',').includes(t)), i=L.map(t=>TF_TODAS.indexOf(t)); return !L.length?'—':L.length>2&&i[i.length-1]-i[0]===i.length-1?L[0]+'\u2060–\u2060'+L[L.length-1]:L.join(' '); };
+const famRes=p=>(p.eaOn?eaIni(p.eaEma)+' → AV'+p.eaAv:ENT_TX[p.ent]+' · SL '+slTx(p.sl))+` · ${p.minN===p.maxN?p.maxN:p.minN+' a '+p.maxN} entradas · TP ${(+p.tp).toFixed(0)}%${p.eaOn?' · respiro '+(+p.eaResp).toFixed(0)+'%':''} · ${tfTx(p.tfs)}`+[p.dir?dirTx(p.dir):'',p.rm?'riesgo '+rmTx(p):'',horTx(p)!=='todo el día'?horTx(p):'',p.dias!==127?'días '+diasTx(p.dias):''].filter(x=>x).map(x=>' · '+x).join('');
+const rieTx=r=>r.capital?(+r.pct).toFixed(+r.pct%1?1:0)+'% del capital':$$(+r.fijo,+r.fijo%1?2:0)+' fijo';
+const famsDe=n=>n.perfiles.filter(p=>p.fam);
+// modo de la cuenta: true = todas en automatico, false = todas en manual, null = mixto
+const modoCta=n=>{ const L=famsDe(n).filter(p=>p.on).map(p=>modoV(n.modo,p.fam)); const e=L.length?L:[modoV(n.modo,'*')]; return e.every(x=>x)?true:e.every(x=>!x)?false:null; };
+const modoTx=n=>{ const m=modoCta(n); return m===true?'Automático':m===false?'Manual':'Mixto'; };
+const modoIg=(a,b)=>modoV(a.modo,'*')===modoV(b.modo,'*')&&famsDe(a).every(p=>modoV(a.modo,p.fam)===modoV(b.modo,p.fam));
+// pone las familias de P en el mismo orden que las de la cuenta (B); lo que P no trae de EMA -> AV se conserva
+function cfgAlinea(P,B){
+  const N=P.filter(p=>p.fam), usado=new Set();
+  const out=B.map(b=>{ if(!b.fam) return null; const p=N.find(x=>sinEsp(x.fam)===sinEsp(b.fam)); if(!p) return nuevoPerfil(''); usado.add(p); return Object.assign({}, b, p, {fam:b.fam}); });
+  N.filter(p=>!usado.has(p)).forEach(p=>{ let i=out.findIndex(x=>x===null); if(i<0) i=out.findIndex(x=>x&&!x.fam); if(i>=0) out[i]=Object.assign(nuevoPerfil(p.fam), p); });
+  return out.map((x,i)=>x||cpy(B[i]));
 }
-function riesgoTx(r, bal){
-  if(r.capital) return `<b>capital total ${(+r.pct).toFixed(0)}%</b>${bal!=null?` = ${$$(bal*r.pct/100)}`:''}`;
-  return `<b>monto fijo ${$$(+r.fijo)}</b> · Capital total: apagado`;
+// un juego de datos guardado (historial o guardada) sobre la configuracion actual de la cuenta
+function cfgSobre(d,B,conModo){
+  const N=cpy(B), n=cfgNorm(Object.assign({}, d, {perfiles:undefined}));
+  ['riesgo','limites','escaner','escalera'].forEach(k=>{ if(d[k]) N[k]=n[k]; });
+  if(d.perfiles) N.perfiles=cfgAlinea(d.perfiles.map(p=>{ const q=cpy(p); if(!('eaOn' in q)) ['eaEma','eaAv','eaResp','eaRel','eaLm'].forEach(k=>delete q[k]); return q; }), B.perfiles);
+  if(conModo&&d.modo) N.modo=cpy(d.modo);
+  return soloEmas2(cfgNorm(N));
 }
-function resumenPre(p){ return `${ENT_TX[p.ent]} · ${p.maxN} entradas · ${slTx(p.sl)} · TP ${(+p.tp).toFixed(0)}%`; }
-function mismoPerfil(a,b){ return a.ent===b.ent && a.maxN===b.maxN && Math.abs(a.sl-b.sl)<1e-6 && Math.abs(a.tp-b.tp)<1e-6 && a.minN===b.minN && a.et===b.et && !!a.dd===!!b.dd; }
-function idxFam(D2, fam){ const i=D2.perfiles.findIndex(p=>p.on && p.fam && p.fam.toLowerCase()===fam.toLowerCase()); return i>=0?i:0; }
+function cfgPartes(N,B){
+  const d={}; ['riesgo','perfiles','limites','escaner','escalera'].forEach(k=>{ if(!ig(N[k],B[k])) d[k]=N[k]; });
+  if(!modoIg(N,B)) d.modo=N.modo; if(typeof N.velas==='boolean'&&N.velas!==B.velas) d.velas=N.velas; return d;
+}
+const cfHay=()=>!!(CE&&CB&&Object.keys(cfgPartes(CE,CB)).length);
+function cfOp(t,on,js){ return `<button class="op${on?' on':''}" aria-pressed="${!!on}" onclick="${js}">${t}</button>`; }
+function cfFila(t,ch,html,m){ return `<div class="cfl"><span>${t}${ch?'<span class="cb">cambió</span>':''}</span><div class="ops${m?' m7':''}">${html}</div></div>`; }
+// opciones de un toque; "Otro" abre − valor + (tocar el valor permite escribirlo)
+function cfNum(id,ops,v,fmt,set,paso){
+  const esta=ops.some(o=>Math.abs(o-v)<1e-9);
+  if(paso&&(NOT===id||!esta)) return cfOp('−',false,`${set}(${v}-${paso[0]})`)+cfOp(fmt(v),true,`stpEsc('${paso[1]}')`)+cfOp('+',false,`${set}(${v}+${paso[0]})`)+(esta?cfOp('Listo',false,`NOT='';vCfg()`):'');
+  return ops.map(o=>cfOp(fmt(o),Math.abs(o-v)<1e-9,`${set}(${o})`)).join('')+(paso?cfOp('Otro',false,`NOT='${id}';vCfg()`):'');
+}
+const r2=v=>Math.round(v*100)/100;
+const CFN={ // valores con limites, para los botones y para escribirlos
+  tp:v=>{ CE.perfiles[CP].tp=clampN(Math.round(v),1,99); }, eaResp:v=>{ CE.perfiles[CP].eaResp=clampN(Math.round(v),0,50); }, eaRel:v=>{ CE.perfiles[CP].eaRel=clampN(r2(v),0.3,3); },
+  eaLm:v=>{ CE.perfiles[CP].eaLm=clampN(Math.round(v),1,20); }, maxN:v=>{ const p=CE.perfiles[CP]; p.maxN=clampN(Math.round(v),1,40); if(p.minN>p.maxN) p.minN=p.maxN; },
+  minN:v=>{ const p=CE.perfiles[CP]; p.minN=clampN(Math.round(v),1,40); if(p.maxN<p.minN) p.maxN=p.minN; }, rvF:v=>{ CE.perfiles[CP].rv=clampN(r2(v),1,100000); }, rvP:v=>{ CE.perfiles[CP].rv=clampN(Math.round(v*10)/10,1,100); },
+  ddFrom:v=>{ CE.perfiles[CP].ddFrom=clampN(r2(v),0,100000); }, ddX:v=>{ CE.perfiles[CP].ddX=clampN(r2(v),0.05,5); },
+  pct:v=>{ CE.riesgo.pct=clampN(Math.round(v*10)/10,1,100); }, fijo:v=>{ CE.riesgo.fijo=clampN(r2(v),1,100000); }, lim:v=>{ CE.limites.lim=clampN(r2(v),1,100000); }, maxEsc:v=>{ CE.limites.maxEsc=clampN(Math.round(v),1,10); },
+  mult:v=>{ CE.escalera.mult=clampN(r2(v),1,5); }, rel:v=>{ CE.escalera.rel=clampN(r2(v),0.3,5); } };
+function cfV(k,v){ CFN[k](v); vCfg(); }
+Object.keys(CFN).forEach(k=>{ window['cf_'+k]=v=>cfV(k,v); });
+function cfP(k,v){
+  const p=CE.perfiles[CP];
+  if(k==='ini'){ if(p.eaOn) p.eaEma=v; else p.ent={30:0,50:1,100:2,0:3}[v]; } else if(k==='ult'){ if(p.eaOn) p.eaAv=v; else p.sl=SL_OP[v-1][0]; }
+  else if(k==='hor'){ p.hIni=v?0:8; p.hFin=v?24:16; } else if(k==='hIni'||k==='hFin') return cfgHor(k,v);
+  else if(k==='rm') return cfgRm(v); else p[k]=v;
+  vCfg();
+}
+function cfFamOn(i){
+  const p=CE.perfiles[i], L=(CE.escaner.solo||'').split(',').map(x=>x.trim()).filter(x=>x&&sinEsp(x)!==sinEsp(p.fam)); p.on=!p.on;
+  if(!pCam('limites')) return vCfg();
+  if(!p.on&&CE.velas) L.push(p.fam);   // la cuenta que guarda las velas del Laboratorio sigue guardando las de esa familia
+  CE.escaner.solo=ig(L.slice().sort(),(CB.escaner.solo||'').split(',').map(x=>x.trim()).filter(x=>x).sort())?CB.escaner.solo:L.join(','); vCfg();
+}
+function cfModo(f,v){ let m=Object.assign({'*':1},CE.modo||{}); if(f==='*') m={'*':v}; else { m[f]=v; if(!!m['*']===!!v) delete m[f]; } CE.modo=m; vCfg(); }
+function cfAbre(k){ NAB=NAB===k?'':k; NOT=''; NMAS=false; if(typeof k==='number') CP=k; vCfg(); }
+function cfDesc(){ CE=cpy(CB); NOT=''; CNOM=''; vCfg(); }
+function cfLista(k,v){ const L=(CE.escaner[k]||'').split(',').map(x=>x.trim()).filter(x=>x), i=L.findIndex(x=>sinEsp(x)===sinEsp(v)); if(i>=0) L.splice(i,1); else L.push(v); CE.escaner[k]=L.join(','); vCfg(); }
+const IND_TODOS=['FlipX 1','FlipX 2','FlipX 3','FlipX 4','FlipX 5','FX Vol 20','FX Vol 40','FX Vol 60','FX Vol 80','FX Vol 99','FiboX','PainX 400','PainX 600','PainX 800','PainX 999','PainX 1200','GainX 400','GainX 600','GainX 800','GainX 999','GainX 1200'];
 
 function vCfg(){
   if(!CFG){ setTimeout(()=>cfgCargar(),0); $('vista').innerHTML='<div class="card"><div class="empty">Cargando configuración…</div></div>'; return; }
   if(Date.now()-CFGT>=60000 && CV==='inicio') setTimeout(()=>cfgCargar(true),0);
   const c=cfgCta();
   if(!c){ $('vista').innerHTML='<div class="card"><div class="empty">Ninguna cuenta reporta todavía.</div></div>'; return; }
-  if(CV==='editar' && CE) return vCfgEditar(c);
-  if(CV==='confirmar' && CE) return vCfgConfirmar(c);
+  if(CV==='copiar'&&CPY) return vCfgCopiar(c);
+  if(CV==='comparar') return vCfgComparar();
+  if(CV==='hist') return vCfgHist(c);
   CV='inicio';
-  const base=cfgBase(c), est=cfgEstado(c), hayEA=!!(c.ea&&c.ea.perfiles&&c.ea.perfiles.length);
-  const fl=base.perfiles[idxFam(base,'FlipX')];
-  const preU=(CFG.presets||[]);
-  const tarjetaPre=(x,fija)=>{ const p=Object.assign({}, fl, x.perfil); const uso=mismoPerfil(fl,p) && (!x.riesgo || (x.riesgo.capital===base.riesgo.capital));
-    return `<div class="prc"><div class="tx"><b>${esc(x.nombre)}</b><span>${esc(resumenPre(p))}${x.riesgo?' · riesgo '+(x.riesgo.capital?'capital total '+(+x.riesgo.pct).toFixed(0)+'%':'fijo '+$$(+x.riesgo.fijo)):''}</span>${x.ref?`<span>${esc(x.ref)}</span>`:''}</div>
-      ${uso?'<span class="badge b-ok">En uso</span>':`<button class="btn p" onclick="cfgUsar('${fija?x.id:'u'+x.id}')">Usar</button>`}${fija?'':`<button class="btn d" title="Quitar" onclick="cfgPreQuitar(${x.id})">✕</button>`}</div>`; };
-  const a=D.ajustes;
-  $('vista').innerHTML = `<div class="grid" style="max-width:760px">
-  ${D.ajustes.pausa?`<div class="aviso" style="display:flex;align-items:center;gap:10px;justify-content:space-between;background:color-mix(in srgb,var(--red) 18%,transparent)"><span><b>Todas las cuentas están en pausa.</b> Ninguna abre escaleras nuevas.</span>${esUsr()?'':'<button class="btn p" style="font-size:12px;padding:6px 10px;white-space:nowrap" onclick="aj({pausa:false})">▶ Reanudar</button>'}</div>`:''}
+  if(!CE||CEC!==c.cuenta||!cfHay()){ if(CEC!==c.cuenta){ NAB=''; NOT=''; } CEC=c.cuenta; CB=cfgBase(c); CE=cpy(CB); }
+  if(typeof NAB==='number'&&!(CE.perfiles[NAB]&&CE.perfiles[NAB].fam)) NAB='';
+  const est=cfgEstado(c), hayEA=!!(c.ea&&c.ea.perfiles&&c.ea.perfiles.length), varias=CFG.cuentas.length>1, pc=pausaDe(c.cuenta), pf=pCam('perfiles');
+  const ctaVer=['modo','riesgo','limites','pausa'].some(pVer), ctaCam=['modo','riesgo','limites','pausa','perfiles'].some(pCam);
+  const sw=(on,js,al)=>`<button class="sw ${on?'on':''}" aria-label="${esc(al)}" ${js?`onclick="${js}"`:'disabled'}></button>`;
+  $('vista').innerHTML=`<div class="grid cfn" style="max-width:760px">
+  ${D.ajustes.pausa?`<div class="aviso" style="display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0;background:color-mix(in srgb,var(--red) 18%,transparent)"><span><b>Todas las cuentas están en pausa.</b> Ninguna abre escaleras nuevas.</span>${esUsr()?'':'<button class="btn p" style="font-size:12px;padding:6px 10px;white-space:nowrap" onclick="aj({pausa:false})">▶ Reanudar</button>'}</div>`:''}
   <div class="card">
-    <div class="seg azul" style="display:flex;width:100%">${CFG.cuentas.map(k=>`<button style="flex:1;padding:9px" class="${k.cuenta===c.cuenta?'on':''}" onclick="cfgSetCta('${esc(k.cuenta)}')">${esc(k.dueno?k.dueno:(String(k.modo).toUpperCase()==='REAL'?'Real':'Demo'))} · ${esc(k.cuenta)}</button>`).join('')}</div>
-    <div class="mute" style="font-size:13px;margin-top:10px;display:flex;align-items:center;gap:8px"><span class="dot ${c.hace>=0&&c.hace<=12?'g':'r'}"></span>${c.hace>=0&&c.hace<=12?'EA conectado · hace '+c.hace+' min':'Sin reporte hace '+c.hace+' min'} · Balance ${$$(c.balance)}</div>
+    ${varias?`<div class="seg azul" style="display:flex;width:100%">${CFG.cuentas.map(k=>`<button style="flex:1;padding:11px 6px;font-size:14px" class="${k.cuenta===c.cuenta?'on':''}" onclick="cfgSetCta('${esc(k.cuenta)}')">${esc(ctaNom(k))}</button>`).join('')}</div>`:''}
+    <div class="mute" style="font-size:13px;${varias?'margin-top:10px;':''}display:flex;align-items:center;gap:8px"><span class="dot ${c.hace>=0&&c.hace<=12?'g':'r'}"></span>${esc(c.cuenta)} · ${c.hace>=0&&c.hace<=12?'conectada, hace '+c.hace+' min':'sin reporte hace '+c.hace+' min'} · ${$$(c.balance)}</div>
   </div>
-  ${cfgModoTarjetas(c, base)}
-  ${CFG_K.slice(1,5).some(pVer)?`<div class="card cfg-cur">
-    <h3><span class="cfg-k">EN USO AHORA</span><span class="r">${est?`<span class="badge ${est.ok?'b-ok':'b-y'}">${est.t}</span>`:''}</span></h3>
-    ${hayEA?'':'<div class="aviso">El EA de esta cuenta todavía no reporta su configuración. Instala y recompila el Escáner 1.9.4 (con el Reporte activado). Mientras, ves lo último enviado o los valores de fábrica.</div>'}
-    ${base.perfiles.filter(p=>p.on&&p.fam).map(p=>`<div style="margin-top:10px"><b style="font-size:17px">${esc(p.fam)}</b><div class="tags">${perfTags(p).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div>`).join('')||'<div class="empty">Ningún perfil activo</div>'}
-    ${pCam('pausa')?ctrlCuenta(c):''}
-    <div style="margin-top:12px;font-size:14px">Riesgo por escalera: ${riesgoTx(base.riesgo, c.balance)}</div>
-    ${pCam('limites')?ctrlLimite(c, base):''}
-    ${cfgTiene(c).L?`<div style="margin-top:4px;font-size:14px">Límite total: <b>${base.riesgo.capital?'riesgo × '+base.limites.maxEsc:$$(base.limites.lim)}</b> · máx. <b>${base.limites.maxEsc}</b> escalera(s) a la vez</div>`:''}
-    ${cfgTiene(c).E?`<div class="nota" style="margin-top:4px">Solo datos: ${esc(base.escaner.solo||'—')}${base.escaner.excluir?' · Excluidos: '+esc(base.escaner.excluir):''} · Avisos ${base.escaner.mute?'apagados':'encendidos'} · Abrir al T3: ${base.escaner.abrirT3?'sí':'no'}</div>`:''}
-    ${est?`<div class="nota">${esc(est.s)}${c.app&&c.app.nombre?' · '+esc(c.app.nombre):''}</div>`:''}
-    ${['riesgo','perfiles','limites'].some(pCam)?'<button class="btn p" style="width:100%;padding:12px;margin-top:12px;font-size:15px" onclick="cfgEditar()">Editar</button>':''}
-  </div>`:''}
-  ${esUsr()?'':`<div class="card"><h3>Configuraciones predeterminadas <span class="r mute" style="font-size:12px">se aplican al perfil FlipX</span></h3>
-    <div class="pre">${PRE_FIJAS.map(x=>tarjetaPre(x,true)).join('')}${preU.map(x=>tarjetaPre({id:x.id,nombre:x.nombre,perfil:x.datos.perfil,riesgo:x.datos.riesgo},false)).join('')}
-    ${preU.length?'':'<div class="prc" style="border-style:dashed"><div class="tx"><b>Mis configuraciones</b><span>Aún no guardaste ninguna. Se crean desde Editar.</span></div></div>'}</div>
-    <div class="nota">Los cambios se aplican a la <b>siguiente</b> escalera, no a la abierta. El EA los recibe en menos de 1 minuto con el Escáner 2.2 (antes 5 min), con el MT5 abierto y conectado.</div>
+  ${UNDO&&UNDO.cuenta===c.cuenta&&!cfHay()?`<div class="aviso cfok"><span>${esc(UNDO.t)}</span><button class="btn" onclick="cfDeshacer()">Deshacer</button></div>`:''}
+  <div class="card"><h3>En uso ahora <span class="r">${pc?'<span class="badge b-r">En pausa</span> ':''}${est?`<span class="badge ${est.ok?'b-ok':'b-y'}" title="${esc(est.s)}">${est.t}</span>`:''}</span></h3>
+    ${hayEA?'':'<div class="aviso">El EA de esta cuenta todavía no reporta su configuración. Mientras, ves lo último enviado o los valores de fábrica.</div>'}
+    ${ctaVer?`<div class="cff"><div class="tx"><b>Toda la cuenta</b><span>${[pVer('modo')?modoTx(CE):'',pVer('riesgo')?'riesgo '+rieTx(CE.riesgo)+(CE.riesgo.capital?' ('+$$(c.balance*CE.riesgo.pct/100,0)+')':''):'',pVer('limites')?'máximo '+CE.limites.maxEsc+' a la vez':''].filter(x=>x).join(' · ')}</span></div>${ctaCam?`<button class="btn" onclick="cfAbre('*')">${NAB==='*'?'Cerrar':'Cambiar'}</button>`:''}</div>${NAB==='*'?cfCuenta(c):''}`:''}
+    ${pVer('perfiles')?CE.perfiles.map((p,i)=>p.fam?`<div class="cff"><div class="tx"><b>${esc(p.fam)}</b><span>${esc(famRes(p))}</span></div>${pf?`<button class="btn" onclick="cfAbre(${i})">${NAB===i?'Cerrar':'Cambiar'}</button>`:''}${sw(p.on,pf?`cfFamOn(${i})`:'',(p.on?'Apagar ':'Encender ')+p.fam)}</div>${NAB===i&&pf?cfFam(i):''}`:'').join(''):''}
+    ${pf&&famsDe(CE).length<NP_MAX?`<div class="cff" style="flex-wrap:wrap"><span class="mute" style="font-size:13px">Agregar familia:</span>${cfgFamSug().slice(0,5).map(n=>`<button class="btn" onclick="cfgFamNueva('${esc(n).replace(/'/g,"\\'")}')">+ ${esc(n)}</button>`).join('')}<button class="btn" onclick="cfgFamForm()">Otra…</button></div>`:''}
+    ${pVer('limites')||pVer('velas')?`<div class="cff"><div class="tx"><b>Avisos y avanzado</b><span>${[pVer('limites')?'Avisos '+(CE.escaner.mute?'apagados':'encendidos')+(CE.escaner.excluir?' · excluidos: '+esc(CE.escaner.excluir):''):'',pVer('velas')&&CE.velas?'guarda las velas del Laboratorio':''].filter(x=>x).join(' · ')}</span></div>${pCam('limites')||pCam('velas')||pf?`<button class="btn" onclick="cfAbre('adv')">${NAB==='adv'?'Cerrar':'Cambiar'}</button>`:''}</div>${NAB==='adv'?cfAdv(c):''}`:''}
+    ${est?`<div class="nota">${esc(est.s)}${c.app&&c.app.nombre?' · '+esc(c.app.nombre):''}. Los cambios valen desde la próxima escalera.</div>`:''}
   </div>
-  ${cfgGuardadasTarjeta(c, base)}
-  ${alTarjeta()}`}</div>`;
+  <div class="cfb">${varias&&pf?`<button class="btn p" onclick="cfCopiar()">Copiar a…</button>`:''}${varias&&pVer('perfiles')?`<button class="btn" onclick="CV='comparar';vCfg();window.scrollTo(0,0)">Comparar cuentas</button>`:''}${pVer('perfiles')?`<button class="btn" onclick="CV='hist';vCfg();window.scrollTo(0,0)">Historial</button>`:''}${esUsr()?'':'<button class="btn" onclick="cfgGuardadaForm()">Guardar esta</button>'}</div>
+  ${esUsr()?cfRecs():cfGuard()+alTarjeta()}
+  ${cfBarra(c)}</div>`;
 }
+function cfBarra(c){
+  if(!cfHay()) return '';
+  const L=cfgDifs(), av=cfgAvisos(c); if(CE.riesgo.capital&&CE.riesgo.pct>=50) av.unshift('Con ese % del capital, un solo SL puede dejar la cuenta casi en cero.');
+  const nu=famsDe(CE).filter(p=>p.on&&!famsDe(CB).some(q=>q.on&&q.fam===p.fam)).map(p=>p.fam); if(nu.length) av.unshift(`<b>${esc(nu.join(', '))}</b> va${nu.length>1?'n':''} a empezar a operar en ${esc(ctaNom(c))}.`);
+  return `<div class="cfs"><b>Cambios sin enviar</b><div class="cfs2">${L.map(([k,a,b])=>`<div><span>${esc(k)}</span><span><span class="mute">${esc(a)}</span> → <b>${esc(b)}</b></span></div>`).join('')}</div>${av.map(a=>`<div class="aviso" style="margin:0">${a}</div>`).join('')}
+    <div class="cfs3"><button class="btn" onclick="cfDesc()">Descartar</button><button id="cfgEnv" class="btn p" onclick="cfEnviar()">Enviar a ${esUsr()&&CFG.cuentas.length<2?'mi cuenta':esc(ctaNom(c))} (${L.length||1})</button></div></div>`;
+}
+function cfCuenta(c){
+  const r=CE.riesgo, rb=CB.riesgo, X=CE.escalera, Xb=CB.escalera, m=modoCta(CE);
+  return `<div class="cfc">
+  ${pCam('modo')?cfFila('Modo',!modoIg(CE,CB),cfOp('Automático',m===true,"cfModo('*',1)")+cfOp('Manual',m===false,"cfModo('*',0)"))+`<div class="nota" style="margin:0">${m===true?'En el toque 3 la Escalera entra sola.':m===false?'El toque 3 solo avisa; entras tú en MT5.':'Unas familias en automático y otras en manual (se cambia en cada familia, Más opciones).'}</div>`:''}
+  ${pCam('riesgo')?cfFila('Riesgo por escalera',r.capital!==rb.capital,cfOp('% del capital',r.capital,"cfgR('capital',true)")+cfOp('Monto fijo',!r.capital,"cfgR('capital',false)"))
+    +(r.capital?cfFila('Cuánto',r.pct!==rb.pct,cfNum('pct',[5,10,15,20],+r.pct,v=>(+v).toFixed(v%1?1:0)+'%','cf_pct',[5,'pct'])):cfFila('Cuánto',r.fijo!==rb.fijo,cfNum('fijo',[50,100,150,200],+r.fijo,v=>$$(v,v%1?2:0),'cf_fijo',[5,'fijo']))):''}
+  ${pCam('limites')?cfFila('Escaleras a la vez',CE.limites.maxEsc!==CB.limites.maxEsc,cfNum('maxEsc',[1,2,3,4],CE.limites.maxEsc,v=>v,'cf_maxEsc'))+(r.capital?'':cfFila('Riesgo total máximo',CE.limites.lim!==CB.limites.lim,cfNum('lim',[],+CE.limites.lim,v=>$$(v,v%1?2:0),'cf_lim',[5,'lim']))):''}
+  ${pCam('perfiles')?cfFila('Multiplicador del lote',X.mult!==Xb.mult,cfNum('mult',[1.2,1.3,1.4,1.5],+X.mult,v=>(+v).toFixed(2).replace(/0$/,''),'cf_mult',[0.05,'mult']))
+    +cfFila('Stop de emergencia en el broker',X.emerg!==Xb.emerg,EMERG_OP.map(([v,t])=>cfOp(t[0]+t.slice(1).toLowerCase(),Math.abs(X.emerg-v)<1e-6,`cfgX('emerg',${v})`)).join(''))+(Math.abs(X.emerg)<1e-9?'<div class="aviso" style="margin:0">Sin stop de emergencia, si el EA o el internet se caen con una escalera abierta, nadie la cierra.</div>':''):''}
+  ${pCam('pausa')||pCam('limites')?`<div class="cfi"><div class="mute" style="font-size:12px;font-weight:700">SE APLICA AL INSTANTE, SIN «ENVIAR»</div>${pCam('pausa')?ctrlCuenta(c):''}${pCam('limites')?ctrlLimite(c,CE):''}</div>`:''}
+  </div>`;
+}
+function cfFam(i){
+  const p=CE.perfiles[i], q=CB.perfiles[i]||{}, ch=(...k)=>k.some(x=>p[x]!==q[x]), ini=p.eaOn?+p.eaEma:[30,50,100,0][p.ent], ult=p.eaOn?p.eaAv:SL_OP.findIndex(o=>Math.abs(o[0]-p.sl)<1e-6)+1, f1=v=>(+v).toFixed(0)+'%', tf=p.tfs.split(','), todo=horTx(p)==='todo el día';
+  return `<div class="cfc">
+  ${cfFila('Empieza en',ch(p.eaOn?'eaEma':'ent'),[0,30,50,100].map(v=>cfOp(v?'EMA'+v:'0 Fibo',ini===v,`cfP('ini',${v})`)).join(''))}
+  ${cfFila(p.eaOn?'Última entrada':'Stop loss',ch(p.eaOn?'eaAv':'sl'),[1,2,3].map(v=>cfOp('AV'+v,ult===v,`cfP('ult',${v})`)).join(''))}
+  ${cfFila('Entradas máximas',ch('maxN'),cfNum('maxN',[3,4,5,6],p.maxN,v=>v,'cf_maxN',[1,'maxN']))}
+  ${cfFila('Entradas mínimas',ch('minN'),cfNum('minN',[1,2,3,4],p.minN,v=>v,'cf_minN',[1,'minN']))}
+  ${cfFila('TP',ch('tp'),cfNum('tp',[35,40,45,50],+p.tp,f1,'cf_tp',[1,'tp']))}
+  ${p.eaOn?cfFila('Respiro (riesgo que queda después de la última)',ch('eaResp'),cfNum('eaResp',[20,25,30,35],+p.eaResp,f1,'cf_eaResp',[5,'eaResp'])):''}
+  ${cfFila('Temporalidades (puedes marcar varias)',ch('tfs'),TF_TODAS.map(t=>cfOp(t,tf.includes(t),`cfgTf('${t}')`)).join(''),1)}
+  ${NMAS?`${cfFila('Modo de esta familia',modoV(CE.modo,p.fam)!==modoV(CB.modo,p.fam),pCam('modo')?cfOp('Automático',modoV(CE.modo,p.fam),`cfModo('${esc(p.fam)}',1)`)+cfOp('Manual',!modoV(CE.modo,p.fam),`cfModo('${esc(p.fam)}',0)`):`<span class="mute">${modoV(CE.modo,p.fam)?'Automático':'Manual'}</span>`)}
+  ${cfFila('Every Trade',ch('et'),[1,2,0].map(v=>cfOp(ET_TX[v],p.et===v,`cfP('et',${v})`)).join(''))}
+  ${cfFila('Dirección',ch('dir'),[[0,'Las dos'],[1,'Compras'],[-1,'Ventas']].map(([v,t])=>cfOp(t,p.dir===v,`cfP('dir',${v})`)).join(''))}
+  ${pCam('riesgo')?cfFila('Riesgo de esta familia',ch('rm','rv'),[[0,'El de la cuenta'],[1,'Monto fijo'],[2,'% del capital']].map(([v,t])=>cfOp(t,(p.rm|0)===v,`cfP('rm',${v})`)).join('')+(p.rm===1?cfNum('rvF',[],+p.rv,v=>$$(v,v%1?2:0),'cf_rvF',[5,'rvF']):p.rm===2?cfNum('rvP',[],+p.rv,v=>v+'%','cf_rvP',[1,'rvP']):'')):''}
+  ${cfFila('Tipo de escalera',ch('eaOn'),cfOp('Repartida hasta el AV',p.eaOn,"cfP('eaOn',true)")+cfOp('Normal',!p.eaOn,"cfP('eaOn',false)"))}
+  ${p.eaOn?cfFila('Relación mínima por tramo',ch('eaRel'),cfNum('eaRel',[0.8,0.9,1,1.2],+p.eaRel,v=>r2(v),'cf_eaRel',[0.05,'eaRel']))+cfFila('Lote mínimo de la 1ª entrada (× el del índice)',ch('eaLm'),cfNum('eaLm',[1,2,3,4],+p.eaLm,v=>v+'×','cf_eaLm',[1,'eaLm'])):''}
+  ${cfFila('Horario (Costa Rica)',ch('hIni','hFin'),cfOp('Todo el día',todo,"cfP('hor',true)")+cfOp('Por horas',!todo,todo?"cfP('hor',false)":''))}
+  ${todo?'':stp('Desde las',String(p.hIni).padStart(2,'0')+':00',"cfgHor('hIni',-1)","cfgHor('hIni',1)")+stp('Hasta las',String(p.hFin%24).padStart(2,'0')+':00',"cfgHor('hFin',-1)","cfgHor('hFin',1)")}
+  ${cfFila('Días',ch('dias'),DIA_N.map((d,j)=>cfOp(d,(p.dias>>j)&1,`cfgDia(${j})`)).join(''),1)}
+  ${cfFila('TP según el peor DD',ch('dd','ddFrom','ddX'),cfOp('Apagado',!p.dd,"cfP('dd',false)")+cfOp('Encendido',p.dd,"cfP('dd',true)"))}
+  ${p.dd?cfFila('Desde un peor DD de',ch('ddFrom'),cfNum('ddFrom',[],+p.ddFrom,v=>$$(v,v%1?2:0),'cf_ddFrom',[5,'ddFrom']))+cfFila('Cierra en × el peor DD',ch('ddX'),cfNum('ddX',[0.5,1],+p.ddX,v=>r2(v)+'×','cf_ddX',[0.05,'ddX'])):''}
+  <button class="btn d" onclick="CP=${i};cfgFamQuitar()">Quitar la familia ${esc(p.fam)}</button>`:''}
+  <button class="btn" style="padding:11px" onclick="NMAS=!NMAS;vCfg()">${NMAS?'Menos opciones':'Más opciones'}</button></div>`;
+}
+function cfAdv(c){
+  const E=CE.escaner, Eb=CB.escaner, X=CE.escalera, Xb=CB.escalera, tiene=(l,v)=>(l||'').split(',').some(x=>sinEsp(x)===sinEsp(v)&&x.trim());
+  const fila=(t,s,k)=>`<div class="row"><div class="tx"><b>${t}${!!E[k]!==!!Eb[k]?'<span class="cb">cambió</span>':''}</b>${s?`<span>${s}</span>`:''}</div><button class="sw ${E[k]?'on':''}" aria-label="${t}" onclick="cfgE('${k}',${!E[k]})"></button></div>`;
+  const inds=IND_TODOS.concat((E.excluir||'').split(',').map(x=>x.trim()).filter(x=>x&&!IND_TODOS.some(i=>sinEsp(i)===sinEsp(x)))), fs=['FlipX','FX Vol','FiboX','PainX','GainX'];
+  const act=famsDe(CE).filter(p=>p.on).map(p=>sinEsp(p.fam)), guardan=CFG.cuentas.filter(k=>k.cuenta!==c.cuenta&&velasDe(k));
+  return `<div class="cfc">
+  ${pCam('limites')?`<div>${fila('Avisar en el toque 2','','t2')}${fila('Avisar en el toque 3','','t3')}${fila('Notificación al celular','App MetaTrader del celular.','push')}${fila('Ventana de alerta en MT5','','alert')}${fila('Sonido','','sound')}${fila('Silenciar todos los avisos','','mute')}${fila('Abrir la pestaña al toque 3','La Escalera necesita su pestaña para operar.','abrirT3')}</div>
+  ${cfFila('Índices excluidos (no se escanean ni operan)',E.excluir!==Eb.excluir,inds.filter(i=>act.some(f=>sinEsp(i).startsWith(f))||tiene(E.excluir,i)).map(i=>cfOp(esc(i),tiene(E.excluir,i),`cfLista('excluir','${esc(i)}')`)).join('')||'<span class="mute">Enciende una familia primero.</span>')}
+  ${esUsr()?'':cfFila('Familias solo de datos (guardan velas, no operan)',E.solo!==Eb.solo,fs.filter(f=>!act.includes(sinEsp(f))||tiene(E.solo,f)).map(f=>cfOp(f,tiene(E.solo,f),`cfLista('solo','${f}')`)).join('')||'<span class="mute">Todas las familias están encendidas.</span>')}`:''}
+  ${pCam('velas')&&CE.velas!==null?`<div class="row"><div class="tx"><b>Guardar velas en la PC (Laboratorio)</b><span>${esUsr()?'':guardan.length?'También las guarda '+esc(guardan.map(ctaNom).join(', '))+'. Con una cuenta basta.':CE.velas?'Solo esta cuenta las guarda.':'Ninguna cuenta las guarda: el Laboratorio no avanza.'}</span></div><button class="sw ${CE.velas?'on':''}" aria-label="Guardar velas" onclick="CE.velas=!CE.velas;vCfg()"></button></div>`:''}
+  ${pCam('perfiles')?cfFila('Relación DD/TP por nivel (escalera normal)',X.rel!==Xb.rel,cfNum('rel',[0.8,0.9,1,1.2],+X.rel,v=>r2(v),'cf_rel',[0.05,'rel']))+cfFila('Microlote (lotes menores al mínimo del índice)',!!X.micro!==!!Xb.micro,cfOp('Sí',X.micro,"cfgX('micro',true)")+cfOp('No',!X.micro,"cfgX('micro',false)")):''}</div>`;
+}
+// ---- enviar, deshacer
+async function cfGuardar(cu,N,B,nombre,texto){
+  const c=CFG.cuentas.find(x=>x.cuenta===cu), d=cfgPartes(N,B), ant={}; if(!Object.keys(d).length) return toast('No hay cambios');
+  Object.keys(d).forEach(k=>{ ant[k]=cpy(B[k]); });
+  const b=$('cfgEnv'); if(b){ b.disabled=true; b.textContent='Enviando…'; }
+  try{
+    const r=await api('cfg',{cuenta:cu, v:c.app?c.app.version:0, datos:d, nombre:nombre||''},API_CU);
+    if(!r.ok){ toast(r.msg||'No se pudo'); if(r.cambio){ CE=null; await cfgCargar(true); if(CPY&&CV==='copiar') vCfg(); } else vCfg(); return false; }
+    UNDO={cuenta:cu, d:ant, t:texto}; delete CHS[cu]; BIT=null; CE=null; CPY=null; NAB=''; NOT=''; CNOM=''; CV='inicio'; S.cfgCta=cu; guardar();
+    await cfgCargar(true); vCfg(); window.scrollTo(0,0);
+    toast('Enviado. El EA lo toma en menos de 1 minuto.');
+    setTimeout(()=>{ if(S.tab==='cfg'&&CV==='inicio'&&!document.hidden) cfgCargar(true); },45000);
+    return true;
+  }catch(e){ if(e!=='sesión'){ toast('Error: '+e); vCfg(); } return false; }
+}
+function cfEnviar(){ const n=cfgDifs().length||1; return cfGuardar(CEC,CE,CB,CNOM,n===1?'Se envió 1 cambio.':'Se enviaron '+n+' cambios.'); }
+async function cfDeshacer(){
+  const u=UNDO; if(!u) return; const c=CFG.cuentas.find(x=>x.cuenta===u.cuenta), B=cfgBase(c), N=Object.assign(cpy(B),cpy(u.d));
+  UNDO=null; const r=await cfGuardar(u.cuenta,N,B,'Deshacer','Quedó como estaba antes.'); if(r===false) UNDO=u;
+}
+// ---- copiar de una cuenta a otra
+function cfCopiar(){
+  const c=cfgCta(), o=CFG.cuentas.filter(k=>k.cuenta!==c.cuenta), F={}; famsDe(cfgBase(c)).forEach(p=>{ if(p.on) F[p.fam]=true; });
+  if(cfHay()) return toast('Primero envía o descarta los cambios sin enviar');
+  CPY={de:c.cuenta, a:(o.find(k=>!k.dueno)||o[0]).cuenta, F, ri:false, enc:false, mo:false, av:false}; CV='copiar'; vCfg(); window.scrollTo(0,0);
+}
+function cpArma(){
+  const x=CPY, src=cfgBase(CFG.cuentas.find(k=>k.cuenta===x.de)), dc=CFG.cuentas.find(k=>k.cuenta===x.a), B=cfgBase(dc), N=cpy(B), ojo=[]; let sin='';
+  famsDe(src).filter(p=>x.F[p.fam]).forEach(p=>{
+    let i=N.perfiles.findIndex(q=>q.fam&&sinEsp(q.fam)===sinEsp(p.fam)), nueva=false; if(i<0){ i=N.perfiles.findIndex(q=>!q.fam); nueva=true; }
+    if(i<0){ sin=p.fam; return; } const q=N.perfiles[i], on=x.enc?p.on:(nueva?false:q.on);
+    N.perfiles[i]=Object.assign({},p,{on, rm:x.ri?p.rm:(nueva?0:q.rm), rv:x.ri?p.rv:(nueva?0:q.rv)});
+    if(on&&!(q.fam&&q.on)) ojo.push(p.fam);
+    if(on&&pCam('limites')) N.escaner.solo=(N.escaner.solo||'').split(',').filter(s=>s.trim()&&sinEsp(s)!==sinEsp(p.fam)).join(',');
+  });
+  if(x.ri){ N.riesgo=cpy(src.riesgo); N.limites=cpy(src.limites); } if(x.mo) N.modo=cpy(src.modo); if(x.av) N.escalera=cpy(src.escalera);
+  return {N,B,ojo,sin,dc,src};
+}
+function vCfgCopiar(c){
+  const x=CPY, {N,B,ojo,sin,dc,src}=cpArma(), L=cfgDifs(N,B), dn=esc(ctaNom(dc)), fila=(k,t,s)=>`<div class="row"><div class="tx"><b>${t}</b><span>${s}</span></div><button class="sw ${x[k]?'on':''}" aria-label="${t}" onclick="CPY.${k}=!CPY.${k};vCfg()"></button></div>`;
+  const mal=ojo.filter(f=>['PainX','GainX'].includes(f));
+  $('vista').innerHTML=`<div class="grid cfn" style="max-width:760px"><div><button class="btn" onclick="CV='inicio';CPY=null;vCfg()">‹ Configuración</button></div>
+  <div class="card"><h3>1. Copiar ${esc(ctaNom(c))} a…</h3><div class="ops">${CFG.cuentas.filter(k=>k.cuenta!==x.de).map(k=>cfOp(esc(ctaNom(k)),k.cuenta===x.a,`CPY.a='${esc(k.cuenta)}';vCfg()`)).join('')}</div></div>
+  <div class="card"><h3>2. ¿Qué copio?</h3><div class="ops">${famsDe(src).map(p=>cfOp(esc(p.fam),x.F[p.fam],`CPY.F['${esc(p.fam)}']=!CPY.F['${esc(p.fam)}'];vCfg()`)).join('')}</div>
+    ${fila('enc','Encender o apagar familias','Si no, cada una queda como está; las nuevas llegan apagadas.')}${pCam('riesgo')&&pCam('limites')?fila('ri','Riesgo y límites','Dinero por escalera y máximo a la vez.'):''}${pCam('modo')?fila('mo','Modo automático o manual',modoTx(src)+' en '+esc(ctaNom(c))+'.'):''}${fila('av','Multiplicador y stop de emergencia','Cómo se arma cada escalera.')}</div>
+  <div class="card"><h3>3. Esto cambia en ${dn}</h3>${L.map(([k,a,b])=>`<div class="dif"><span>${esc(k)}</span><span style="text-align:right"><span class="mute">${esc(a)}</span> → <b>${esc(b)}</b></span></div>`).join('')||'<div class="empty">Nada: ya están iguales en lo que elegiste.</div>'}</div>
+  ${ojo.length?`<div class="aviso" style="margin:0"><b>${dn} va a empezar a operar ${esc(ojo.join(', '))}.</b>${mal.length?' '+mal.join(' y ')+' perdieron en el Laboratorio (medición del 22-dic).':''}</div>`:''}${sin?`<div class="aviso" style="margin:0">${dn} ya tiene ${NP_MAX} familias: ${esc(sin)} no cabe.</div>`:''}
+  <button id="cfgEnv" class="btn p" style="padding:14px;font-size:15px" ${L.length?'':'disabled'} onclick="cpEnviar()">Copiar a ${dn}${L.length?` (${L.length} cambio${L.length>1?'s':''})`:''}</button>
+  <div class="nota" style="margin:0">La configuración anterior queda en el Historial y sale un botón para deshacer. Vale desde la próxima escalera.</div></div>`;
+}
+function cpEnviar(){ const {N,B,src}=cpArma(), o=CFG.cuentas.find(k=>k.cuenta===CPY.de); return cfGuardar(CPY.a,N,B,'Copiada de '+ctaNom(o),'Copiado de '+ctaNom(o)+'.'); }
+// ---- comparar cuentas
+function vCfgComparar(){
+  const C=CFG.cuentas.map(k=>[k,cfgBase(k)]), G=`grid-template-columns:${C.length>3?86:70}px repeat(${C.length},minmax(${C.length>3?82:0}px,1fr))`, F=[...new Set(['FlipX','FX Vol','FiboX','PainX','GainX'].concat(...C.map(([k,n])=>famsDe(n).map(p=>p.fam))))].filter(f=>C.some(([k,n])=>famsDe(n).some(p=>sinEsp(p.fam)===sinEsp(f))));
+  const tab=(t,R)=>`<div class="card"><h3>${esc(t)}</h3><div class="tw"><div class="cmp" style="${G}"><span></span>${C.map(([k])=>`<b class="mute">${esc(ctaNom(k))}</b>`).join('')}${R.map(([n,V])=>`<span class="mute">${n}</span>`+V.map((v,i)=>`<span class="${i&&String(v)!==String(V[0])?'x':''}">${esc(v)}</span>`).join('')).join('')}</div></div></div>`;
+  const rf=f=>{ const P=C.map(([k,n])=>famsDe(n).find(p=>sinEsp(p.fam)===sinEsp(f))), v=(t,fn)=>[t,P.map(p=>p?fn(p):'—')];
+    return [['Encendida',P.map(p=>p&&p.on?'sí':'no')],v('Empieza',p=>p.eaOn?eaIni(p.eaEma):ENT_TX[p.ent]),v('Última',p=>p.eaOn?'AV'+p.eaAv:'SL '+slTx(p.sl)),v('Máximas',p=>p.maxN),v('Mínimas',p=>p.minN),v('TP',p=>(+p.tp).toFixed(0)+'%'),v('Respiro',p=>p.eaOn?(+p.eaResp).toFixed(0)+'%':'—'),v('Temporal.',p=>tfTx(p.tfs)),v('Dirección',p=>p.dir>0?'compras':p.dir<0?'ventas':'las dos')]; };
+  $('vista').innerHTML=`<div class="grid cfn" style="max-width:760px"><div><button class="btn" onclick="CV='inicio';vCfg()">‹ Configuración</button></div>
+  ${tab('Toda la cuenta',[['Modo',C.map(([k,n])=>modoTx(n))],['Riesgo',C.map(([k,n])=>rieTx(n.riesgo))],['A la vez',C.map(([k,n])=>n.limites.maxEsc)],['Lote ×',C.map(([k,n])=>r2(+n.escalera.mult))],['Emergencia',C.map(([k,n])=>{ const o=EMERG_OP.find(x=>Math.abs(x[0]-n.escalera.emerg)<1e-6); return o?o[1].toLowerCase():n.escalera.emerg; })]])}
+  ${F.map(f=>tab(f,rf(f))).join('')}<div class="nota" style="margin:0">En amarillo, lo que es distinto a ${esc(ctaNom(C[0][0]))}.</div></div>`;
+}
+// ---- historial de la cuenta
+async function chCargar(cu){ if(CHS[cu]&&(CHS[cu].c||Date.now()-CHS[cu].t<600000)) return; CHS[cu]={c:true,t:0,h:null};
+  try{ const r=await api('cfgh',{cuenta:cu},API_CU); CHS[cu]={t:Date.now(),h:r.ok?r.h:[],msg:r.ok?'':r.msg}; }catch(e){ CHS[cu]={t:Date.now()-570000,h:[],msg:e==='sesión'?'':'Sin conexión'}; }
+  if((S.tab==='cfg'&&CV==='hist')||S.tab==='est') pintar(); }
+function vCfgHist(c){
+  chCargar(c.cuenta); const x=CHS[c.cuenta], v0=cfgNorm(null);
+  const N=(x.h||[]).map(h=>soloEmas2(cfgNorm(h.d)));
+  $('vista').innerHTML=`<div class="grid cfn" style="max-width:760px"><div><button class="btn" onclick="CV='inicio';vCfg()">‹ Configuración</button></div>
+  <div class="card"><h3>Historial · ${esc(ctaNom(c))}</h3>${!x.h?'<div class="empty">Cargando…</div>':x.h.map((h,i)=>{ const a=N[i+1], L=a?cfgDifs(N[i],Object.assign({},a,{perfiles:cfgAlinea(a.perfiles,N[i].perfiles)})):[];
+    const t=a?(L.slice(0,3).map(([k,p,q])=>`${esc(k)}: ${esc(p)} → <strong>${esc(q)}</strong>`).join('<br>')||'Sin cambios visibles')+(L.length>3?`<br>y ${L.length-3} más`:''):'La más vieja guardada';
+    return `<div class="row"><div class="tx"><b>${esc(h.t.slice(8,10)+'/'+h.t.slice(5,7)+' '+h.t.slice(11))}${h.q?' · '+esc(h.q):''}${h.n?' · '+esc(h.n):''}</b><span>${t}</span></div>${i===0?'<span class="badge b-ok">Última</span>':pCam('perfiles')?`<button class="btn" onclick="chVolver(${h.v})">Volver a esta</button>`:''}</div>`; }).join('')||`<div class="empty">${esc(x.msg||'Todavía no hay cambios guardados.')}</div>`}
+  <div class="nota">«Volver a esta» no cambia nada todavía: te enseña las diferencias y tú decides si la envías.</div></div></div>`;
+}
+function chVolver(v){ const c=cfgCta(), h=(CHS[c.cuenta].h||[]).find(x=>x.v===v); if(!h) return; cfPoner(cfgSobre(h.d,cfgBase(c),pCam('modo')),'Vuelta a la del '+h.t.slice(8,10)+'/'+h.t.slice(5,7)+' '+h.t.slice(11)); }
+// pone una configuracion como "cambios sin enviar", solo en lo que el usuario puede cambiar
+function cfPoner(N,nom){
+  const c=cfgCta(); CEC=c.cuenta; CB=cfgBase(c); if(!pCam('riesgo')) N.riesgo=cpy(CB.riesgo); if(!pCam('limites')){ N.limites=cpy(CB.limites); N.escaner=cpy(CB.escaner); }
+  CE=N; CNOM=nom||''; CV='inicio'; NAB=''; if(!cfHay()) toast('Ya está igual: no hay nada que cambiar'); vCfg(); window.scrollTo(0,0);
+}
+// ---- guardadas y recomendadas
+let GRES=false;
+function cfGuard(){
+  const G=CFG.guardadas||[], R=G.filter(g=>/^respaldo/i.test(g.nombre)), M=G.filter(g=>!R.includes(g));
+  const f=g=>{ const rec=RECS.some(r=>r.id===g.id); return `<div class="prc" style="flex-wrap:wrap"><div class="tx" style="flex-basis:170px"><b>${esc(g.nombre)}</b><span>${esc(resumenGuardada(g.datos))}</span></div><button class="btn p" onclick="cfgUsarGuardada(${g.id})">Usar</button><button class="btn" style="${rec?'color:var(--gold)':''}" title="Recomendar a los usuarios" aria-pressed="${rec}" onclick="recPoner(${g.id},${!rec})">${rec?'★ Recomendada':'☆ Recomendar'}</button><button class="btn d" aria-label="Quitar ${esc(g.nombre)}" onclick="cfgGuardadaQuitar(${g.id})">✕</button></div>`; };
+  return `<div class="card"><h3>Mis guardadas</h3><div class="pre">${M.map(f).join('')||'<div class="empty">Ninguna. Toca «Guardar esta» para guardar la de la cuenta que estás viendo.</div>'}</div>
+   ${R.length?`<button class="btn" style="margin-top:10px;width:100%" onclick="GRES=!GRES;vCfg()">${GRES?'Ocultar':'Ver'} respaldos (${R.length})</button>${GRES?`<div class="pre" style="margin-top:10px">${R.map(f).join('')}</div>`:''}`:''}
+   <div class="nota">«Usar» te enseña los cambios antes de enviarlos. «Recomendar» se la ofrece a tus usuarios: les cambia las familias, nunca su riesgo ni sus límites.</div></div>`;
+}
+function cfRecs(){
+  if(!pCam('perfiles')||!RECS.length) return '';
+  return `<div class="card"><h3>Recomendadas por Fernando</h3><div class="pre">${RECS.map((g,i)=>`<div class="prc"><div class="tx"><b>${esc(g.nombre)}</b><span>${g.perfiles.map(p=>esc(p.fam+': '+famRes(nuevoPerfil(p.fam,p)))).join('<br>')}</span></div><button class="btn p" onclick="recUsar(${i})">Usar</button></div>`).join('')}</div><div class="nota">No cambia tu riesgo ni tus límites. Ves los cambios antes de enviarlos.</div></div>`;
+}
+function recUsar(i){ const c=cfgCta(), B=cfgBase(c), g=RECS[i], N=cpy(B);
+  N.perfiles=cfgAlinea(g.perfiles.concat(famsDe(B).filter(b=>!g.perfiles.some(p=>sinEsp(p.fam)===sinEsp(b.fam))).map(b=>Object.assign({},b,{on:false}))),B.perfiles);
+  N.perfiles.forEach(p=>{ const b=famsDe(B).find(x=>x.fam===p.fam); if(p.fam){ p.rm=b?b.rm:0; p.rv=b?b.rv:0; } }); cfPoner(soloEmas2(cfgNorm(N)),g.nombre); }
+async function recPoner(id,v){ try{ const r=await api('rec',{id,valor:v},API_CU); if(!r.ok) return toast(r.msg||'Error'); RECST=0; await recCargar(); vCfg(); toast(v?'Tus usuarios ya la ven como recomendada':'Ya no se recomienda'); }catch(e){ if(e!=='sesión') toast('Error: '+e); } }
+async function recCargar(){ if(Date.now()-RECST<600000) return; RECST=Date.now(); try{ const r=await api('recs',{},API_CU); if(r&&r.ok) RECS=r.recs||[]; }catch(e){} }
 // ---------------------------------------------------------------- 2.14: modo Manual / Automatico y velas al Laboratorio
 function cfgPend(c){ const e=cfgEstado(c); return !!(e&&!e.ok); }
 function modoDe(c){ const ap=(c.app&&c.app.datos)||{}, ea=c.ea||{}; return (cfgPend(c)&&ap.modo) || ea.modo || ap.modo || null; }
 function velasDe(c){ const ap=(c.app&&c.app.datos)||{}, ea=c.ea||{};
   if(cfgPend(c)&&typeof ap.velas==='boolean') return ap.velas; if(typeof ea.velas==='boolean') return ea.velas; if(typeof ap.velas==='boolean') return ap.velas; return null; }
 const modoV=(m,f)=> (m&&f in m) ? !!m[f] : !!(m?m['*']??1:1);
-function cfgModoTarjetas(c, base){
-  const out=[];
-  if(pVer('modo')){
-    const m=modoDe(c), ed=pCam('modo'), cu=esc(c.cuenta), ap=(c.app&&c.app.datos)||{};
-    const fams=base.perfiles.filter(p=>p.on&&p.fam).map(p=>p.fam);
-    // 2.14.1: el interruptor de la cuenta muestra el modo REAL de las familias activas (la familia manda sobre la cuenta)
-    const efe=(fams.length?fams:['*']).map(f=>modoV(m,f));
-    const tod = efe.every(x=>x) ? true : efe.every(x=>!x) ? false : null;
-    const propias=m?Object.keys(m).filter(k=>k!=='*'):[];
-    const seg2=(on,fn,chico)=>`<span class="seg${chico?' sm':''}"><button class="${on===true?'on':''}" ${ed?`onclick="${fn}(1)"`:'disabled'} style="${on===true?'background:var(--blue);color:#fff':''}">${chico?'Auto':'AUTOMÁTICO'}</button><button class="${on===false?'on':''}" ${ed?`onclick="${fn}(0)"`:'disabled'} style="${on===false?'background:#ea7a12;color:#fff':''}">${chico?'Manual':'MANUAL'}</button></span>`;
-    const quien = ap.modoQuien ? `${esc(ap.modoQuien==='MT5'?'MT5 (panel de la Escalera)':ap.modoQuien)}${ap.modoT?' · '+esc(hace(ap.modoT)):''}` : (c.ea&&c.ea.modo?'MT5':'—');
-    out.push(`<div class="card"><h3>Modo de entrada <span class="r">${cfgPend(c)?'<span class="badge b-y">Pendiente · llega en menos de 1 min</span>':(m?'<span class="badge b-ok">Aplicado</span>':'')}</span></h3>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">${seg2(tod,`modoSet.bind(null,'${cu}','*')`)}</div>
-      <div class="nota" style="margin-top:8px">${tod===true?'<b>Automático:</b> en el toque 3 la Escalera entra sola con el perfil.':tod===false?'<b>Manual:</b> la entrada automática queda apagada; el toque 3 solo avisa y colocas tú en MT5.':'<b>Mixto:</b> unas familias en automático y otras en manual (abajo). Toca Automático o Manual para poner todas igual.'}</div>
-      ${(fams.length>1||propias.length)?`<div style="margin-top:10px">${fams.map(f=>`<div class="row"><div class="tx"><b>${esc(f)}</b></div>${seg2(modoV(m,f),`modoSet.bind(null,'${cu}','${esc(f)}')`,true)}</div>`).join('')}<div class="nota">Opcional: un modo distinto por familia.</div></div>`:''}
-      <div class="nota">Último cambio: <b>${quien}</b>. Una escalera abierta no cambia. Si lo cambias en el panel de la Escalera, aquí se actualiza solo.${m?'':' Necesita Escáner y Escalera 2.1 con «Configuración desde: App».'}</div>
-    </div>`);
-  }
-  if(pVer('velas')){
-    const v=velasDe(c), ed=pCam('velas');
-    const lista=(CFG.cuentas||[]).map(k=>[k,velasDe(k)]);
-    const n=lista.filter(x=>x[1]===true).length;
-    const av = esUsr()?'' : n===0?'<div class="aviso">Ninguna cuenta guarda velas: el historial del Laboratorio no avanza.</div>' : n>1?'<div class="aviso">Más de una cuenta guarda velas: ocupa el doble en la PC. Con una basta.</div>':'';
-    out.push(`<div class="card"><h3>Laboratorio</h3>
-      <div class="row"><div class="tx"><b>Guardar velas en la PC (Laboratorio)</b><span>${v===null?'El Escáner de esta cuenta todavía no lo informa (Escáner 2.1).':'El Escáner las guarda en la carpeta de MT5 de esa cuenta; no gastan Supabase. Solo hace falta una cuenta.'}</span></div><button class="sw ${v?'on':''}" ${ed?`onclick="velasSet('${esc(c.cuenta)}',${!v})"`:'disabled'} aria-label="Enviar velas"></button></div>
-      ${av}
-      ${esUsr()?'':`<div class="nota">${lista.map(([k,x])=>`${esc(k.dueno||(String(k.modo).toUpperCase()==='REAL'?'Real':'Demo'))} ${esc(k.cuenta)}: <b>${x===true?'guarda velas':x===false?'no':'—'}</b>`).join(' · ')}</div>`}
-    </div>`);
-  }
-  return out.join('');
-}
-async function modoSet(cu, k, v){
-  const c=(CFG.cuentas||[]).find(x=>x.cuenta===cu); if(!c) return;
-  let m=Object.assign({'*':1}, modoDe(c)||{});
-  if(k==='*') m={'*':v};
-  else { m[k]=v; if(!!m['*']===!!v) delete m[k]; }
-  try{ const r=await api('modo_guardar',{cuenta:cu, modo:m}); if(!r.ok) return toast(r.msg||'No se pudo'); CFG=r; CFGT=Date.now(); BIT=null; vCfg();
-    toast((k==='*'?'Cuenta y todas sus familias':k)+' en modo '+(v?'AUTOMÁTICO':'MANUAL')+'. El EA lo toma en menos de 1 min.'); }
-  catch(e){ if(e!=='sesión') toast('Error: '+e); }
-}
-async function velasSet(cu, v){
-  try{ const r=await api('velas_guardar',{cuenta:cu, velas:v}); if(!r.ok) return toast(r.msg||'No se pudo'); CFG=r; CFGT=Date.now(); BIT=null; vCfg();
-    toast(v?'Velas en la PC: encendidas':'Velas en la PC: apagadas'); }
-  catch(e){ if(e!=='sesión') toast('Error: '+e); }
-}
 // ---------------------------------------------------------------- 2.11.0: configuraciones completas guardadas
 function resumenGuardada(d){ const n=cfgNorm(d); const f=n.perfiles.filter(x=>x.fam&&x.on).map(x=>x.fam+(x.rm?' ('+rmTx(x)+')':'')).join(', ')||'sin familias activas';
   return f+' · riesgo '+(n.riesgo.capital?'capital total '+(+n.riesgo.pct).toFixed(0)+'%':'fijo '+$$(+n.riesgo.fijo,0)); }
-function cfgGuardadasTarjeta(c, base){
-  const G=(CFG&&CFG.guardadas)||[];
-  const uso=g=>JSON.stringify(cfgNorm(g.datos).perfiles)===JSON.stringify(base.perfiles) && JSON.stringify(cfgNorm(g.datos).riesgo)===JSON.stringify(base.riesgo);
-  return `<div class="card"><h3>Mis configuraciones completas <span class="r mute" style="font-size:12px">todas las familias, riesgo y límites</span></h3>
-    <div class="pre">${G.map(g=>`<div class="prc"><div class="tx"><b>${esc(g.nombre)}</b><span>${esc(resumenGuardada(g.datos))}</span><span>Guardada ${esc(g.actualizado||g.creado)}</span></div>
-      ${uso(g)?'<span class="badge b-ok">En uso</span>':`<button class="btn p" onclick="cfgUsarGuardada(${g.id})">Usar</button>`}<button class="btn d" title="Quitar" onclick="cfgGuardadaQuitar(${g.id})">✕</button></div>`).join('')
-      ||'<div class="prc" style="border-style:dashed"><div class="tx"><b>Aún no guardaste ninguna</b><span>En Editar toca «Guardar configuración completa». Sirve, por ejemplo, para tener la misma configuración con el capital total y otra con monto fijo.</span></div></div>'}</div>
-    <div class="nota">«Usar» abre el editor con esa configuración para que la revises y la envíes; no cambia nada hasta que confirmes.</div></div>`;
-}
-function cfgUsarGuardada(id){
-  const g=((CFG&&CFG.guardadas)||[]).find(x=>x.id===id); if(!g) return;
-  const c=cfgCta(); CB=cfgBase(c); CE=soloEmas2(cfgNorm(cpy(g.datos))); CNOM=g.nombre;
-  const j=CE.perfiles.findIndex(x=>x.fam&&x.on); CP=j>=0?j:0; CV='editar'; vCfg(); window.scrollTo(0,0);
-}
+function cfgUsarGuardada(id){ const g=((CFG&&CFG.guardadas)||[]).find(x=>x.id===id); if(g) cfPoner(cfgSobre(g.datos,cfgBase(cfgCta()),false),g.nombre); }
 function cfgGuardadaForm(){
   modal(`<h3>Guardar configuración completa</h3><p class="mute" style="font-size:13px">Si el nombre ya existe, se reemplaza.</p>
     <div class="fld"><label for="gNom">Nombre</label><input id="gNom" type="text" maxlength="50" value="${esc(CNOM)}" placeholder="ej. Todo con capital total"></div>
@@ -1312,7 +1423,7 @@ function cfgGuardadaForm(){
 async function cfgGuardadaOk(){
   const nombre=($('gNom').value||'').trim(); if(!nombre) return toast('Escribe un nombre');
   cerrar();
-  try{ const r=await api('guardada_guardar',{nombre, datos:CE}); if(r.ok){ CFG=r; CFGT=Date.now(); CNOM=nombre; toast('Guardada: '+nombre); vCfg(); } else toast(r.msg||'Error'); }catch(e){ if(e!=='sesión') toast('Error: '+e); }
+  try{ const r=await api('gdar',{nombre, datos:CE},API_CU); if(r.ok){ toast('Guardada: '+nombre); await cfgCargar(true); } else toast(r.msg||'Error'); }catch(e){ if(e!=='sesión') toast('Error: '+e); }
 }
 function cfgGuardadaQuitar(id){
   const g=((CFG&&CFG.guardadas)||[]).find(x=>x.id===id); if(!g) return;
@@ -1561,100 +1672,24 @@ function alTarjeta(){
     <button class="btn p" style="width:100%;padding:12px;margin-top:12px" onclick="alPrueba()">Enviar prueba</button>`:''}
   </div>`;
 }
-function cfgSetCta(k){ S.cfgCta=k; guardar(); CV='inicio'; CE=null; vCfg(); }
-function cfgEditar(pre){
-  const c=cfgCta(); CB=cfgBase(c); CE=soloEmas2(cpy(CB)); CNOM='';
-  CP=idxFam(CE,'FlipX');
-  if(pre){ Object.assign(CE.perfiles[CP], pre.perfil); if(pre.riesgo) CE.riesgo=Object.assign({}, CE.riesgo, pre.riesgo); CNOM=pre.nombre||''; }
-  CV='editar'; vCfg(); window.scrollTo(0,0);
-}
-function cfgUsar(id){
-  let pre=PRE_FIJAS.find(x=>x.id===id);
-  if(!pre){ const u=(CFG.presets||[]).find(x=>'u'+x.id===id); if(u) pre={nombre:u.nombre, perfil:u.datos.perfil, riesgo:u.datos.riesgo}; }
-  if(pre) cfgEditar(pre);
-}
-function cfgVolver(){ CV='inicio'; CE=null; vCfg(); window.scrollTo(0,0); }
-function cb(a,b){ return JSON.stringify(a)!==JSON.stringify(b) ? '<span class="cb">cambió</span>' : ''; }
+function cfgSetCta(k){ S.cfgCta=k; guardar(); CV='inicio'; CE=null; NAB=''; NOT=''; CNOM=''; vCfg(); }
 function stp(lbl, val, fnm, fnp, ed){
   const b = ed ? `<b role="button" tabindex="0" title="Toca para escribir el valor" style="cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px" onclick="stpEsc('${ed}')">${val}</b>` : `<b>${val}</b>`;
   return `<div class="stp"><span>${lbl}</span><span class="c"><button aria-label="Bajar ${lbl}" onclick="${fnm}">−</button>${b}<button aria-label="Subir ${lbl}" onclick="${fnp}">+</button></span></div>`; }
-// 2.12.1: valores que se pueden escribir (toca el número)
 const clampN=(v,a,b)=>Math.min(b,Math.max(a,v));
-const STP_ED = {
-  fijo:   ['Monto fijo por escalera ($)', ()=>CE.riesgo.fijo, v=>{ CE.riesgo.fijo=clampN(Math.round(v*100)/100,1,100000); }],
-  pct:    ['% del balance', ()=>CE.riesgo.pct, v=>{ CE.riesgo.pct=clampN(Math.round(v*10)/10,1,100); }],
-  lim:    ['Riesgo total máximo ($)', ()=>CE.limites.lim, v=>{ CE.limites.lim=clampN(Math.round(v*100)/100,1,100000); }],
-  rvF:    ['Monto fijo de la familia ($)', ()=>CE.perfiles[CP].rv, v=>{ CE.perfiles[CP].rv=clampN(Math.round(v*100)/100,1,100000); }],
-  rvP:    ['% del balance de la familia', ()=>CE.perfiles[CP].rv, v=>{ CE.perfiles[CP].rv=clampN(Math.round(v*10)/10,1,100); }],
-  tp:     ['TP (% del Fibo)', ()=>CE.perfiles[CP].tp, v=>{ CE.perfiles[CP].tp=clampN(Math.round(v),1,99); }],
-  ddFrom: ['TP x DD: desde un peor DD de ($)', ()=>CE.perfiles[CP].ddFrom, v=>{ CE.perfiles[CP].ddFrom=clampN(Math.round(v*100)/100,0,100000); }],
-};
+const STP_T={tp:'TP (% del Fibo)',eaResp:'Respiro (%)',eaRel:'Relación mínima por tramo',eaLm:'Lote mínimo de la 1ª entrada (×)',maxN:'Entradas máximas',minN:'Entradas mínimas',rvF:'Monto fijo de la familia ($)',rvP:'% del capital para la familia',
+  ddFrom:'Desde un peor DD de ($)',ddX:'Cierra en × el peor DD',pct:'% del capital por escalera',fijo:'Monto fijo por escalera ($)',lim:'Riesgo total máximo ($)',mult:'Multiplicador del lote',rel:'Relación DD/TP por nivel'};
+const stpVal=k=>['pct','fijo'].includes(k)?CE.riesgo[k]:k==='lim'?CE.limites.lim:['mult','rel'].includes(k)?CE.escalera[k]:CE.perfiles[CP][k.slice(0,2)==='rv'?'rv':k];
 function stpEsc(k){
-  const e=STP_ED[k]; if(!e) return;
-  modal(`<h3>${e[0]}</h3><div class="fld"><input id="stpV" type="number" inputmode="decimal" step="any" value="${+e[1]()}"></div>
+  modal(`<h3>${STP_T[k]}</h3><div class="fld"><input id="stpV" type="number" inputmode="decimal" step="any" value="${+stpVal(k)}"></div>
     <div class="acts"><button class="btn" onclick="cerrar()">Cancelar</button><button class="btn p" onclick="stpOk('${k}')">Aplicar</button></div>`);
   setTimeout(()=>{ const i=$('stpV'); if(i){ i.focus(); i.select(); i.onkeydown=ev=>{ if(ev.key==='Enter') stpOk(k); }; } },50);
 }
 function stpOk(k){
   const t=String(($('stpV')||{}).value||'').replace(',','.').trim(), v=+t;
   if(t===''||!isFinite(v)) return toast('Escribe un número');
-  cerrar(); STP_ED[k][2](v); vCfg();
+  cerrar(); cfV(k,v);
 }
-function vCfgEditar(c){
-  if(!CE.perfiles[CP].fam){ const j=CE.perfiles.findIndex(x=>x.fam); if(j>=0) CP=j; }
-  const p=CE.perfiles[CP], q=CB.perfiles[CP], r=CE.riesgo, rb=CB.riesgo;
-  const fams=CE.perfiles.map((x,i)=>[i,x]).filter(([i,x])=>x.fam);
-  const tfs=p.tfs.split(',');
-  $('vista').innerHTML = `<div class="grid" style="max-width:760px">
-  <div><button class="btn" onclick="cfgVolver()">‹ Configuración</button></div>
-  <div class="card"><h3>Editar · ${esc(String(c.modo).toUpperCase()==='REAL'?'Real':'Demo')} ${esc(c.cuenta)}</h3>
-    <div class="mute" style="font-size:13px">Parte de lo que tiene puesto el EA y cambia lo que quieras. Lo que cambies sale marcado.</div>
-    ${pCam('perfiles')?`<div class="ops" style="margin-top:12px">${fams.map(([i,x])=>`<button class="op ${i===CP?'on':''}" onclick="CP=${i};vCfg()">${esc(x.fam)}</button>`).join('')}${CE.perfiles.some(x=>!x.fam)?`<button class="op" onclick="cfgFamForm()">+ Agregar familia</button>`:''}</div>
-    <div class="nota">Familias: ${fams.length} de ${NP_MAX}. Cada una se configura por separado.</div>
-    <div class="row"><div class="tx"><b>Perfil ${esc(p.fam)} activo ${cb(p.on,q.on)}</b><span>Apagado, ese perfil no se escanea ni opera.</span></div><button class="sw ${p.on?'on':''}" onclick="cfgP('on',${!p.on})"></button></div>
-    ${p.fam?`<button class="btn d" style="margin-top:6px" onclick="cfgFamQuitar()">Quitar la familia ${esc(p.fam)}</button>`:''}`:''}
-  </div>
-  ${pCam('perfiles')?`<div class="card"><h3>Entrada automática ${cb(p.ent,q.ent)}</h3><div class="ops">${ENT_TX.map((t,i)=>`<button class="op ${p.ent===i?'on':''}" onclick="cfgP('ent',${i})">${t}</button>`).join('')}</div></div>
-  <div class="card"><h3>Stop loss (SL) ${cb(p.sl,q.sl)}</h3><div class="ops">${SL_OP.map(([v,t])=>`<button class="op ${Math.abs(p.sl-v)<1e-6?'on':''}" onclick="cfgP('sl',${v})">${t}</button>`).join('')}</div></div>
-  <div class="card"><h3>Take profit y entradas ${cb([p.tp,p.maxN,p.minN],[q.tp,q.maxN,q.minN])}</h3>
-    ${stp('TP (% del Fibo)', (+p.tp).toFixed(0)+'%', "cfgN('tp',-1,1,99)", "cfgN('tp',1,1,99)", 'tp')}
-    ${stp('Entradas máximas', p.maxN, "cfgN('maxN',-1,1,40)", "cfgN('maxN',1,1,40)")}
-    ${stp('Entradas mínimas', p.minN, "cfgN('minN',-1,1,"+p.maxN+")", "cfgN('minN',1,1,"+p.maxN+")")}
-  </div>
-  <div class="card"><h3>Escalera EMA → AV ${cb([!!p.eaOn,p.eaEma,p.eaAv,p.eaResp,p.eaRel,p.eaLm],[!!q.eaOn,q.eaEma,q.eaAv,q.eaResp,q.eaRel,q.eaLm])}</h3>
-    <div class="row"><div class="tx"><b>Usar la escalera EMA → AV</b><span>Después del toque 3, al llegar a la EMA reparte las entradas hasta el AV con 1 a 1 por tramo. Necesita Escalera 2.3.8 y Escáner 2.3.9 (0 del Fibo: Escalera 2.3.14 y Escáner 2.3.10).</span></div><button class="sw ${p.eaOn?'on':''}" onclick="cfgP('eaOn',${!p.eaOn})"></button></div>
-    ${p.eaOn?`<div class="mute" style="font-size:13px;margin-top:8px">Inicio (desde dónde empieza a buscar). 0 del Fibo = la mecha del 1 (con AV3 es el 50% de la línea del 100 al AV3).</div>
-    <div class="ops">${EA_EMAS.map(v=>`<button class="op ${p.eaEma===v?'on':''}" onclick="cfgP('eaEma',${v})">${eaIni(v)}</button>`).join('')}</div>
-    <div class="mute" style="font-size:13px;margin-top:8px">Última entrada (el SL queda más allá, según el respiro)</div>
-    <div class="ops">${[1,2,3].map(v=>`<button class="op ${p.eaAv===v?'on':''}" onclick="cfgP('eaAv',${v})">AV${v}</button>`).join('')}</div>
-    ${stp('Respiro (% del riesgo después del AV)', (+p.eaResp).toFixed(0)+'%', "cfgN('eaResp',-5,0,50)", "cfgN('eaResp',5,0,50)")}
-    ${stp('Relación mínima (pago ÷ DD por tramo)', (+p.eaRel).toFixed(2), "cfgN('eaRel',-0.05,0.3,3)", "cfgN('eaRel',0.05,0.3,3)")}
-    ${stp('Lote mínimo de la 1ª entrada (× el mínimo del índice)', (+p.eaLm).toFixed(0)+'×', "cfgN('eaLm',-1,1,20)", "cfgN('eaLm',1,1,20)")}
-    <div class="nota">Usa las entradas máximas y mínimas de arriba (toma la mayor cantidad que cumpla), el ET del perfil y el multiplicador de Escalera avanzada. Con esto encendido no se usan "Entrada automática" ni "Stop loss" de este perfil. Si no da 1 a 1 desde la EMA, corre el inicio hacia el AV; si ni con el mínimo de entradas da, no entra. Recalcula al cierre de cada vela; al llenarse la primera entrada, las entradas, el SL y el TP quedan fijos.</div>`:''}
-  </div>
-  <div class="card"><h3>Temporalidades ${cb(p.tfs,q.tfs)}</h3><div class="ops">${TF_OP.map(t=>`<button class="op ${tfs.includes(t)?'on':''}" onclick="cfgTf('${t}')">${t}</button>`).join('')}${TF_MAS.map(t=>`<button class="op ${tfs.includes(t)?'on':''}" style="opacity:.8" onclick="cfgTf('${t}')">${t}</button>`).join('')}</div>
-    <div class="nota" style="margin-top:8px">El Laboratorio simula todas hasta H4 con el histórico, pero en vivo solo M1 a M6. En H6, H8, H12 y D1 no hay datos del Laboratorio. Entre más grande la temporalidad, menos escaleras habrá.</div></div>
-  <div class="card"><h3>Every Trade (ET) ${cb([p.et,p.dd,p.ddFrom,p.ddX],[q.et,q.dd,q.ddFrom,q.ddX])}</h3>
-    <div class="ops">${[1,2,0].map(v=>`<button class="op ${p.et===v?'on':''}" onclick="cfgP('et',${v})">${ET_TX[v]}</button>`).join('')}</div>
-    <div class="row"><div class="tx"><b>TP según el peor DD</b><span>Desde un peor DD de ${$$(p.ddFrom)} cierra en ${p.ddX}× ese DD.</span></div><button class="sw ${p.dd?'on':''}" onclick="cfgP('dd',${!p.dd})"></button></div>
-    ${p.dd?stp('Desde peor DD de', $$(p.ddFrom,0), "cfgN('ddFrom',-5,0,1000)", "cfgN('ddFrom',5,0,1000)", 'ddFrom')+stp('Cierra en × peor DD', (+p.ddX).toFixed(2), "cfgN('ddX',-0.05,0.05,5)", "cfgN('ddX',0.05,0.05,5)"):''}
-  </div>
-  ${cfgCardsPerfil(c)}`:''}
-  ${pCam('riesgo')?`<div class="card"><h3>Riesgo por escalera ${cb(r,rb)} <span class="r mute" style="font-size:12px">vale para toda la cuenta</span></h3>
-    <div class="row"><div class="tx"><b>Usar el capital total de la cuenta</b><span>Cada escalera nueva arriesga el balance × %.</span></div><button class="sw ${r.capital?'on':''}" onclick="cfgR('capital',${!r.capital})"></button></div>
-    ${stp('% del balance', (+r.pct).toFixed(+r.pct%1?1:0)+'%', "cfgRN('pct',-5,1,100)", "cfgRN('pct',5,1,100)", 'pct')}
-    ${stp('Monto fijo', $$(+r.fijo,+r.fijo%1?2:0), "cfgRN('fijo',-5,5,100000)", "cfgRN('fijo',5,5,100000)", 'fijo')}
-    <div class="aviso" style="background:color-mix(in srgb,var(--blue) 12%,transparent)">${r.capital?`Con balance ${$$(c.balance)} la próxima escalera arriesgaría <b>${$$(c.balance*r.pct/100)}</b>. Si apagas el interruptor vuelve a <b>${$$(+r.fijo)}</b> fijos.`:`La próxima escalera arriesgaría <b>${$$(+r.fijo)}</b>.`}</div>
-  </div>`:''}
-  ${pCam('limites')?cfgCardsExt(c):''}
-  <div class="card"><div class="fld"><label for="cfgNom">Nombre de esta configuración (opcional)</label><input id="cfgNom" type="text" maxlength="40" value="${esc(CNOM)}" oninput="CNOM=this.value"></div>
-    <button class="btn p" style="width:100%;padding:12px;font-size:15px" onclick="cfgRevisar()">Revisar cambios</button>
-    ${esUsr()?'':`<button class="btn" style="width:100%;padding:10px;margin-top:8px" onclick="cfgGuardadaForm()">Guardar configuración completa</button>
-    <div class="nota">Guarda todo lo que ves (todas las familias, riesgo, límites y escalera) con un nombre, para usarla después en cualquier cuenta sin elegir todo de nuevo.</div>
-    <button class="btn" style="width:100%;padding:10px;margin-top:8px" onclick="cfgPreGuardar()">Guardar solo este perfil como predeterminada</button>`}
-  </div></div>`;
-}
-
 // ---------------------------------------------------------------- 2.7.0: limites, escaner y avisos, escalera avanzada, familias
 function cfgAvisos(c){
   const r=CE.riesgo, L=CE.limites, out=[];
@@ -1665,63 +1700,12 @@ function cfgAvisos(c){
   if(!r.capital && riesgo*L.maxEsc > L.lim+0.01) out.push(`Con ${L.maxEsc} escaleras de ${$$(riesgo)} el riesgo total sería ${$$(riesgo*L.maxEsc)} y pasa el <b>límite total</b> de ${$$(L.lim)}: ${L.maxEsc>1?'la última no entraría':'no entraría'}.`);
   return out;
 }
-function cfgCardsExt(c){
-  const t=cfgTiene(c), L=CE.limites, Lb=CB.limites, E=CE.escaner, Eb=CB.escaner, X=CE.escalera, Xb=CB.escalera, r=CE.riesgo;
-  const sinDato = m => m ? '' : '<div class="nota">El EA todavía no informa estos valores (instala la 1.9.4). Si los cambias, se envían igual.</div>';
-  const av=cfgAvisos(c);
-  const sw=(lbl,sub,k,v,fn)=>`<div class="row"><div class="tx"><b>${lbl}</b>${sub?`<span>${sub}</span>`:''}</div><button class="sw ${v?'on':''}" onclick="${fn}('${k}',${!v})"></button></div>`;
-  return `<div class="card"><h3>Límites ${cb(L,Lb)}</h3>${sinDato(t.L)}
-    ${r.capital?`<div class="mute" style="font-size:13px">Con capital total el límite total es automático: riesgo × máximo de escaleras.</div>`:stp('Riesgo total máximo', $$(L.lim,+L.lim%1?2:0), "cfgLN('lim',-5,5,100000)", "cfgLN('lim',5,5,100000)", 'lim')}
-    ${stp('Máximo de escaleras a la vez', L.maxEsc, "cfgLN('maxEsc',-1,1,10)", "cfgLN('maxEsc',1,1,10)")}
-    <div class="mute" style="font-size:13px">Límite de pérdida diaria de esta cuenta: <b>−${$$((D&&D.ajustes)?limiteDe(c.cuenta,CE.riesgo):0,0)}</b>${autoDe(c.cuenta)?' (automático: '+autoDe(c.cuenta)+' × riesgo)':(pctDe(c.cuenta)?' ('+pctDe(c.cuenta)+'% del balance)':'')} (se cambia en En uso ahora)</div>
-    ${av.map(a=>`<div class="aviso">${a}</div>`).join('')}
-  </div>
-  <div class="card"><h3>Escáner y avisos ${cb(E,Eb)}</h3>${sinDato(t.E)}
-    <div class="fld"><label for="cfgSolo">Familias solo de datos (solo se guardan sus velas; no se escanean ni operan)</label><input id="cfgSolo" type="text" value="${esc(E.solo)}" onchange="cfgES('solo',this.value)"></div>
-    <div class="fld"><label for="cfgExcl">Índices excluidos (nombre exacto, separados por comas)</label><input id="cfgExcl" type="text" value="${esc(E.excluir)}" placeholder="ej. FlipX 5" onchange="cfgES('excluir',this.value)"></div>
-    ${sw('Abrir la pestaña al toque 3','La Escalera necesita su pestaña para operar.','abrirT3',E.abrirT3,'cfgE')}
-    ${sw('Silenciar avisos','No suena ni notifica (igual quedan en Últimos avisos).','mute',E.mute,'cfgE')}
-    ${sw('Avisar en el toque 2','','t2',E.t2,'cfgE')}
-    ${sw('Avisar en el toque 3','','t3',E.t3,'cfgE')}
-    ${sw('Notificación al celular','App MetaTrader del celular.','push',E.push,'cfgE')}
-    ${sw('Ventana de alerta en MT5','','alert',E.alert,'cfgE')}
-    ${sw('Sonido','Si la ventana de alerta está apagada.','sound',E.sound,'cfgE')}
-  </div>
-  <div class="card"><h3>Escalera (avanzado) ${cb(X,Xb)}</h3>${sinDato(t.X)}
-    <div class="aviso">Cambia cómo se arma cada escalera. Los resultados del Laboratorio están medidos con multiplicador 1.50 y relación 1.0.</div>
-    ${stp('Multiplicador del lote', (+X.mult).toFixed(2), "cfgXN('mult',-0.05,1,5)", "cfgXN('mult',0.05,1,5)")}
-    ${stp('Relación DD/TP por nivel', (+X.rel).toFixed(2), "cfgXN('rel',-0.05,0.3,5)", "cfgXN('rel',0.05,0.3,5)")}
-    ${sw('Microlote','Permite lotes menores al mínimo del índice.','micro',X.micro,'cfgX')}
-    <div style="margin-top:8px"><b>Stop de emergencia en el broker</b><div class="ops">${EMERG_OP.map(([v,tx])=>`<button class="op ${Math.abs(X.emerg-v)<1e-6?'on':''}" onclick="cfgX('emerg',${v})">${tx}</button>`).join('')}</div>
-      ${Math.abs(X.emerg)<1e-9?'<div class="aviso">Sin stop de emergencia, si el EA o el internet se caen con una escalera abierta, nadie la cierra. Solo funciona con Escalera 1.9.6.</div>':''}</div>
-  </div>`;
-}
-function cfgCardsPerfil(c){
-  const p=CE.perfiles[CP], q=CB.perfiles[CP]; if(!p.fam) return '';
-  const rm=p.rm|0, bal=c.balance||0, todo=(p.hIni===0&&p.hFin>=24)||p.hIni===p.hFin;
-  const nota='<div class="nota">Necesita Escalera y Escáner 1.9.6. Con versiones anteriores no se aplica.</div>';
-  const estim = rm===1 ? +p.rv : (rm===2 ? bal*p.rv/100 : 0);
-  return `<div class="card"><h3>Riesgo de ${esc(p.fam)} ${cb([p.rm,p.rv],[q.rm,q.rv])}</h3>
-    <div class="ops">${[[0,'El de la cuenta'],[1,'Monto fijo'],[2,'% del balance']].map(([v,t])=>`<button class="op ${rm===v?'on':''}" onclick="cfgRm(${v})">${t}</button>`).join('')}</div>
-    ${rm===1?stp('Monto fijo de '+esc(p.fam), $$(+p.rv,+p.rv%1?2:0), "cfgN('rv',-5,1,100000)", "cfgN('rv',5,1,100000)", 'rvF'):''}
-    ${rm===2?stp('% del balance de '+esc(p.fam), (+p.rv).toFixed(+p.rv%1?1:0)+'%', "cfgN('rv',-1,1,100)", "cfgN('rv',1,1,100)", 'rvP'):''}
-    <div class="aviso" style="background:color-mix(in srgb,var(--blue) 12%,transparent)">${rm===0?'Usa el riesgo por escalera de la cuenta (más abajo).':`La próxima escalera de ${esc(p.fam)} arriesgaría <b>${$$(estim)}</b>${rm===2?` (balance ${$$(bal)})`:''}, sin importar el riesgo de la cuenta.`}</div>
-    ${estim>0&&estim<20?'<div class="nota">Con riesgos bajos, el lote mínimo del broker puede hacer que una escalera arriesgue más de lo que pusiste. El microlote ayuda; revisa el riesgo del primer aviso de la escalera.</div>':''}${nota}</div>
-  <div class="card"><h3>Dirección y horario de ${esc(p.fam)} ${cb([p.dir,p.hIni,p.hFin,p.dias],[q.dir,q.hIni,q.hFin,q.dias])}</h3>
-    <div class="ops">${[[0,'Compras y ventas'],[1,'Solo compras'],[-1,'Solo ventas']].map(([v,t])=>`<button class="op ${p.dir===v?'on':''}" onclick="cfgP('dir',${v})">${t}</button>`).join('')}</div>
-    <div class="row"><div class="tx"><b>Todo el día</b><span>Apagado, solo abre escaleras nuevas dentro del horario.</span></div><button class="sw ${todo?'on':''}" onclick="cfgTodoDia(${!todo})"></button></div>
-    ${todo?'':stp('Desde las', String(p.hIni).padStart(2,'0')+':00', "cfgHor('hIni',-1)", "cfgHor('hIni',1)")+stp('Hasta las', String(p.hFin%24).padStart(2,'0')+':00', "cfgHor('hFin',-1)", "cfgHor('hFin',1)")+'<div class="nota">Hora de Costa Rica. Si «desde» es mayor que «hasta», cruza la medianoche. Las escaleras abiertas siguen hasta cerrar.</div>'}
-    <div style="margin-top:10px"><b style="font-size:14px">Días</b><div class="ops" style="margin-top:6px">${DIA_N.map((d,i)=>`<button class="op ${(p.dias>>i)&1?'on':''}" style="min-width:42px" aria-label="Día ${i+1}" onclick="cfgDia(${i})">${d}</button>`).join('')}</div></div>${nota}</div>`;
-}
 function cfgRm(v){ const p=CE.perfiles[CP]; p.rm=v; if(v===1&&!(+p.rv>0)) p.rv=100; if(v===2&&!(+p.rv>0&&+p.rv<=100)) p.rv=10; vCfg(); }
 function cfgTodoDia(on){ const p=CE.perfiles[CP]; if(on){ p.hIni=0; p.hFin=24; } else { p.hIni=8; p.hFin=16; } vCfg(); }
 function cfgHor(k,d){ const p=CE.perfiles[CP]; p[k]=k==='hIni'?Math.max(0,Math.min(23,p[k]+d)):Math.max(1,Math.min(24,p[k]+d)); if(p.hIni===p.hFin%24 && !(p.hIni===0)) p.hFin=Math.min(24,p.hIni+1); vCfg(); }
 function cfgDia(i){ const p=CE.perfiles[CP]; const n=p.dias^(1<<i); if(!n) return toast('Deja al menos un día'); p.dias=n; vCfg(); }
-function cfgLN(k,d,a,b){ const L=CE.limites; L[k]=Math.min(b,Math.max(a,(+L[k])+d)); vCfg(); }
 function cfgE(k,v){ CE.escaner[k]=v; vCfg(); }
-function cfgES(k,v){ CE.escaner[k]=String(v).split(',').map(x=>x.trim()).filter(x=>x).join(','); vCfg(); }
 function cfgX(k,v){ CE.escalera[k]=v; vCfg(); }
-function cfgXN(k,d,a,b){ const X=CE.escalera; X[k]=Math.round(Math.min(b,Math.max(a,(+X[k])+d))*100)/100; vCfg(); }
 function cfgFamSug(){
   const ya=new Set(CE.perfiles.filter(x=>x.fam).map(x=>sinEsp(x.fam)));
   const nombres=['FlipX','FX Vol','PainX','GainX','FiboX'];
@@ -1729,7 +1713,7 @@ function cfgFamSug(){
   return nombres.filter(n=>!ya.has(sinEsp(n)));
 }
 function cfgFamForm(){
-  const sug=cfgFamSug(), cur=CE.perfiles[CP];
+  const sug=cfgFamSug(), cur=CE.perfiles[CP]&&CE.perfiles[CP].fam?CE.perfiles[CP]:famsDe(CE)[0]||{};
   modal(`<h3>Agregar familia</h3><p class="mute" style="font-size:13px">Toca una familia de la lista. Empieza con los mismos ajustes de <b>${esc(cur.fam||'la actual')}</b> y después cambias lo que quieras. Agrégala a Observación de Mercado en MT5.</p>
     ${sug.length?`<div class="ops" style="margin:8px 0">${sug.map(n=>`<button class="op" onclick="cfgFamNueva('${esc(n).replace(/'/g,"\\'")}')">${esc(n)}</button>`).join('')}</div>`:''}
     <div class="fld"><label for="famN">Otra familia (inicio del nombre de los índices)</label><input id="famN" type="text" maxlength="20" placeholder="ej. Boom"></div>
@@ -1741,11 +1725,11 @@ function cfgFamNueva(nom){
   if(!nom) return toast('Elige o escribe una familia');
   if(CE.perfiles.some(x=>x.fam && sinEsp(x.fam)===sinEsp(nom))) return toast('Esa familia ya existe');
   const i=CE.perfiles.findIndex(x=>!x.fam); if(i<0) return toast('Ya hay '+NP_MAX+' familias');
-  const cur=CE.perfiles[CP];
-  CE.perfiles[i]=Object.assign(nuevoPerfil(nom), cur&&cur.fam?cpy(cur):{}, {fam:nom,on:true});
+  const cur=CE.perfiles[CP]&&CE.perfiles[CP].fam?CE.perfiles[CP]:famsDe(CE)[0];
+  CE.perfiles[i]=Object.assign(nuevoPerfil(nom), cur&&cur.fam?cpy(cur):{}, {fam:nom,on:true,dir:{painx:-1,gainx:1}[sinEsp(nom)]||0});
   const solo=(CE.escaner.solo||'').split(',').filter(x=>x.trim() && sinEsp(x)!==sinEsp(nom));
   CE.escaner.solo=solo.join(',');
-  CP=i; cerrar(); vCfg(); window.scrollTo(0,0); toast('Familia '+nom+' agregada: ajusta su configuración');
+  CP=i; NAB=i; NMAS=false; cerrar(); vCfg(); toast('Familia '+nom+' agregada: ajústala y envía');
 }
 function cfgFamQuitar(){
   const p=CE.perfiles[CP];
@@ -1754,29 +1738,26 @@ function cfgFamQuitar(){
 }
 function cfgFamQuitarOk(){
   CE.perfiles[CP]=nuevoPerfil('');
-  const j=CE.perfiles.findIndex(x=>x.fam); CP=j>=0?j:0; cerrar(); vCfg();
+  NAB=''; CP=0; cerrar(); vCfg();
 }
 
-function cfgP(k,v){ CE.perfiles[CP][k]=v; vCfg(); }
-function cfgN(k,d,a,b){ const p=CE.perfiles[CP]; p[k]=Math.round(Math.min(b,Math.max(a,(+p[k])+d))*100)/100; if(k==='maxN'&&p.minN>p.maxN) p.minN=p.maxN; vCfg(); }
 function cfgR(k,v){ CE.riesgo[k]=v; vCfg(); }
-function cfgRN(k,d,a,b){ const r=CE.riesgo; r[k]=Math.min(b,Math.max(a,(+r[k])+d)); vCfg(); }
 function cfgTf(t){ const p=CE.perfiles[CP]; let L=p.tfs.split(',').filter(x=>x); L=L.includes(t)?L.filter(x=>x!==t):L.concat(t); if(!L.length) return toast('Deja al menos una temporalidad'); p.tfs=TF_TODAS.filter(x=>L.includes(x)).concat(L.filter(x=>!TF_TODAS.includes(x))).join(','); vCfg(); }
-function cfgDifs(){
-  const out=[], r=CE.riesgo, rb=CB.riesgo;
-  CE.perfiles.forEach((p,i)=>{ const q=CB.perfiles[i];
-    if(p.fam!==q.fam){ if(!p.fam){ out.push(['Familia', q.fam, 'quitada']); return; } out.push(['Familia', q.fam||'—', p.fam]); }
+function cfgDifs(N=CE,V=CB){
+  const out=[], r=N.riesgo, rb=V.riesgo;
+  N.perfiles.forEach((p,i)=>{ const q=V.perfiles[i];
+    if(p.fam!==q.fam){ if(q.fam) out.push([q.fam, 'estaba', 'quitada']); if(p.fam) out.push([p.fam+' (nueva)', 'no estaba', (p.on?'encendida':'apagada')+': '+famRes(p)]); return; }
     if(!p.fam) return; const f=p.fam+' · ';
-    if(p.on!==q.on) out.push([f+'Activo', q.on?'sí':'no', p.on?'sí':'no']);
-    if((p.regla|0)!==(q.regla|0)) out.push([f+'Regla de toques', REGLA_TX[q.regla|0], REGLA_TX[p.regla|0]]);
-    if(p.ent!==q.ent) out.push([f+'Entrada', ENT_TX[q.ent], ENT_TX[p.ent]]);
-    if(Math.abs(p.sl-q.sl)>1e-6) out.push([f+'SL', slTx(q.sl), slTx(p.sl)]);
+    if(p.on!==q.on) out.push([f+'Encendida', q.on?'sí':'no', p.on?'sí':'no']);
+    if(!p.eaOn&&!q.eaOn&&p.ent!==q.ent) out.push([f+'Entrada', ENT_TX[q.ent], ENT_TX[p.ent]]);
+    if(!p.eaOn&&!q.eaOn&&Math.abs(p.sl-q.sl)>1e-6) out.push([f+'SL', slTx(q.sl), slTx(p.sl)]);
     if(p.tp!==q.tp) out.push([f+'TP', q.tp+'%', p.tp+'%']);
     if(p.maxN!==q.maxN) out.push([f+'Entradas máx.', q.maxN, p.maxN]);
     if(p.minN!==q.minN) out.push([f+'Entradas mín.', q.minN, p.minN]);
-    if(p.tfs!==q.tfs) out.push([f+'Temporalidades', q.tfs, p.tfs]);
-    if(!!p.eaOn!==!!q.eaOn || (p.eaOn && (p.eaEma!==q.eaEma||p.eaAv!==q.eaAv||+p.eaResp!==+q.eaResp||+p.eaRel!==+q.eaRel||+p.eaLm!==+q.eaLm)))
-      out.push([f+'Escalera EMA → AV', q.eaOn?eaTx(q):'apagada', p.eaOn?eaTx(p):'apagada']);
+    if(p.tfs!==q.tfs) out.push([f+'Temporalidades', tfTx(q.tfs), tfTx(p.tfs)]);
+    if(!!p.eaOn!==!!q.eaOn){ const w=y=>y.eaOn?eaIni(y.eaEma)+' → AV'+y.eaAv+', respiro '+(+y.eaResp).toFixed(0)+'%':'normal, '+ENT_TX[y.ent]+', SL '+slTx(y.sl); out.push([f+'Escalera', w(q), w(p)]); }
+    if(p.eaOn&&q.eaOn){ const z=(t,k,x)=>{ if(+p[k]!==+q[k]) out.push([f+t, x(q[k]), x(p[k])]); };
+      z('Empieza en','eaEma',eaIni); z('Última entrada','eaAv',v=>'AV'+v); z('Respiro','eaResp',v=>(+v).toFixed(0)+'%'); z('Relación mínima','eaRel',v=>r2(+v)); z('Lote mínimo 1ª','eaLm',v=>v+'×'); }
     if(p.et!==q.et) out.push([f+'ET', ET_TX[q.et], ET_TX[p.et]]);
     if(p.rm!==q.rm||p.rv!==q.rv) out.push([f+'Riesgo propio', rmTx(q), rmTx(p)]);
     if(p.dir!==q.dir) out.push([f+'Dirección', dirTx(q.dir), dirTx(p.dir)]);
@@ -1784,10 +1765,10 @@ function cfgDifs(){
     if(p.dias!==q.dias) out.push([f+'Días', diasTx(q.dias), diasTx(p.dias)]);
     if(!!p.dd!==!!q.dd || p.ddFrom!==q.ddFrom || p.ddX!==q.ddX) out.push([f+'TP x DD', q.dd?`${$$(q.ddFrom,0)} · ${q.ddX}×`:'no', p.dd?`${$$(p.ddFrom,0)} · ${p.ddX}×`:'no']);
   });
-  if(r.capital!==rb.capital) out.push(['Capital total', rb.capital?'activado':'apagado', r.capital?'activado':'apagado']);
-  if(r.pct!==rb.pct) out.push(['% del balance', (+rb.pct).toFixed(0)+'%', (+r.pct).toFixed(0)+'%']);
-  if(r.fijo!==rb.fijo) out.push(['Monto fijo', $$(+rb.fijo), $$(+r.fijo)]);
-  const L=CE.limites, Lb=CB.limites, E=CE.escaner, Eb=CB.escaner, X=CE.escalera, Xb=CB.escalera, sn=v=>v?'sí':'no';
+  if(r.capital!==rb.capital) out.push(['Riesgo por escalera', rieTx(rb), rieTx(r)]);
+  if(r.capital&&rb.capital&&r.pct!==rb.pct) out.push(['% del capital', (+rb.pct).toFixed(0)+'%', (+r.pct).toFixed(0)+'%']);
+  if(!r.capital&&!rb.capital&&r.fijo!==rb.fijo) out.push(['Monto fijo', $$(+rb.fijo), $$(+r.fijo)]);
+  const L=N.limites, Lb=V.limites, E=N.escaner, Eb=V.escaner, X=N.escalera, Xb=V.escalera, sn=v=>v?'sí':'no';
   if(L.lim!==Lb.lim) out.push(['Riesgo total máximo', $$(+Lb.lim,0), $$(+L.lim,0)]);
   if(L.maxEsc!==Lb.maxEsc) out.push(['Máximo de escaleras', Lb.maxEsc, L.maxEsc]);
   if(E.solo!==Eb.solo) out.push(['Familias solo datos', Eb.solo||'—', E.solo||'—']);
@@ -1798,58 +1779,10 @@ function cfgDifs(){
   if(X.rel!==Xb.rel) out.push(['Relación DD/TP', (+Xb.rel).toFixed(2), (+X.rel).toFixed(2)]);
   if(!!X.micro!==!!Xb.micro) out.push(['Microlote', sn(Xb.micro), sn(X.micro)]);
   if(X.emerg!==Xb.emerg) out.push(['Stop de emergencia', emTx(Xb.emerg), emTx(X.emerg)]);
+  if(!modoIg(N,V)){ const a=modoCta(N), b=modoCta(V); if(a!==b&&a!==null&&b!==null) out.push(['Modo', modoTx(V), modoTx(N)]); else famsDe(N).forEach(p=>{ const x=modoV(V.modo,p.fam), y=modoV(N.modo,p.fam); if(x!==y) out.push([p.fam+' · Modo', x?'Automático':'Manual', y?'Automático':'Manual']); }); }
+  if(typeof N.velas==='boolean'&&N.velas!==V.velas) out.push(['Guardar velas en la PC', sn(V.velas), sn(N.velas)]);
   return out;
 }
-function cfgRevisar(){ CCTAS={}; CCTAS[S.cfgCta]=true; CV='confirmar'; vCfg(); window.scrollTo(0,0); }
-function vCfgConfirmar(c){
-  const df=cfgDifs(), r=CE.riesgo;
-  const otras=CFG.cuentas.filter(k=>k.cuenta!==c.cuenta);
-  const lim=(D&&D.ajustes)?limiteDe(c.cuenta,CE.riesgo):0;
-  $('vista').innerHTML = `<div class="grid" style="max-width:760px">
-  <div><button class="btn" onclick="CV='editar';vCfg()">‹ Editar</button></div>
-  <div class="card"><h3>Revisar cambios · ${esc(String(c.modo).toUpperCase()==='REAL'?'Real':'Demo')} ${esc(c.cuenta)}</h3>
-    ${CNOM?`<div style="font-weight:700;margin-bottom:6px">${esc(CNOM)}</div>`:''}
-    ${df.length?df.map(([k,a,b])=>`<div class="dif"><span>${esc(k)}</span><span><s>${esc(a)}</s> → <b>${esc(b)}</b></span></div>`).join(''):'<div class="empty">Sin cambios respecto a lo que tiene el EA. Puedes enviarla igual para fijarla desde la app.</div>'}
-    ${r.capital?`<div class="aviso">Con el capital total activado, un SL puede dejar la cuenta casi en cero.</div>`:''}
-    ${cfgAvisos(c).map(a=>`<div class="aviso">${a}</div>`).join('')}
-    <div class="aviso" style="background:var(--card2)">Se aplica a la <b>siguiente</b> escalera; la abierta no cambia.</div>
-    ${otras.map(k=>`<label style="display:flex;align-items:center;gap:12px;min-height:44px;margin-top:8px;font-size:14px"><input type="checkbox" style="width:22px;height:22px" ${CCTAS[k.cuenta]?'checked':''} onchange="CCTAS['${esc(k.cuenta)}']=this.checked"> Aplicar también en la ${esc(String(k.modo).toUpperCase()==='REAL'?'real':'demo')} (${esc(k.cuenta)})</label>`).join('')}
-    <button id="cfgEnv" class="btn p" style="width:100%;padding:13px;margin-top:12px;font-size:15px" onclick="cfgEnviar()">Confirmar y enviar</button>
-    <button class="btn" style="width:100%;padding:10px;margin-top:8px" onclick="cfgVolver()">Cancelar</button>
-  </div></div>`;
-}
-async function cfgEnviar(){
-  const b=$('cfgEnv'); if(b){ b.disabled=true; b.textContent='Enviando…'; }
-  const cuentas=Object.keys(CCTAS).filter(k=>CCTAS[k]);
-  try{
-    const c=cfgCta(), t=cfgTiene(c), datos=cpy(CE);
-    if(!t.L && JSON.stringify(CE.limites)===JSON.stringify(CB.limites)) delete datos.limites;
-    if(!t.E && JSON.stringify(CE.escaner)===JSON.stringify(CB.escaner)) delete datos.escaner;
-    if(!t.X && JSON.stringify(CE.escalera)===JSON.stringify(CB.escalera)) delete datos.escalera;
-    const r=await api('config_guardar',{cuentas, datos, nombre:CNOM});
-    if(!r.ok){ toast(r.msg||'Error'); if(b){ b.disabled=false; b.textContent='Confirmar y enviar'; } return; }
-    // 2.19.2: la escalera EMA -> AV va aparte (la funcion web la borra al guardar; la base conserva la anterior)
-    const ea={}; (datos.perfiles||[]).forEach(p=>{ if(p.fam) ea[p.fam]={eaOn:!!p.eaOn, eaEma:+p.eaEma, eaAv:+p.eaAv, eaResp:+p.eaResp, eaRel:+p.eaRel, eaLm:+p.eaLm}; });
-    let eaMal='';
-    for(const cu of cuentas){ try{ const x=await api('ea',{cuenta:cu, ea}, API_CU); if(!x||!x.ok) eaMal=(x&&x.msg)||'Error'; }catch(e){ eaMal=String(e); } }
-    CFG=r; CFGT=Date.now(); BIT=null; CV='inicio'; CE=null;
-    if(eaMal) toast('Enviado, pero la escalera EMA → AV no se guardó: '+eaMal);
-    else toast('Enviado. El EA lo toma en menos de 1 minuto.');
-    await cfgCargar(true); vCfg(); window.scrollTo(0,0);
-  }catch(e){ if(e!=='sesión'){ toast('Error: '+e); if(b){ b.disabled=false; b.textContent='Confirmar y enviar'; } } }
-}
-async function cfgPreGuardar(){
-  const nombre=(CNOM||'').trim(); if(!nombre){ toast('Escribe un nombre para guardarla'); $('cfgNom')&&$('cfgNom').focus(); return; }
-  const p=CE.perfiles[CP];
-  try{ const r=await api('preset_guardar',{nombre, datos:{perfil:{ent:p.ent,maxN:p.maxN,minN:p.minN,sl:p.sl,tp:p.tp,tfs:p.tfs,et:p.et,dd:p.dd,ddFrom:p.ddFrom,ddX:p.ddX}, riesgo:CE.riesgo}});
-    if(!r.ok) return toast(r.msg||'Error'); CFG=r; CFGT=Date.now(); toast('Guardada: '+nombre); }catch(e){ if(e!=='sesión') toast('Error: '+e); }
-}
-function cfgPreQuitar(id){
-  const x=(CFG.presets||[]).find(p=>p.id===id); if(!x) return;
-  modal(`<h3>Quitar configuración</h3><p>¿Quitar "${esc(x.nombre)}" de tus configuraciones? No cambia nada en los EAs.</p><div class="acts"><button class="btn" onclick="cerrar()">Cancelar</button><button class="btn p" style="background:var(--red);border-color:var(--red)" onclick="cfgPreQuitarOk(${id})">Quitar</button></div>`);
-}
-async function cfgPreQuitarOk(id){ cerrar(); try{ const r=await api('preset_quitar',{id}); if(r.ok){ CFG=r; CFGT=Date.now(); vCfg(); } else toast(r.msg||'Error'); }catch(e){} }
-
 let BIT=null, BITT=0;
 const EV_BIT={login_pin:'Entrada con PIN',huella:'Entrada con huella/rostro',crear_pin:'PIN de recuperación',pin_cambiado:'Cambio de PIN',config:'Configuración enviada'};
 async function bitCargar(){
