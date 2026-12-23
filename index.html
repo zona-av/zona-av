@@ -172,7 +172,7 @@ button.lbc{cursor:pointer}.lbc.on{border-color:var(--blue)}.lbc b{font-size:14px
 .cfn .aviso{border-radius:10px}.cff{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.cff .tx{flex:1;min-width:0}.cff .tx b{display:block;font-size:15px}.cff .tx span{font-size:12.5px;color:var(--mute);line-height:1.45}.cff .btn{padding:10px 12px}
 .cfc{display:grid;gap:14px;background:var(--card2);border-radius:12px;padding:12px;margin-bottom:12px}.cfl>span{font-size:13px;font-weight:600}.cfl .ops{gap:6px;margin-top:6px}.cfl .op{flex:1 1 auto;padding:0 8px;min-width:46px;font-size:13px;white-space:nowrap}
 .cfl .op.on,.cfn .ops .op.on{background:var(--blue);border:1px solid var(--blue);color:#fff}.cfl .m7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.cfl .m7 .op{min-width:0;padding:0}
-.cfr{border:2px solid var(--blue)}.cfr .big{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}.cfr .big b{font-size:42px;line-height:1.05}.cfr .big span{font-size:21px;font-weight:600}.cfr .cfl{margin-top:14px}.cff .tx span.rg{display:block;color:var(--blue);font-weight:600}.op.d2{line-height:1.25;padding-top:4px;padding-bottom:4px}
+.cfr{border:2px solid var(--blue)}.cfr .big{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}.cfr .big b{font-size:42px;line-height:1.05}.cfr .big span{font-size:21px;font-weight:600}.cfr .cfl{margin-top:14px}.cff .tx span.rg{display:block;color:var(--blue);font-weight:600}.cfr .cff .tx b{font-size:17px}.cff .tx .cb{color:var(--gold);font-size:11px}.cfr .pro{margin:16px 0 8px;padding-top:14px;border-top:1px solid var(--line)}.cfr .cfl:first-child{margin-top:0}
 .cfi{border-top:1px solid var(--line);padding-top:12px}.cfi .op.on{background:var(--blue);border:1px solid var(--blue);color:#fff}.cfc .row{padding:10px 0}
 .cfb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cfb .btn{padding:13px 8px;font-size:14px}
 .cfok{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0!important;background:color-mix(in srgb,var(--green) 16%,transparent)!important}
@@ -270,7 +270,7 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.24.0';
+const APP_VER = '2.25.0';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
 const VERS = {ESCALERA:'2.3.15', ESCANER:'2.3.14', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
@@ -1206,7 +1206,16 @@ function cfgPartes(N,B){
   const d={}; ['riesgo','perfiles','limites','escaner','escalera'].forEach(k=>{ if(!ig(N[k],B[k])) d[k]=N[k]; });
   if(!modoIg(N,B)) d.modo=N.modo; if(typeof N.velas==='boolean'&&N.velas!==B.velas) d.velas=N.velas; return d;
 }
-const cfHay=()=>!!(CE&&CB&&Object.keys(cfgPartes(CE,CB)).length);
+// 2.25.0: el limite diario va con "Cambios sin enviar". DIA = borrador de la cuenta que se ve (null = sin cambio). Se guarda con la accion "ajustes".
+let DIA=null;
+const limAct=cu=>autoDe(cu)>0?{m:'auto',v:autoDe(cu)}:pctDe(cu)>0?{m:'pct',v:pctDe(cu)}:limFijo(cu)>0?{m:'fijo',v:+limFijo(cu)}:{m:'no',v:0};
+const limCam=()=>!!(DIA&&CEC&&!ig(DIA,limAct(CEC)));
+const limVer=cu=>limCam()&&cu===CEC?DIA:limAct(cu);
+function limVal(c,x,r){ return x.m==='auto'?r2(x.v*riesgoDe(c.cuenta,r)):x.m==='pct'?r2(((c.balance||0)-(c.plhoy||0))*x.v/100):x.m==='fijo'?x.v:0; }
+const limTx=(c,x,r)=>x.m==='no'?'Sin límite':'−'+$$(limVal(c,x,r),0)+(x.m==='auto'?' ('+x.v+'× el riesgo)':x.m==='pct'?' ('+pc1(x.v)+' del balance)':'');
+function cfDia(m){ const a=limAct(CEC); DIA=a.m===m?null:{m,v:{no:0,fijo:100,auto:2,pct:40}[m]}; NOT=''; vCfg(); }
+const cfCambios=c=>cfgDifs().concat(limCam()?[['Límite diario',limTx(c,limAct(c.cuenta),CB.riesgo),limTx(c,DIA,CE.riesgo)]]:[]);
+const cfHay=()=>!!(CE&&CB&&(Object.keys(cfgPartes(CE,CB)).length||limCam()));
 function cfOp(t,on,js){ return `<button class="op${on?' on':''}" aria-pressed="${!!on}" onclick="${js}">${t}</button>`; }
 function cfFila(t,ch,html,m){ return `<div class="cfl"><span>${t}${ch?'<span class="cb">cambió</span>':''}</span><div class="ops${m?' m7':''}">${html}</div></div>`; }
 // opciones de un toque; "Otro" abre − valor + (tocar el valor permite escribirlo)
@@ -1222,6 +1231,7 @@ const CFN={ // valores con limites, para los botones y para escribirlos
   minN:v=>{ const p=CE.perfiles[CP]; p.minN=clampN(Math.round(v),1,40); if(p.maxN<p.minN) p.maxN=p.minN; }, rvF:v=>{ CE.perfiles[CP].rv=clampN(r2(v),1,100000); }, rvP:v=>{ CE.perfiles[CP].rv=clampN(Math.round(v*10)/10,1,100); },
   ddFrom:v=>{ CE.perfiles[CP].ddFrom=clampN(r2(v),0,100000); }, ddX:v=>{ CE.perfiles[CP].ddX=clampN(r2(v),0.05,5); },
   pct:v=>{ CE.riesgo.pct=clampN(Math.round(v*10)/10,1,100); }, fijo:v=>{ CE.riesgo.fijo=clampN(r2(v),1,100000); }, lim:v=>{ CE.limites.lim=clampN(r2(v),1,100000); }, maxEsc:v=>{ CE.limites.maxEsc=clampN(Math.round(v),1,10); },
+  dF:v=>{ DIA={m:'fijo',v:clampN(r2(v),1,100000)}; }, dN:v=>{ DIA={m:'auto',v:clampN(Math.round(v),1,20)}; }, dP:v=>{ DIA={m:'pct',v:clampN(Math.round(v*10)/10,0.5,100)}; },
   mult:v=>{ CE.escalera.mult=clampN(r2(v),1,5); }, rel:v=>{ CE.escalera.rel=clampN(r2(v),0.3,5); } };
 function cfV(k,v){ CFN[k](v); vCfg(); }
 Object.keys(CFN).forEach(k=>{ window['cf_'+k]=v=>cfV(k,v); });
@@ -1240,7 +1250,7 @@ function cfFamOn(i){
 }
 function cfModo(f,v){ let m=Object.assign({'*':1},CE.modo||{}); if(f==='*') m={'*':v}; else { m[f]=v; if(!!m['*']===!!v) delete m[f]; } CE.modo=m; vCfg(); }
 function cfAbre(k){ NAB=NAB===k?'':k; NOT=''; NMAS=false; if(typeof k==='number') CP=k; vCfg(); }
-function cfDesc(){ CE=cpy(CB); NOT=''; CNOM=''; vCfg(); }
+function cfDesc(){ DIA=null; CE=cpy(CB); NOT=''; CNOM=''; vCfg(); }
 function cfLista(k,v){ const L=(CE.escaner[k]||'').split(',').map(x=>x.trim()).filter(x=>x), i=L.findIndex(x=>sinEsp(x)===sinEsp(v)); if(i>=0) L.splice(i,1); else L.push(v); CE.escaner[k]=L.join(','); vCfg(); }
 const IND_TODOS=['FlipX 1','FlipX 2','FlipX 3','FlipX 4','FlipX 5','FX Vol 20','FX Vol 40','FX Vol 60','FX Vol 80','FX Vol 99','FiboX','PainX 400','PainX 600','PainX 800','PainX 999','PainX 1200','GainX 400','GainX 600','GainX 800','GainX 999','GainX 1200'];
 
@@ -1253,10 +1263,10 @@ function vCfg(){
   if(CV==='comparar') return vCfgComparar();
   if(CV==='hist') return vCfgHist(c);
   CV='inicio';
-  if(!CE||CEC!==c.cuenta||!cfHay()){ if(CEC!==c.cuenta){ NAB=''; NOT=''; } CEC=c.cuenta; CB=cfgBase(c); CE=cpy(CB); }
+  if(!CE||CEC!==c.cuenta||!cfHay()){ if(CEC!==c.cuenta){ NAB=''; NOT=''; DIA=null; } CEC=c.cuenta; CB=cfgBase(c); CE=cpy(CB); }
   if(typeof NAB==='number'&&!(CE.perfiles[NAB]&&CE.perfiles[NAB].fam)) NAB='';
   const est=cfgEstado(c), hayEA=!!(c.ea&&c.ea.perfiles&&c.ea.perfiles.length), varias=CFG.cuentas.length>1, pc=pausaDe(c.cuenta), pf=pCam('perfiles');
-  const ctaVer=['modo','limites','pausa','perfiles'].some(pVer), ctaCam=['modo','limites','pausa','perfiles'].some(pCam);
+  const ctaVer=['modo','pausa','perfiles'].some(pVer), ctaCam=['modo','pausa','perfiles'].some(pCam);
   const sw=(on,js,al)=>`<button class="sw ${on?'on':''}" aria-label="${esc(al)}" ${js?`onclick="${js}"`:'disabled'}></button>`;
   $('vista').innerHTML=`<div class="grid cfn" style="max-width:760px">
   ${D.ajustes.pausa?`<div class="aviso" style="display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0;background:color-mix(in srgb,var(--red) 18%,transparent)"><span><b>Todas las cuentas están en pausa.</b> Ninguna abre escaleras nuevas.</span>${esUsr()?'':'<button class="btn p" style="font-size:12px;padding:6px 10px;white-space:nowrap" onclick="aj({pausa:false})">▶ Reanudar</button>'}</div>`:''}
@@ -1268,7 +1278,7 @@ function vCfg(){
   ${cfRiesgo(c)}
   <div class="card"><h3>En uso ahora <span class="r">${pc?'<span class="badge b-r">En pausa</span> ':''}${est?`<span class="badge ${est.ok?'b-ok':'b-y'}" title="${esc(est.s)}">${est.t}</span>`:''}</span></h3>
     ${hayEA?'':'<div class="aviso">El EA de esta cuenta todavía no reporta su configuración. Mientras, ves lo último enviado o los valores de fábrica.</div>'}
-    ${ctaVer?`<div class="cff"><div class="tx"><b>Toda la cuenta</b><span>${[pVer('modo')?modoTx(CE):'',pVer('perfiles')?'lote ×'+r2(+CE.escalera.mult):'',pVer('limites')?(limiteDe(c.cuenta,CB.riesgo)>0?'límite diario −'+$$(limiteDe(c.cuenta,CB.riesgo),0):'sin límite diario'):''].filter(x=>x).join(' · ')}</span></div>${ctaCam?`<button class="btn" onclick="cfAbre('*')">${NAB==='*'?'Cerrar':'Cambiar'}</button>`:''}</div>${NAB==='*'?cfCuenta(c):''}`:''}
+    ${ctaVer?`<div class="cff"><div class="tx"><b>Toda la cuenta</b><span>${[pVer('modo')?modoTx(CE):'',pVer('perfiles')?'lote ×'+r2(+CE.escalera.mult):'',pVer('pausa')?((D.ajustes.pausas||{})[c.cuenta]?'en pausa':'sin pausa'):''].filter(x=>x).join(' · ')}</span></div>${ctaCam?`<button class="btn" onclick="cfAbre('*')">${NAB==='*'?'Cerrar':'Cambiar'}</button>`:''}</div>${NAB==='*'?cfCuenta(c):''}`:''}
     ${pVer('perfiles')?CE.perfiles.map((p,i)=>p.fam?`<div class="cff"><div class="tx"><b>${esc(p.fam)}</b><span>${esc(pVer('riesgo')?famRes(p).replace(/ · riesgo [^·]+/,''):famRes(p))}</span>${pVer('riesgo')?`<span class="rg"${p.on?'':' style="opacity:.6"'}>Riesgo: ${rieFamTx(c,CE,p)}</span>`:''}</div>${pf?`<button class="btn" onclick="cfAbre(${i})">${NAB===i?'Cerrar':'Cambiar'}</button>`:''}${sw(p.on,pf?`cfFamOn(${i})`:'',(p.on?'Apagar ':'Encender ')+p.fam)}</div>${NAB===i&&pf?cfFam(i):''}`:'').join(''):''}
     ${pf&&famsDe(CE).length<NP_MAX?`<div class="cff" style="flex-wrap:wrap"><span class="mute" style="font-size:13px">Agregar familia:</span>${cfgFamSug().slice(0,5).map(n=>`<button class="btn" onclick="cfgFamNueva('${esc(n).replace(/'/g,"\\'")}')">+ ${esc(n)}</button>`).join('')}<button class="btn" onclick="cfgFamForm()">Otra…</button></div>`:''}
     ${pVer('limites')||pVer('velas')?`<div class="cff"><div class="tx"><b>Avisos y avanzado</b><span>${[pVer('limites')?'Avisos '+(CE.escaner.mute?'apagados':'encendidos')+(CE.escaner.excluir?' · excluidos: '+esc(CE.escaner.excluir):''):'',pVer('velas')&&CE.velas?'guarda las velas del Laboratorio':''].filter(x=>x).join(' · ')}</span></div>${pCam('limites')||pCam('velas')||pf?`<button class="btn" onclick="cfAbre('adv')">${NAB==='adv'?'Cerrar':'Cambiar'}</button>`:''}</div>${NAB==='adv'?cfAdv(c):''}`:''}
@@ -1280,7 +1290,7 @@ function vCfg(){
 }
 function cfBarra(c){
   if(!cfHay()) return '';
-  const L=cfgDifs(), av=cfgAvisos(c); if(CE.riesgo.capital&&CE.riesgo.pct>=50) av.unshift('Con ese % del capital, un solo SL puede dejar la cuenta casi en cero.');
+  const L=cfCambios(c), av=cfgAvisos(c); if(CE.escalera.emerg!==CB.escalera.emerg&&Math.abs(CE.escalera.emerg)<1e-9) av.unshift('Sin stop de emergencia, si el EA o el internet se caen con una escalera abierta, nadie la cierra.'); if(CE.riesgo.capital&&CE.riesgo.pct>=50) av.unshift('Con ese % del capital, un solo SL puede dejar la cuenta casi en cero.');
   const nu=famsDe(CE).filter(p=>p.on&&!famsDe(CB).some(q=>q.on&&q.fam===p.fam)).map(p=>p.fam); if(nu.length) av.unshift(`<b>${esc(nu.join(', '))}</b> va${nu.length>1?'n':''} a empezar a operar en ${esc(ctaNom(c))}.`);
   return `<div class="cfs"><b>Cambios sin enviar</b><div class="cfs2">${L.map(([k,a,b])=>`<div><span>${esc(k)}</span><span><span class="mute">${esc(a)}</span> → <b>${esc(b)}</b></span></div>`).join('')}</div>${av.map(a=>`<div class="aviso" style="margin:0">${a}</div>`).join('')}
     <div class="cfs3"><button class="btn" onclick="cfDesc()">Descartar</button><button id="cfgEnv" class="btn p" onclick="cfEnviar()">Enviar a ${esUsr()&&CFG.cuentas.length<2?'mi cuenta':esc(ctaNom(c))} (${L.length||1})</button></div></div>`;
@@ -1295,23 +1305,36 @@ const rieFamTx=(c,N,p)=>p.rm===1?'propio, '+$$(+p.rv,0)+' fijo':p.rm===2?'propio
 function rieMax(c,N){ const L=N.limites, m=rieM(c,N.riesgo), F=famsDe(N).filter(p=>p.on).map(p=>rieFam(c,N,p)), x=F.length?Math.max(...F):m, tope=N.riesgo.capital?m*L.maxEsc:Math.max(+L.lim,x);
   return F.every(v=>Math.abs(v-x)<0.01)&&x>0?x*Math.min(L.maxEsc,Math.max(1,Math.floor(tope/x+1e-6))):Math.min(x*L.maxEsc,tope); }
 function cfRiesgo(c){
-  const vr=pVer('riesgo'), vl=pVer('limites'); if(!vr&&!vl) return '';
+  const vr=pVer('riesgo'), vl=pVer('limites'), vp=pVer('perfiles'); if(!vr&&!vl&&!vp) return '';
   const r=CE.riesgo, rb=CB.riesgo, cr=pCam('riesgo'), cl_=pCam('limites'), m=rieM(c,r);
   return `<div class="card cfr">${vr?`<h3>Riesgo por escalera</h3>
   <div class="big">${r.capital?`<b>${pc1(r.pct)}</b><span>= ${$$(m)}</span>`:`<b>${$$(m,m%1?2:0)}</b><span>fijo</span>`}</div>
-  <div class="mute" style="font-size:13px">${r.capital?'Del balance de ahora: '+$$(c.balance):c.balance>0?'Es el '+(m/c.balance*100).toFixed(0)+'% del balance de ahora ('+$$(c.balance)+')':''}</div>`:'<h3>Límites</h3>'}
+  <div class="mute" style="font-size:13px">${r.capital?'Del balance de ahora: '+$$(c.balance):c.balance>0?'Es el '+(m/c.balance*100).toFixed(0)+'% del balance de ahora ('+$$(c.balance)+')':''}</div>`:vl?'<h3>Límites</h3>':''}
   ${vr&&cr?cfFila('Se calcula con',r.capital!==rb.capital,cfOp('% del capital',r.capital,"cfgR('capital',true)")+cfOp('Monto fijo',!r.capital,"cfgR('capital',false)"))
     +(r.capital?cfFila('Cuánto',r.pct!==rb.pct,cfNum('pct',[5,10,15,20],+r.pct,pc1,'cf_pct',[5,'pct'])):cfFila('Cuánto',r.fijo!==rb.fijo,cfNum('fijo',[50,100,150,200],+r.fijo,v=>$$(v,v%1?2:0),'cf_fijo',[5,'fijo']))):''}
   ${vl?(cl_?cfFila('Escaleras a la vez',CE.limites.maxEsc!==CB.limites.maxEsc,cfNum('maxEsc',[1,2,3,4],CE.limites.maxEsc,v=>v,'cf_maxEsc'))+(r.capital?'':cfFila('Riesgo total máximo',CE.limites.lim!==CB.limites.lim,cfNum('lim',[],+CE.limites.lim,v=>$$(v,v%1?2:0),'cf_lim',[5,'lim']))):`<div class="nota">Escaleras a la vez: <b>${CE.limites.maxEsc}</b></div>`):''}
-  ${vr&&vl?`<div class="nota">Lo más que puede haber en riesgo al mismo tiempo: <b style="color:var(--txt)">${$$(rieMax(c,CE),0)}</b></div>`:''}</div>`;
+  ${vr&&vl?`<div class="nota">Lo más que puede haber en riesgo al mismo tiempo: <b style="color:var(--txt)">${$$(rieMax(c,CE),0)}</b></div>`:''}
+  ${vl||vp?cfProt(c,vl,vp):''}</div>`;
+}
+function cfProt(c,vl,vp){
+  const x=limVer(c.cuenta), lim=limVal(c,x,CE.riesgo), m=rieM(c,CE.riesgo), e=+CE.escalera.emerg, eb=+CB.escalera.emerg, of=EMERG_OP.find(o=>Math.abs(o[0]-e)<1e-6), min=t=>t[0]+t.slice(1).toLowerCase(), gen=!limCam()&&x.m==='fijo'&&!(c.cuenta in (D.ajustes.limites||{}));
+  const fila=(k,t,v,cam,ch)=>`<div class="cff"><div class="tx"><span>${t}${ch?'<span class="cb">cambió</span>':''}</span><b>${v}</b></div>${cam?`<button class="btn" aria-expanded="${NAB===k}" onclick="cfAbre('${k}')">${NAB===k?'Cerrar':'Cambiar'}</button>`:''}</div>`;
+  const cl_=pCam('limites'), cp=pCam('perfiles');
+  return `<h3 class="pro">Protección</h3>
+  ${vl?fila('lim','Límite de pérdida diaria',limTx(c,x,CE.riesgo)+(gen?' <span class="mute">(el general)</span>':''),cl_,limCam())+(NAB==='lim'&&cl_?`<div class="cfc">
+    ${cfFila('Tipo de límite',false,[['no','Sin límite'],['fijo','Monto fijo'],['auto','× riesgo'],['pct','% del balance']].map(([k,t])=>cfOp(t,x.m===k,`cfDia('${k}')`)).join(''))}
+    ${x.m==='fijo'?cfFila('Cuánto',false,cfNum('dF',[50,100,150,200],x.v,v=>$$(v,v%1?2:0),'cf_dF',[5,'dF'])):x.m==='auto'?cfFila('Veces el riesgo',false,cfNum('dN',[1,2,3],x.v,v=>v+'×','cf_dN',[1,'dN'])):x.m==='pct'?cfFila('Cuánto',false,cfNum('dP',[10,20,30,40],x.v,pc1,'cf_dP',[5,'dP'])):''}
+    ${lim>0&&m>=lim-0.01?`<div class="aviso" style="margin:0">No es más que el riesgo de una escalera (${$$(m,0)}): un solo SL pausa la cuenta el resto del día.</div>`:''}
+    <div class="nota" style="margin:0">Al llegar a esa pérdida, la cuenta no abre escaleras nuevas hasta el día siguiente. Las abiertas siguen.${x.m==='auto'?' Si cambias el riesgo, el límite se ajusta solo.':''}${x.m==='pct'||(x.m==='auto'&&CE.riesgo.capital)?' Se calcula con el balance con que empezó el día.':''}</div></div>`:''):''}
+  ${vp?fila('em','Stop de emergencia en el broker',of?min(of[1])+(e?` <span class="mute">(${e})</span>`:''):esc(String(e)),cp,Math.abs(e-eb)>1e-9)+(NAB==='em'&&cp?`<div class="cfc">${cfFila('Dónde queda puesto',false,EMERG_OP.map(([v,t])=>cfOp(min(t),Math.abs(e-v)<1e-6,`cfgX('emerg',${v})`)).join(''))}
+    ${Math.abs(e)<1e-9?'<div class="aviso" style="margin:0">Sin stop de emergencia, si el EA o el internet se caen con una escalera abierta, nadie la cierra.</div>':'<div class="nota" style="margin:0">Es el SL que queda puesto en el broker. Cierra la escalera si el EA o el internet se caen.</div>'}</div>`:''):''}`;
 }
 function cfCuenta(c){
   const X=CE.escalera, Xb=CB.escalera, m=modoCta(CE);
   return `<div class="cfc">
   ${pCam('modo')?cfFila('Modo',!modoIg(CE,CB),cfOp('Automático',m===true,"cfModo('*',1)")+cfOp('Manual',m===false,"cfModo('*',0)"))+`<div class="nota" style="margin:0">${m===true?'En el toque 3 la Escalera entra sola.':m===false?'El toque 3 solo avisa; entras tú en MT5.':'Unas familias en automático y otras en manual (se cambia en cada familia, Más opciones).'}</div>`:''}
-  ${pCam('perfiles')?cfFila('Multiplicador del lote',X.mult!==Xb.mult,cfNum('mult',[1.2,1.3,1.4,1.5],+X.mult,v=>(+v).toFixed(2).replace(/0$/,''),'cf_mult',[0.05,'mult']))
-    +cfFila('Stop de emergencia en el broker',X.emerg!==Xb.emerg,EMERG_OP.map(([v,t])=>cfOp(t[0]+t.slice(1).toLowerCase(),Math.abs(X.emerg-v)<1e-6,`cfgX('emerg',${v})`)).join(''))+(Math.abs(X.emerg)<1e-9?'<div class="aviso" style="margin:0">Sin stop de emergencia, si el EA o el internet se caen con una escalera abierta, nadie la cierra.</div>':''):''}
-  ${pCam('pausa')||pCam('limites')?`<div class="cfi"><div class="mute" style="font-size:12px;font-weight:700">SE APLICA AL INSTANTE, SIN «ENVIAR»</div>${pCam('pausa')?ctrlCuenta(c):''}${pCam('limites')?ctrlLimite(c,CE):''}</div>`:''}
+  ${pCam('perfiles')?cfFila('Multiplicador del lote',X.mult!==Xb.mult,cfNum('mult',[1.2,1.3,1.4,1.5],+X.mult,v=>(+v).toFixed(2).replace(/0$/,''),'cf_mult',[0.05,'mult'])):''}
+  ${pCam('pausa')?`<div class="cfi"><div class="mute" style="font-size:12px;font-weight:700">SE APLICA AL INSTANTE, SIN «ENVIAR»</div>${ctrlCuenta(c)}</div>`:''}
   </div>`;
 }
 function cfFam(i){
@@ -1365,10 +1388,24 @@ async function cfGuardar(cu,N,B,nombre,texto){
     return true;
   }catch(e){ if(e!=='sesión'){ toast('Error: '+e); vCfg(); } return false; }
 }
-function cfEnviar(){ const n=cfgDifs().length||1; return cfGuardar(CEC,CE,CB,CNOM,n===1?'Se envió 1 cambio.':'Se enviaron '+n+' cambios.'); }
+// el limite diario va aparte (accion "ajustes"); primero la configuracion y, si entro bien, el limite
+async function limGuardar(cu,x){
+  const cta={cuenta:cu}, o={limiteAuto:{...cta,n:x.m==='auto'?x.v:0}, limitePct:{...cta,pct:x.m==='pct'?x.v:0}}; if(x.m==='fijo'||x.m==='no') o.limiteCuenta={...cta,valor:x.v};
+  const b=$('cfgEnv'); if(b){ b.disabled=true; b.textContent='Enviando…'; }
+  try{ const r=await api('ajustes',{o}); if(!r.ok){ toast('El límite diario no se guardó: '+(r.msg||'error')); vCfg(); return false; } D.ajustes=r.ajustes; return true; }
+  catch(e){ if(e!=='sesión'){ toast('El límite diario no se guardó: '+e); vCfg(); } return false; }
+}
+async function cfEnviar(){
+  const cu=CEC, c=CFG.cuentas.find(x=>x.cuenta===cu), n=cfCambios(c).length||1, t=n===1?'Se envió 1 cambio.':'Se enviaron '+n+' cambios.', dia=limCam()?cpy(DIA):null, antes=limAct(cu), conf=Object.keys(cfgPartes(CE,CB)).length>0;
+  if(conf&&!await cfGuardar(cu,CE,CB,CNOM,t)) return false;
+  if(!dia) return true;
+  if(!await limGuardar(cu,dia)) return false;
+  UNDO={cuenta:cu, d:conf&&UNDO?UNDO.d:{}, t, dia:antes}; DIA=null; NAB=''; NOT=''; vCfg(); window.scrollTo(0,0); toast(conf?'Enviado. El EA lo toma en menos de 1 minuto.':'Límite diario guardado. Llega al EA en máx. 5 min.'); return true;
+}
 async function cfDeshacer(){
   const u=UNDO; if(!u) return; const c=CFG.cuentas.find(x=>x.cuenta===u.cuenta), B=cfgBase(c), N=Object.assign(cpy(B),cpy(u.d));
-  UNDO=null; const r=await cfGuardar(u.cuenta,N,B,'Deshacer','Quedó como estaba antes.'); if(r===false) UNDO=u;
+  UNDO=null; if(Object.keys(u.d).length){ const r=await cfGuardar(u.cuenta,N,B,'Deshacer','Quedó como estaba antes.'); if(r===false){ UNDO=u; return; } }
+  if(u.dia){ if(await limGuardar(u.cuenta,u.dia)){ DIA=null; vCfg(); toast('Quedó como estaba antes.'); } else { UNDO={cuenta:u.cuenta,d:{},t:'El límite diario no se deshizo.',dia:u.dia}; vCfg(); } }
 }
 // ---- copiar de una cuenta a otra
 function cfCopiar(){
@@ -1428,7 +1465,7 @@ function chVolver(v){ const c=cfgCta(), h=(CHS[c.cuenta].h||[]).find(x=>x.v===v)
 // pone una configuracion como "cambios sin enviar", solo en lo que el usuario puede cambiar
 function cfPoner(N,nom){
   const c=cfgCta(); CEC=c.cuenta; CB=cfgBase(c); if(!pCam('riesgo')) N.riesgo=cpy(CB.riesgo); if(!pCam('limites')){ N.limites=cpy(CB.limites); N.escaner=cpy(CB.escaner); }
-  CE=N; CNOM=nom||''; CV='inicio'; NAB=''; if(!cfHay()) toast('Ya está igual: no hay nada que cambiar'); vCfg(); window.scrollTo(0,0);
+  DIA=null; CE=N; CNOM=nom||''; CV='inicio'; NAB=''; if(!cfHay()) toast('Ya está igual: no hay nada que cambiar'); vCfg(); window.scrollTo(0,0);
 }
 // ---- guardadas y recomendadas
 let GRES=false;
@@ -1716,14 +1753,14 @@ function alTarjeta(){
     <button class="btn p" style="width:100%;padding:12px;margin-top:12px" onclick="alPrueba()">Enviar prueba</button>`:''}
   </div>`;
 }
-function cfgSetCta(k){ S.cfgCta=k; guardar(); CV='inicio'; CE=null; NAB=''; NOT=''; CNOM=''; vCfg(); }
+function cfgSetCta(k){ DIA=null; S.cfgCta=k; guardar(); CV='inicio'; CE=null; NAB=''; NOT=''; CNOM=''; vCfg(); }
 function stp(lbl, val, fnm, fnp, ed){
   const b = ed ? `<b role="button" tabindex="0" title="Toca para escribir el valor" style="cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px" onclick="stpEsc('${ed}')">${val}</b>` : `<b>${val}</b>`;
   return `<div class="stp"><span>${lbl}</span><span class="c"><button aria-label="Bajar ${lbl}" onclick="${fnm}">−</button>${b}<button aria-label="Subir ${lbl}" onclick="${fnp}">+</button></span></div>`; }
 const clampN=(v,a,b)=>Math.min(b,Math.max(a,v));
-const STP_T={tp:'TP (% del Fibo)',eaResp:'Respiro (%)',eaRel:'Relación mínima por tramo',eaLm:'Lote mínimo de la 1ª entrada (×)',maxN:'Entradas máximas',minN:'Entradas mínimas',rvF:'Monto fijo de la familia ($)',rvP:'% del capital para la familia',
+const STP_T={dF:'Límite de pérdida diaria ($)',dN:'Límite diario: veces el riesgo',dP:'Límite diario: % del balance',tp:'TP (% del Fibo)',eaResp:'Respiro (%)',eaRel:'Relación mínima por tramo',eaLm:'Lote mínimo de la 1ª entrada (×)',maxN:'Entradas máximas',minN:'Entradas mínimas',rvF:'Monto fijo de la familia ($)',rvP:'% del capital para la familia',
   ddFrom:'Desde un peor DD de ($)',ddX:'Cierra en × el peor DD',pct:'% del capital por escalera',fijo:'Monto fijo por escalera ($)',lim:'Riesgo total máximo ($)',mult:'Multiplicador del lote',rel:'Relación DD/TP por nivel'};
-const stpVal=k=>['pct','fijo'].includes(k)?CE.riesgo[k]:k==='lim'?CE.limites.lim:['mult','rel'].includes(k)?CE.escalera[k]:CE.perfiles[CP][k.slice(0,2)==='rv'?'rv':k];
+const stpVal=k=>['dF','dN','dP'].includes(k)?limVer(CEC).v:['pct','fijo'].includes(k)?CE.riesgo[k]:k==='lim'?CE.limites.lim:['mult','rel'].includes(k)?CE.escalera[k]:CE.perfiles[CP][k.slice(0,2)==='rv'?'rv':k];
 function stpEsc(k){
   modal(`<h3>${STP_T[k]}</h3><div class="fld"><input id="stpV" type="number" inputmode="decimal" step="any" value="${+stpVal(k)}"></div>
     <div class="acts"><button class="btn" onclick="cerrar()">Cancelar</button><button class="btn p" onclick="stpOk('${k}')">Aplicar</button></div>`);
@@ -1738,8 +1775,8 @@ function stpOk(k){
 function cfgAvisos(c){
   const r=CE.riesgo, L=CE.limites, out=[];
   const riesgo = r.capital ? (c.balance||0)*r.pct/100 : +r.fijo;
-  const lim = (D&&D.ajustes) ? limiteDe(c.cuenta, r) : 0;
-  if(lim>0 && riesgo>lim) out.push(`El riesgo por escalera (${$$(riesgo)}) pasa el <b>límite diario</b> de esta cuenta (−${$$(lim,0)}): un SL pausa la cuenta el resto del día. Cámbialo en En uso ahora (o activa el límite automático).`);
+  const lim = (D&&D.ajustes) ? limVal(c, limVer(c.cuenta), r) : 0;
+  if(lim>0 && riesgo>=lim-0.01) out.push(`El riesgo por escalera (${$$(riesgo)}) llega al <b>límite diario</b> de esta cuenta (−${$$(lim,0)}): un SL pausa la cuenta el resto del día. Se cambia en Protección.`);
   CE.perfiles.forEach(pf=>{ if(pf.fam&&pf.on&&pf.rm){ const x=pf.rm===1?+pf.rv:(c.balance||0)*pf.rv/100; if(lim>0&&x>lim) out.push(`El riesgo de <b>${esc(pf.fam)}</b> (${$$(x)}) pasa el límite diario de esta cuenta (−${$$(lim,0)}).`); } });
   if(!r.capital && riesgo*L.maxEsc > L.lim+0.01) out.push(`Con ${L.maxEsc} escaleras de ${$$(riesgo)} el riesgo total sería ${$$(riesgo*L.maxEsc)} y pasa el <b>límite total</b> de ${$$(L.lim)}: ${L.maxEsc>1?'la última no entraría':'no entraría'}.`);
   return out;
@@ -1852,27 +1889,6 @@ function pausarTodas(){
   modal(`<h3>Pausar todas las cuentas</h3><p>Ninguna cuenta abre escaleras nuevas hasta que la reanudes. Las abiertas se siguen administrando.</p>
     <div class="acts"><button class="btn" onclick="cerrar()">Cancelar</button><button class="btn p" style="background:var(--red);border-color:var(--red)" onclick="cerrar();aj({pausa:true})">Pausar todas</button></div>`);
 }
-let LIMT=null;
-function ctrlLimite(c, base){
-  const n=autoDe(c.cuenta), pc=pctDe(c.cuenta), x=riesgoDe(c.cuenta, base.riesgo), cu=esc(c.cuenta);
-  const fijo=limFijo(c.cuenta), modo=n>0?'auto':(pc>0?'pct':'fijo'), ini=(c.balance||0)-(c.plhoy||0);
-  const tabs=[['fijo','Monto fijo'],['auto','× riesgo'],['pct','% del balance']];
-  return `<div style="margin-top:10px"><b style="font-size:14px">Límite de pérdida diaria</b><div class="ops" style="margin-top:6px">${tabs.map(([m,t])=>`<button class="op ${modo===m?'on':''}" onclick="limModo('${cu}','${m}')">${t}</button>`).join('')}</div></div>
-    ${modo==='auto' ? stp('Veces el riesgo', n+'×', "limN('"+cu+"',-1)", "limN('"+cu+"',1)")+`<div style="font-size:14px;margin-top:4px">Límite de hoy: <b>−${$$(n*x,0)}</b> <span class="mute">(${n} × ${$$(x,0)})</span></div><div class="nota">Sigue al riesgo: si lo subes o bajas, el límite se ajusta solo.</div>`
-      : modo==='pct' ? stp('% del balance de inicio del día', pc.toFixed(1)+'%', "limP('"+cu+"',-0.5)", "limP('"+cu+"',0.5)")+`<div style="font-size:14px;margin-top:4px">Límite de hoy: <b>−${$$(ini*pc/100,0)}</b> <span class="mute">(${pc.toFixed(1)}% de ${$$(ini,0)})</span></div><div class="nota">Se calcula con el balance con que empezó el día, así no se mueve mientras operas.</div>`
-      : stp('Pérdida diaria máxima', fijo>0?'−'+$$(fijo,0):'sin límite', "limF('"+cu+"',-5)", "limF('"+cu+"',5)")+`<div class="nota">0 = sin límite.</div>`}
-    <div class="nota">Al llegar al límite la cuenta no abre escaleras nuevas el resto del día.</div>`;
-}
-function limModo(cu,m){
-  if(m==='fijo') aj({limiteAuto:{cuenta:cu,n:0}, limitePct:{cuenta:cu,pct:0}});
-  else if(m==='auto') aj({limiteAuto:{cuenta:cu,n:2}, limitePct:{cuenta:cu,pct:0}});
-  else aj({limiteAuto:{cuenta:cu,n:0}, limitePct:{cuenta:cu,pct:5}});
-}
-function limP(cu,d){ const P=D.ajustes.pcts=D.ajustes.pcts||{}; const v=Math.max(0.5,Math.min(100,Math.round(((P[cu]||5)+d)*10)/10)); P[cu]=v; limDiferido({limitePct:{cuenta:cu,pct:v}}); }
-function limAuto(cu,n){ aj({limiteAuto:{cuenta:cu,n}}); }
-function limDiferido(o){ clearTimeout(LIMT); LIMT=setTimeout(()=>aj(o),900); pintar(); }
-function limN(cu,d){ const A=D.ajustes.autos=D.ajustes.autos||{}; const n=Math.max(1,Math.min(10,(A[cu]||2)+d)); A[cu]=n; limDiferido({limiteAuto:{cuenta:cu,n}}); }
-function limF(cu,d){ const L=D.ajustes.limites=D.ajustes.limites||{}; const v=Math.max(0,Math.min(100000,(cu in L?L[cu]:D.ajustes.limite)+d)); L[cu]=v; limDiferido({limiteCuenta:{cuenta:cu,valor:v}}); }
 function formInv(i){
   const g = i>=0 ? D.invitados[i] : {nombre:'',vence:''};
   modal(`<h3>${i>=0?'Editar invitado':'Nuevo invitado'}</h3>
