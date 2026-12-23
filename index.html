@@ -266,7 +266,7 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.22.0';
+const APP_VER = '2.22.1';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
 const VERS = {ESCALERA:'2.3.15', ESCANER:'2.3.14', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
@@ -764,9 +764,9 @@ function estLab(){
   const c=cta(); if(!c||(esUsr()&&!(pVer('lab')&&pVer('perfiles')))) return '';
   const T=t=>`<div class="card"><h3>${esc(ctaTx(c))} contra el Laboratorio</h3>${t}</div>`; chCargar(c.cuenta); const x=CHS[c.cuenta];
   if(!x||!x.h) return T('<div class="empty">Cargando…</div>'); if(!x.h.length) return T(`<div class="empty">${esc(x.msg||'Esta cuenta todavía no tiene configuración enviada desde la app.')}</div>`);
-  const H=x.h.map(h=>({t:h.t,n:soloEmas2(cfgNorm(h.d))})), N=H[0].n, X=N.escalera, todas=D.escaleras.filter(e=>e[0]===c.cuenta), aprox=[];
+  const H=x.h.map(h=>({t:h.t,n:soloEmas2(cfgNorm(h.d)),g:Object.fromEntries((h.d.perfiles||[]).map(p=>[p.fam,p.regla|0]))})), N=H[0].n, X=N.escalera, todas=D.escaleras.filter(e=>e[0]===c.cuenta), aprox=[];
   const out=famsDe(N).filter(p=>p.on).map(p=>{
-    let i=0; const id=estKey(p,X); while(i+1<H.length){ const q=famsDe(H[i+1].n).find(y=>y.fam===p.fam); if(!q||estKey(q,H[i+1].n.escalera)!==id) break; i++; }
+    let i=0; const id=estKey(p,X); while(i+1<H.length){ const q=famsDe(H[i+1].n).find(y=>y.fam===p.fam); if(!q||H[i+1].g[p.fam]!==H[0].g[p.fam]||estKey(q,H[i+1].n.escalera)!==id) break; i++; }
     const ini=H[i].t, L=todas.filter(e=>famDe(e[2])===p.fam&&String(e[7]).slice(0,16)>=ini), k=(p.eaOn?p.eaEma:'x')+'-'+p.eaAv+'-'+(+p.tp)+'-'+p.maxN;
     const hay=p.eaOn&&[0,30,50,100].includes(+p.eaEma)&&[40,45].includes(+p.tp)&&[3,4,5].includes(p.maxN)&&p.minN===3; let l=null;
     if(hay&&!LERR){ const Z=LD[k]; if(!Z) lbCargar(k); else { const M=Z.filter(e=>e.fam===p.fam&&p.tfs.split(',').some(t=>tfMin(t)===e.f)&&(!p.dir||e.d===p.dir)), s=(LM.hasta-LM.desde)/10080; l={n:M.length,g:pct(M.filter(e=>e.r>0).length,M.length),w:M.length/s,r:M.length?M.reduce((a,e)=>a+e.r,0)/M.length*100:0}; } }
