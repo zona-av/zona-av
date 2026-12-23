@@ -266,7 +266,7 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.22.1';
+const APP_VER = '2.22.2';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
 const VERS = {ESCALERA:'2.3.15', ESCANER:'2.3.14', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
@@ -1763,7 +1763,7 @@ function cfgDifs(N=CE,V=CB){
     if(p.dir!==q.dir) out.push([f+'Dirección', dirTx(q.dir), dirTx(p.dir)]);
     if(p.hIni!==q.hIni||p.hFin!==q.hFin) out.push([f+'Horario (CR)', horTx(q), horTx(p)]);
     if(p.dias!==q.dias) out.push([f+'Días', diasTx(q.dias), diasTx(p.dias)]);
-    if(!!p.dd!==!!q.dd || p.ddFrom!==q.ddFrom || p.ddX!==q.ddX) out.push([f+'TP x DD', q.dd?`${$$(q.ddFrom,0)} · ${q.ddX}×`:'no', p.dd?`${$$(p.ddFrom,0)} · ${p.ddX}×`:'no']);
+    if(!!p.dd!==!!q.dd || (p.dd && (p.ddFrom!==q.ddFrom || p.ddX!==q.ddX))) out.push([f+'TP x DD', q.dd?`${$$(q.ddFrom,0)} · ${q.ddX}×`:'no', p.dd?`${$$(p.ddFrom,0)} · ${p.ddX}×`:'no']);
   });
   if(r.capital!==rb.capital) out.push(['Riesgo por escalera', rieTx(rb), rieTx(r)]);
   if(r.capital&&rb.capital&&r.pct!==rb.pct) out.push(['% del capital', (+rb.pct).toFixed(0)+'%', (+r.pct).toFixed(0)+'%']);
