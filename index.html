@@ -184,6 +184,9 @@ button.lbc{cursor:pointer}.lbc.on{border-color:var(--blue)}.lbc b{font-size:14px
 .lbc small{font-size:10.5px;line-height:1.3;opacity:.85;white-space:nowrap}.lbc span{white-space:nowrap}
 .lba,.lbi{width:100%;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font:inherit;font-size:12px;font-weight:700;padding:0 2px;display:flex;align-items:center;justify-content:center;text-align:center}button.lba,button.lbi{cursor:pointer}.lba.on{border-color:var(--blue)}
 .lbi{border-color:transparent;background:none;font-weight:600;color:var(--mute)}.lbi.on{color:var(--blue);border-color:var(--blue)}.lbi.mm{color:var(--txt)}.lbi.mm.on{background:var(--blue);color:#fff}
+.lba2{grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));align-items:start}.lbo{display:grid;gap:7px;min-width:0}.lbvs{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;font:inherit;color:var(--txt);background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:9px 12px;min-height:56px;cursor:pointer}.lbvs.on{border-color:var(--blue)}.lbvs span{display:grid;gap:5px;min-width:0}.lbvs i{display:block;height:8px;border-radius:4px;background:var(--line)}.lbvs small{font-size:12px;color:var(--mute)}
+.lbg{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px!important}.lbg .op{padding:6px 2px;line-height:1.25;color:var(--txt)}.lbg small{display:block;font-size:11px;font-weight:500;white-space:nowrap}.lbxg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:18px;margin-top:14px;align-items:start}.lbd7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.lbd{min-height:62px;padding:3px 0;font-size:13px}
+.lbe{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;background:var(--card2);border-radius:9px;padding:9px 12px;font-size:13px}.lbe.sl{background:color-mix(in srgb,var(--red) 11%,var(--card2))}.lbe>b{text-align:right;font-size:14px}.lbe .btn{grid-row:2/4;grid-column:2;padding:9px 12px}.lbe>.mute{font-size:12px}
 .lbme{margin-top:14px}.lbme .ops{margin-top:7px;gap:6px}.lbme .op{padding:0 9px;font-size:13px}.lbme .lbme2{display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr))}.lbme2 .op{padding:0!important;min-width:0}
 .estp{display:flex;flex:1 1 300px;max-width:560px}.estp button{flex:1;padding:10px 4px;font-size:13px}.esto .op{flex:1 1 auto;padding:0 8px;font-size:13px}.estt tr{cursor:pointer}
 .estc{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px}.estg{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:6px 8px;font-size:13.5px}.estg>*:not(:nth-child(3n+1)){text-align:right}
@@ -270,7 +273,7 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.26.3';
+const APP_VER = '2.27.0';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
 const VERS = {ESCALERA:'2.3.15', ESCANER:'2.3.16', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
@@ -773,7 +776,7 @@ function estLab(){
     let i=0; const id=estKey(p,X); while(i+1<H.length){ const q=famsDe(H[i+1].n).find(y=>y.fam===p.fam); if(!q||H[i+1].g[p.fam]!==H[0].g[p.fam]||estKey(q,H[i+1].n.escalera)!==id) break; i++; }
     const ini=H[i].t, L=todas.filter(e=>famDe(e[2])===p.fam&&String(e[7]).slice(0,16)>=ini), k=(p.eaOn?p.eaEma:'x')+'-'+p.eaAv+'-'+(+p.tp)+'-'+p.maxN;
     const hay=p.eaOn&&[0,30,50,100].includes(+p.eaEma)&&[40,45].includes(+p.tp)&&[3,4,5].includes(p.maxN)&&p.minN===3; let l=null;
-    if(hay&&!LERR){ const Z=LD[k]; if(!Z) lbCargar(k); else { const M=Z.filter(e=>e.fam===p.fam&&p.tfs.split(',').some(t=>tfMin(t)===e.f)&&(!p.dir||e.d===p.dir)), s=(LM.hasta-LM.desde)/10080; l={n:M.length,g:pct(M.filter(e=>e.r>0).length,M.length),w:M.length/s,r:M.length?M.reduce((a,e)=>a+e.r,0)/M.length*100:0}; } }
+    if(hay&&!LERR){ const kv=(LM?LM.act:'')+'/'+k, Z=LD[kv]; if(!Z) lbCargar(kv); else { const M=Z.filter(e=>e.t>=LM.hasta-525600&&e.fam===p.fam&&p.tfs.split(',').some(t=>tfMin(t)===e.f)&&(!p.dir||e.d===p.dir)), s=525600/10080; l={n:M.length,g:pct(M.filter(e=>e.r>0).length,M.length),w:M.length/s,r:M.length?M.reduce((a,e)=>a+e.r,0)/M.length*100:0}; } }
     if(+p.eaResp!==20||Math.abs(X.mult-1.3)>1e-6) aprox.push(p.fam);
     const rie=e=>{ if(p.rm===1) return +p.rv; if(!p.rm&&!N.riesgo.capital) return +N.riesgo.fijo; const bal=c.balance-todas.filter(z=>z[8]>e[7]).reduce((a,z)=>a+z[10],0); return bal*(p.rm===2?+p.rv:+N.riesgo.pct)/100; };
     const dias=Math.max(1,(pd(D.ahora)-pd(ini))/864e5), v=L.length?{g:pct(L.filter(e=>e[10]>0).length,L.length),w:L.length/dias*7,r:L.reduce((a,e)=>a+e[10]/Math.max(1,rie(e)),0)/L.length*100}:null;
@@ -782,19 +785,22 @@ function estLab(){
     return `<div class="estc"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:15px">${esc(p.fam)}</b><span class="badge ${est[1]}">${est[0]}</span></div>
       ${hay?`<div class="estg"><span></span><span class="mute">${esc(ctaTx(c))}</span><span class="mute">Laboratorio</span>${f('Ganadas',v?v.g.toFixed(0)+'%':'—',l?l.g.toFixed(0)+'%':'—')}${f('Por semana',v&&dias>=7?v.w.toFixed(1):'—',l?l.w.toFixed(1):'—')}${f('Resultado c/u*',v?s1(v.r):'—',l?s1(l.r):'—')}</div>`:'<div class="nota" style="margin:0">El Laboratorio solo tiene TP 40 o 45, de 3 a 5 entradas (mínimo 3) y escalera hasta el AV.</div>'}
       <div class="mute" style="font-size:12px">Desde el ${esc(ini.slice(8,10)+'/'+ini.slice(5,7)+' '+ini.slice(11))}, cuando quedó esta configuración.</div></div>`; });
-  return T((out.join('')||'<div class="empty">Ninguna familia encendida.</div>')+`<div class="nota">Solo cuentan las escaleras abiertas con la configuración de ahora; si la cambias, empieza de nuevo. *En % de lo que arriesga cada escalera (aproximado). El Laboratorio cuenta todas las escaleras, sin el máximo a la vez.${aprox.length?` En ${esc(aprox.join(', '))} la comparación es aproximada: el Laboratorio usa respiro 20% y lote ×1.3.`:''}</div>`);
+  return T((out.join('')||'<div class="empty">Ninguna familia encendida.</div>')+`<div class="nota">Solo cuentan las escaleras abiertas con la configuración de ahora; si la cambias, empieza de nuevo. *En % de lo que arriesga cada escalera (aproximado). El Laboratorio cuenta todas las escaleras de los últimos 12 meses, sin el máximo a la vez.${aprox.length?` En ${esc(aprox.join(', '))} la comparación es aproximada: el Laboratorio usa respiro 20% y lote ×1.3.`:''}</div>`);
 }
 const ctaTx=c=>esUsr()?'Mi cuenta':c.dueno?c.dueno:String(c.modo).toUpperCase()==='REAL'?'Real':'Demo';
 
 // ---------------------------------------------------------------- LABORATORIO (2.20.0, nuevo)
-// Regla Emas (la que hasta el 22-dic-2026 se llamaba Emas 2). Los datos NO vienen de Supabase: lab/meta.json y lab/<entrada>-<AV>-<TP>-<entradas max.>.bin estan junto a la app, cifrados
+// Regla Emas (la que hasta el 22-dic-2026 se llamaba Emas 2). Los datos NO vienen de Supabase: lab/meta.json y lab/<version de ToquesCore>/<entrada>-<AV>-<TP>-<entradas max.>.bin estan junto a la app, cifrados
 // (gzip + AES-GCM). La funcion "cuenta" (accion labk) entrega la llave solo con sesion; el telefono calcula todo.
 // Cada escalera viene en R (1 = el riesgo de la escalera): inicio, indice, TF, direccion, minutos hasta cerrar, entradas, SL, R y DD.
 const LF = ['FlipX','FX Vol','FiboX','PainX','GainX'], LC_TF = [1,2,3,4,5,6,10,12,15,20,30,60], L_ENTR = [['0','0 del Fibo'],['30','EMA30'],['50','EMA50'],['100','EMA100']];
 const LAB0 = {e:'50', a:'2', t:'40', n:'4', fam:'FlipX', ind:'', dir:'', per:'todo', d1:'', d2:'', modo:'fijo', rs:100, pc:5, cap:1000, max:2, cel:'FlipX|1', tfs:[]};
 S.lb = Object.assign({}, LAB0, (S.lb && typeof S.lb==='object') ? S.lb : {});
 if(!Array.isArray(S.lb.tfs)) S.lb.tfs=[];
-if(!Array.isArray(S.lb.mes)) S.lb.mes=[]; if(!Array.isArray(S.lb.ab)) S.lb.ab=['FlipX'];
+delete S.lb.mes; if(!Array.isArray(S.lb.ab)) S.lb.ab=['FlipX'];
+// 2.27.0: S.lb.an = años elegidos y S.lb.m2 = meses ('01'…) que se aplican a esos años; vacio = todos. S.lb.v = version de ToquesCore ('' = la compilada)
+if(!Array.isArray(S.lb.an)) S.lb.an=[]; if(!Array.isArray(S.lb.m2)) S.lb.m2=[]; if(S.lb.per!=='fechas') S.lb.per='todo';
+if(!['an','tf','ind'].includes(S.lb.mm)||!S.lb.mmv){ S.lb.mm='an'; S.lb.mmv=1; }
 delete S.lab;
 let LM = null, LK = null, LCG = '', LERR = ''; const LD = {};    // meta, llave, combinacion en carga, error, datos por combinacion
 // 2.22.0: S.lb.tfs = temporalidades elegidas en minutos; vacio = todas (y en la tabla de colores H1 o mas van juntas)
@@ -805,15 +811,39 @@ function lbTfs(L){ S.lb.tfs=L.length===LB_T.length?[]:L; const [f,t]=String(S.lb
 function lbTfUno(t){ const L=S.lb.tfs, N=!L.length?[t]:L.includes(t)?L.filter(x=>x!==t):LB_T.filter(x=>x===t||L.includes(x)); lbTfs(N); }
 const lbTf = f => f>=60 && !S.lb.tfs.length ? 'H1+' : lbNom(f), lbCol = f => f>=60 && !S.lb.tfs.length ? 60 : f, lbFam = s => LF.find(f=>s.indexOf(f)===0)||s;
 const lbDia = t => new Date((t-360)*60000).toISOString().slice(0,10);          // minutos UTC -> dia de Costa Rica
-const lbClave = () => S.lb.e+'-'+S.lb.a+'-'+S.lb.t+'-'+S.lb.n;
+const lbVer = () => !LM?'':LM.vers.includes(S.lb.v)?S.lb.v:LM.act;
+const lbCb = () => S.lb.e+'-'+S.lb.a+'-'+S.lb.t+'-'+S.lb.n, lbClave = () => lbVer()+'/'+lbCb();
 const lbB64 = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
 function lbSet(k,v){ const x=S.lb, t=String(x.cel).split('|')[1]; x[k]=v; if(k==='fam'){ x.ind=''; if(v) x.cel=v+'|'+t; } if(k==='ind'){ if(v){ x.fam=lbFam(v); x.cel=v+'|'+t; } else if(x.fam) x.cel=x.fam+'|'+t; } guardar(); pintar(); }
-// 2.23.0: meses (S.lb.per = todo | meses | fechas; S.lb.mes = ['2026-05',...]), familias que se abren por indice y tabla mes por mes
-function lbMeses(){ const L=[], a=lbDia(LM.desde+1440), b=lbDia(LM.hasta).slice(0,7); for(let y=+a.slice(0,4),m=+a.slice(5,7);;){ const k=y+'-'+String(m).padStart(2,'0'); if(k>b) return L; L.push(k); if(++m>12){ m=1; y++; } } }
-const lbMesTx=k=>MESES[+k.slice(5)-1].slice(0,3)+(LM&&k.slice(0,4)!==lbDia(LM.hasta).slice(0,4)?' '+k.slice(2,4):'');
-function lbMesSet(L){ S.lb.mes=L; S.lb.per=L.length?'meses':'todo'; guardar(); pintar(); }
-function lbMesUno(k){ const x=S.lb, L=x.per==='meses'?x.mes:[]; lbMesSet(L.includes(k)?L.filter(m=>m!==k):L.concat(k).sort()); }
-const lbPerTx=()=>{ const x=S.lb; return x.per==='meses'?(x.mes.length>4?x.mes.length+' meses':x.mes.map(lbMesTx).join(', ')):x.per==='fechas'?'fechas elegidas':''; };
+function lbMeses(){ const L=[], a=lbDia(LM.desde), b=lbDia(LM.hasta).slice(0,7); for(let y=+a.slice(0,4),m=+a.slice(5,7);;){ const k=y+'-'+String(m).padStart(2,'0'); if(k>b) return L; L.push(k); if(++m>12){ m=1; y++; } } }
+const lbAnios=()=>[...new Set(lbMeses().map(k=>k.slice(0,4)))], lbM3=m=>MESES[+m-1].slice(0,3), lbMesTx=k=>lbM3(k.slice(5))+' '+k.slice(2,4);
+const lbMesOk=k=>(!S.lb.an.length||S.lb.an.includes(k.slice(0,4)))&&(!S.lb.m2.length||S.lb.m2.includes(k.slice(5)));
+function lbAn(y){ const x=S.lb; let L=y&&x.per!=='fechas'?(x.an.includes(y)?x.an.filter(q=>q!==y):x.an.concat(y).sort()):y?[y]:[]; if(L.length===lbAnios().length) L=[]; x.an=L; x.per='todo'; guardar(); pintar(); }
+function lbM2(m){ const x=S.lb; let L=!m?[]:x.m2.includes(m)?x.m2.filter(q=>q!==m):x.m2.concat(m).sort(); if(L.length===12) L=[]; x.m2=L; x.per='todo'; guardar(); pintar(); }
+const lbY=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' y '+L[L.length-1];
+const lbPerTx=()=>{ const x=S.lb; return x.per==='fechas'?'fechas elegidas':[lbY(x.an),x.m2.length>4?x.m2.length+' meses':lbY(x.m2.map(lbM3))].filter(q=>q).join(' · '); };
+let LBM=false, LBX={k:'',dia:'',f:0,g:'',todo:false};      // meses sueltos abiertos; mes abierto con sus operaciones
+function lbDet(k){ LBX={k:LBX.k===k?'':k,dia:'',f:0,g:'',todo:false}; pintar(); if(LBX.k) setTimeout(()=>{ const c=$('lbx'); if(c) c.scrollIntoView({behavior:'smooth',block:'start'}); },60); }
+function lbX(o){ Object.assign(LBX,{todo:false},o); pintar(); }
+function lbCopiar(t){ const ok=()=>toast('Copiado: '+t); if(navigator.clipboard) navigator.clipboard.writeText(t).then(ok,()=>pedirCopia(t)); else pedirCopia(t); }
+const lbSt=u=>{ const a=Math.abs(u), p=a<0.05?0:a<1?14:a<3?26:42; return p?`background:color-mix(in srgb,var(${u>0?'--green':'--red'}) ${p}%,var(--card));`:''; }, lbGP=Q=>{ const p=Q.filter(e=>e.x).length; return (Q.length-p)+'G '+p+'P'; };
+// operaciones de un mes: calendario por dia y lista; la hora es la del toque 3 (MT5 = UTC+2, Costa Rica = UTC-6)
+function lbDetalle(M0,r){
+  const X=LBX, [y,m]=X.k.split('-').map(Number), iso=(e,o)=>new Date((e.t+o)*60000).toISOString(), fh=q=>q.slice(8,10)+'/'+q.slice(5,7)+' '+q.slice(11,16);
+  const sr=Q=>Q.reduce((a,e)=>a+e.r,0), tfs=[...new Set(M0.map(e=>e.f))].sort((a,b)=>a-b), M=M0.filter(e=>(!X.f||e.f===X.f)&&(!X.g||(X.g==='p')===!!e.x)), D={}; M.forEach(e=>{ const d=lbDia(e.t); (D[d]=D[d]||[]).push(e); });
+  const p=M.filter(e=>e.x).length, L=X.dia?(D[X.dia]||[]):M, V=X.todo?L:L.slice(0,20), dur=q=>q<60?q+' min':q<1440?Math.floor(q/60)+' h '+q%60+' min':Math.floor(q/1440)+' d '+Math.floor(q%1440/60)+' h';
+  let c='<div></div>'.repeat((new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7);
+  for(let d=1,n=new Date(Date.UTC(y,m,0)).getUTCDate();d<=n;d++){ const k=X.k+'-'+String(d).padStart(2,'0'), Q=D[k]; c+=Q?`<button class="lbc lbd" style="${lbSt(sr(Q))}${X.dia===k?'border-color:var(--txt)':''}" onclick="lbX({dia:'${X.dia===k?'':k}'})"><small>${d}</small><b>${sg(sr(Q)*r,0).replace('$','')}</b><small>${lbGP(Q)}</small></button>`:`<div class="lbc lbd" style="color:var(--mute);justify-content:flex-start"><small>${d}</small></div>`; }
+  return `<div class="card" id="lbx" style="margin-top:14px;border-color:var(--blue);scroll-margin-top:12px"><h3>${MESES[m-1]} ${y} · ${esc(lbVer())} <span class="r"><button class="btn" style="padding:11px 14px" onclick="lbDet('${X.k}')">Cerrar</button></span></h3>
+   <div style="font-size:13px;margin-bottom:12px">${M.length} escaleras · ${M.length-p} ganadas · ${p} perdidas · <b class="${cl(Math.round(sr(M)*r))}">${sg(sr(M)*r,0)}</b></div>
+   <div class="cfn"><div class="ops lbg">${[0].concat(tfs).map(f=>`<button class="op${X.f===f?' on':''}" onclick="lbX({f:${f},dia:''})"><b>${f?lbNom(f):'Todas'}</b><small>${lbGP(M0.filter(e=>!f||e.f===f))}</small></button>`).join('')}</div>
+   <div class="ops">${[['','Todas'],['g','Ganadas'],['p','Perdidas']].map(([g,t])=>cfOp(t,X.g===g,`lbX({g:'${g}',dia:''})`)).join('')}</div></div>
+   <div class="lbxg"><div class="lbd7">${['L','M','M','J','V','S','D'].map(d=>`<div class="lbh">${d}</div>`).join('')}${c}</div>
+   <div class="lbo"><b>${X.dia?`${+X.dia.slice(8)} de ${MESES[m-1].toLowerCase()} · ${L.length} escaleras · ${sg(sr(L)*r,0)}`:'Todo el mes · toca un día para ver solo ese'}</b>
+   ${V.map(e=>{ const q=iso(e,120), t=e.s+' '+lbNom(e.f)+' '+q.slice(0,10).replace(/-/g,'.')+' '+q.slice(11,16); return `<div class="lbe${e.x?' sl':''}"><div><b>${esc(e.s)} · ${lbNom(e.f)}</b> ${e.d>0?'▲ Compra':'▼ Venta'}</div><b class="${e.x?'neg':'pos'}">${sg(e.r*r)}</b><div><b>MT5 ${fh(q)}</b> <span class="mute">· CR ${fh(iso(e,-360))}</span></div><button class="btn" onclick="lbCopiar('${esc(t)}')">Copiar</button><div class="mute">${e.x?'SL':'Pagó'} · ${e.n} entrada${e.n===1?'':'s'} · duró ${dur(e.m)}${e.x?'':` · DD ${$$(-e.q*r,0)}`}</div></div>`; }).join('')||'<div class="empty">No hay escaleras con estos filtros.</div>'}
+   ${L.length>V.length?`<button class="btn" style="padding:12px" onclick="lbX({todo:true})">Ver las ${L.length}</button>`:''}</div></div>
+   <div class="nota">G = ganadas, P = perdidas (SL). La hora es la del toque 3; la de MT5 es la del gráfico, 8 horas más que Costa Rica. Para verla en el MT5: <b>Copiar</b>, pégalo en la casilla de Toques AV3 y pulsa <b>Ir</b>. El gráfico dibuja con la versión compilada (${esc(LM.act)}).</div></div>`;
+}
 function lbAbrir(f){ const x=S.lb; x.ab=x.ab.includes(f)?x.ab.filter(q=>q!==f):x.ab.concat(f); guardar(); pintar(); }
 function lbNum(k,v){ v=+v; const mx={rs:1e6,pc:100,cap:1e7,max:10}[k]; if(!(v>0)){ toast('Pon un número mayor que 0'); pintar(); return; } S.lb[k]=k==='max'?Math.max(1,Math.min(mx,Math.round(v))):Math.min(mx,v); guardar(); pintar(); }
 function lbReintentar(){ LERR=''; LM=null; LK=null; pintar(); }
@@ -822,12 +852,14 @@ async function lbCargar(k=lbClave()){
   try{
     if(!window.DecompressionStream || !crypto.subtle) throw 'Actualiza el navegador o el sistema del teléfono para ver el Laboratorio';
     if(!LM){ const r=await fetch('./lab/meta.json?'+Date.now(),{cache:'no-store'}); if(!r.ok) throw 'No se encontraron los datos'; LM=await r.json(); LK=null; }
+    if(k[0]==='/') k=lbVer()+k;
     if(!LK){ const r=await api('labk',{k:LM.k},API_CU); if(!r||!r.ok) throw (r&&r.msg)||'Sin permiso'; LK=await crypto.subtle.importKey('raw',lbB64(r.k),'AES-GCM',false,['decrypt']); }
     const r=await fetch('./lab/'+k+'.bin?v='+LM.v); if(!r.ok) throw 'No se encontraron los datos';
     const b=await r.arrayBuffer();
     const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},LK,b.slice(12));
     const o=JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
     let t=0; LD[k]=o.t.map((d,i)=>{ t+=d; return {t, mk:lbDia(t).slice(0,7), s:o.s[o.i[i]], fam:lbFam(o.s[o.i[i]]), f:o.f[o.g[i]], d:o.d[i], m:Math.max(0,o.m[i]), n:o.n[i], x:o.x[i], r:o.r[i]/1e4, q:o.q[i]/1e3}; });
+    const cb='/'+lbCb(); Object.keys(LD).filter(q=>q!==k&&!q.endsWith(cb)).slice(0,-6).forEach(q=>delete LD[q]);   // no guardar todas en memoria
   }catch(e){ if(e!=='sesión') LERR=typeof e==='string'?e:'No se pudieron abrir los datos ('+(e.message||e.name)+')'; }
   finally{ girando(-1); LCG=''; if(S.tab==='lab'||S.tab==='est'){ ANIM=false; pintar(); ANIM=true; } }
 }
@@ -855,7 +887,7 @@ function lbCurva(C,base,fmt){
   [mx,mn].forEach(v=>{ g+=`<line x1="${P}" x2="${W-12}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="3 4"/>`; if(v===base||Math.abs(Y(v)-Y(base))>18) g+=`<text x="${P-8}" y="${Y(v)+5}" text-anchor="end" font-size="14" fill="var(--mute)">${fmt(v)}</text>`; });
   g+=`<line x1="${P}" x2="${W-12}" y1="${Y(base)}" y2="${Y(base)}" stroke="var(--mute)"/><text x="${P-8}" y="${Y(base)+5}" text-anchor="end" font-size="14" fill="var(--mute)">${fmt(base)}</text>`;
   const D0=lbDia(t0), D1=lbDia(t0+tr); let ux=-99;
-  for(let y=+D0.slice(0,4),m=+D0.slice(5,7);;){ const t=Date.UTC(y,m-1,1,6)/60000; if(t>t0+tr) break; const xx=Math.max(P+14,X(Math.max(t,t0))); if(xx-ux>52&&xx<W-26){ g+=`<text x="${xx}" y="${H-5}" text-anchor="middle" font-size="14" fill="var(--mute)">${MESES[m-1].slice(0,3)}</text>`; ux=xx; } if(++m>12){ m=1; y++; } }
+  for(let y=+D0.slice(0,4),m=+D0.slice(5,7);;){ const t=Date.UTC(y,m-1,1,6)/60000; if(t>t0+tr) break; const xx=Math.max(P+14,X(Math.max(t,t0))); if(xx-ux>(tr>6e5?74:52)&&xx<W-30){ g+=`<text x="${xx}" y="${H-5}" text-anchor="middle" font-size="14" fill="var(--mute)">${MESES[m-1].slice(0,3)}${tr>6e5?' '+String(y).slice(2):''}</text>`; ux=xx; } if(++m>12){ m=1; y++; } }
   return g+`<path d="${P0.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="var(${ul>=base?'--blue':'--red'})" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
 }
 function lbTabla(hd,rows,k){
@@ -872,20 +904,20 @@ function lbCelda(o,k,sel,cel){
 function vLab(){
   const x=S.lb, k=lbClave(), T=LD[k];
   if(!T) lbCargar();
-  const MK=LM?lbMeses():[]; if(LM){ if(x.per==='3m'||x.per==='mes'){ x.mes=MK.slice(x.per==='mes'?-1:-3); x.per='meses'; } if(x.per==='meses'){ x.mes=x.mes.filter(m=>MK.includes(m)); if(!x.mes.length) x.per='todo'; } }
+  if(LM) x.an=x.an.filter(y=>lbAnios().includes(y)); const MK=LM?lbMeses().filter(m=>x.per==='fechas'||lbMesOk(m)):[], AN=LM?lbAnios():[], ver=lbVer();
   const sel=(id,ops)=>seg('',ops,x[id],`lbSet.bind(null,'${id}')`), nu=(id,t,w)=>`<div class="g"><span>${t}</span><input type="number" min="0" step="any" value="${x[id]}" style="width:${w||110}px" onchange="lbNum('${id}',this.value)"></div>`;
   const G=(t,h)=>`<div class="g"><span>${t}</span>${h}</div>`;
   const inds=T?[...new Set(T.filter(e=>!x.fam||e.fam===x.fam).map(e=>e.s))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true})):(x.ind?[x.ind]:[]);
   const cel=innerWidth<=820, fil=!cel||LBF, tx=[(x.ind||x.fam||'Todas las familias')+' · '+lbTfsTx(), (x.e==='0'?'0 del Fibo':'EMA'+x.e)+' → AV'+x.a+' · '+x.n+' entradas · TP '+x.t+'% · '+(x.modo==='pct'?x.pc+'% de la cuenta':$$(+x.rs,0))+(lbPerTx()?' · '+lbPerTx():'')+({'1':' · compras','-1':' · ventas'}[x.dir]||'')];
   const tfB=`<button class="btn${x.tfs.length?' p':''}" style="text-align:left;width:100%;padding:11px 12px" aria-expanded="${LBH}" onclick="LBH=!LBH;pintar()">${x.tfs.length>4&&!LB_AT.some(q=>q[1].join()===x.tfs.join())?x.tfs.length+' elegidas':lbTfsTx()} ▾</button>`;
   const indS=`<select class="${x.ind?'on':''}" style="width:100%" onchange="lbSet('ind',this.value)"><option value="">Todos</option>${inds.map(i=>`<option ${i===x.ind?'selected':''}>${esc(i)}</option>`).join('')}</select>`;
-  let h=`<div class="card"><h3>Probar combinación <span class="r">${LM?`<span class="badge b-ok">Historial al ${+lbDia(LM.hasta).slice(8)} de ${MESES[+lbDia(LM.hasta).slice(5,7)-1].toLowerCase()}${cel?'':' '+lbDia(LM.hasta).slice(0,4)}</span>`:''}</span></h3>
+  let h=`<div class="card"><h3>Probar combinación <span class="r">${LM?`<span class="badge b-ok">${lbMesTx(lbDia(LM.desde).slice(0,7))} al ${+lbDia(LM.hasta).slice(8)} ${lbMesTx(lbDia(LM.hasta).slice(0,7))}</span>`:''}</span></h3>
    ${cel?`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px"><div style="font-size:14px;line-height:1.45"><b>${esc(tx[0])}</b><br><span class="mute">${esc(tx[1])}</span></div><button class="btn" style="padding:11px 12px" onclick="LBF=!LBF;pintar()">${LBF?'Listo':'Filtros'}</button></div>`:''}
    <div class="lbt2"><div>${`<span>Índice</span>${indS}`}</div><div><span>Temporalidad</span>${tfB}</div></div>
    ${LBH?`<div class="lbh2 cfn"><div class="ops">${LB_AT.map(([t,L])=>cfOp(t,L.join()===x.tfs.join(),`lbTfs([${L}])`)).join('')}</div><div class="mute" style="font-size:12px;margin:12px 0 0">O marca las que quieras:</div><div class="ops lbt3">${LB_T.map(t=>cfOp(lbNom(t),x.tfs.includes(t),`lbTfUno(${t})`)).join('')}</div><button class="btn p" style="width:100%;padding:12px;margin-top:12px" onclick="LBH=false;pintar()">Listo</button></div>`:''}
-   ${MK.length?`<div class="cfn lbme"><div class="mute" style="font-size:12px">Meses (puedes marcar varios)</div><div class="ops">${[[MK.length>12?'Todo':'Todo el año',[]],['Últimos 3',MK.slice(-3)],['Últimos 6',MK.slice(-6)]].map(([t,L])=>cfOp(t,L.length?x.per==='meses'&&L.join()===x.mes.join():x.per==='todo',`lbMesSet([${L.map(m=>`'${m}'`)}])`)).join('')}${cfOp('Fechas',x.per==='fechas',"lbSet('per','fechas')")}</div>
-    <div class="ops lbme2">${MK.map(m=>cfOp(lbMesTx(m),x.per==='meses'&&x.mes.includes(m),`lbMesUno('${m}')`)).join('')}</div>
-    ${x.per==='fechas'?`<div class="lctl" style="margin-top:10px">${G('Desde',`<input type="date" value="${esc(x.d1)}" onchange="lbSet('d1',this.value)">`)}${G('Hasta',`<input type="date" value="${esc(x.d2)}" onchange="lbSet('d2',this.value)">`)}</div>`:''}</div>`:''}
+   ${LM?`<div class="cfn lbme"><div class="mute" style="font-size:12px">Años (puedes marcar uno, varios o todos)</div><div class="ops">${cfOp('Todos',x.per==='todo'&&!x.an.length,"lbAn('')")}${AN.map(y=>cfOp(y,x.per==='todo'&&x.an.includes(y),`lbAn('${y}')`)).join('')}${cfOp('Fechas',x.per==='fechas',"lbSet('per','fechas')")}</div>
+    ${x.per==='fechas'?`<div class="lctl" style="margin-top:10px">${G('Desde',`<input type="date" value="${esc(x.d1)}" onchange="lbSet('d1',this.value)">`)}${G('Hasta',`<input type="date" value="${esc(x.d2)}" onchange="lbSet('d2',this.value)">`)}</div>`:`<div class="ops">${cfOp('Meses sueltos'+(x.m2.length?': '+(x.m2.length>4?x.m2.length:lbY(x.m2.map(lbM3))):'')+(LBM?' ▴':' ▾'),!!x.m2.length,'LBM=!LBM;pintar()')}</div>${LBM?`<div class="ops lbme2">${MESES.map((t,i)=>{ const m=String(i+1).padStart(2,'0'); return cfOp(t.slice(0,3),x.m2.includes(m),`lbM2('${m}')`); }).join('')}</div><div class="nota" style="margin-top:6px">El mes se aplica a los años marcados: Ene con 2025 y 2026 = enero de esos dos años.</div>`:''}`}
+    <div class="mute" style="font-size:12px;margin-top:12px">Versión de los toques (ToquesCore)</div><div class="ops">${LM.vers.map(v=>cfOp(v+(v===LM.act?' (actual)':''),v===ver,`lbSet('v','${v}')`)).join('')}</div></div>`:''}
    ${fil?`<div class="lctl lbf" style="margin-top:14px">
     ${G('Familia',seg('',[['','Todas']].concat(LF.map(f=>[f,f])),x.fam,"lbSet.bind(null,'fam')"))}
     ${G('Dirección',sel('dir',[['','Ambas'],['1','▲ Compra'],['-1','▼ Venta']]))}
@@ -897,9 +929,9 @@ function vLab(){
     ${x.modo==='pct'?nu('pc','% del balance')+nu('cap','Balance inicial ($)')+nu('max','Máximo de escaleras abiertas'):nu('rs','Riesgo ($)')}
    </div>`:''}</div>`;
   if(!T){ $('vista').innerHTML='<div class="lbv">'+h+`<div class="card empty" style="margin-top:14px">${LERR?esc(LERR)+'<br><button class="btn" style="margin-top:10px" onclick="lbReintentar()">Reintentar</button>':'Cargando historial…'}</div></div>`; return; }
-  const [d1,d2]=lbRango(), enPer=e=>{ if(x.per==='todo') return true; if(x.per==='meses') return x.mes.includes(e.mk); const d=lbDia(e.t); return d>=d1&&d<=d2; };
+  const [d1,d2]=lbRango(), enPer=e=>{ if(x.per!=='fechas') return lbMesOk(e.mk); const d=lbDia(e.t); return d>=d1&&d<=d2; };
   const A=T.filter(e=>(!x.dir||String(e.d)===x.dir)&&(!x.tfs.length||x.tfs.includes(e.f))), M=A.filter(enPer), mia=e=>x.ind?e.s===x.ind:!x.fam||e.fam===x.fam;   // A = todo el historial; M = lo elegido, todas las familias
-  const L=M.filter(mia), r=x.modo==='pct'?100:x.rs, nf=(x.ind||x.fam||'Todas las familias')+(x.tfs.length?' · '+lbTfsTx():'')+(lbPerTx()?' · '+lbPerTx():''), o=lbSum(L), num=v=>v.toLocaleString('en-US');
+  const L=M.filter(mia), r=x.modo==='pct'?100:x.rs, nf=(x.ind||x.fam||'Todas las familias')+(x.tfs.length?' · '+lbTfsTx():'')+(lbPerTx()?' · '+lbPerTx():''), o=lbSum(L), msR={}; L.forEach(e=>msR[e.mk]=(msR[e.mk]||0)+e.r); const msV=Object.values(msR), num=v=>v.toLocaleString('en-US');
   if(!L.length) h+='<div class="card empty" style="margin-top:14px">No hay escaleras con estos filtros.</div>'; else {
   h+=`<div class="grid k6 lbk" style="margin-top:14px">`;
   if(x.modo==='pct'){
@@ -910,7 +942,7 @@ function vLab(){
   } else {
     const c=lbFijo(L,r);
     h+=kpi('Escaleras',num(o.n),'',esc(nf))+kpi('Efectividad',pct(o.g,o.n).toFixed(1)+'%','',`${num(o.g)} pagan`)+kpi('SL',o.sl,o.sl?'neg':'',`${pct(o.sl,o.n).toFixed(1)}% de las escaleras`)
-     +kpi('Resultado',sg(o.r*r,0),cl(Math.round(o.r*r)),`${sg(o.r*r/o.n)} por escalera`)+kpi('DD medio',$$(-o.q*r/o.n,0),'neg','por escalera')+kpi('Peor caída',$$(-c.caida,0),'neg','desde el punto más alto');
+     +kpi('Resultado',sg(o.r*r,0),cl(Math.round(o.r*r)),`${sg(o.r*r/o.n)} por escalera`)+kpi('Peor caída',$$(-c.caida,0),'neg','desde el punto más alto')+kpi('Meses que ganan',msV.filter(v=>v>0).length+' de '+msV.length,'','DD medio '+$$(-o.q*r/o.n,0));
     h+=`</div><div class="card" style="margin-top:14px"><h3>Resultado acumulado · ${esc(nf)} <span class="r mute" style="font-size:12px;font-weight:400">${$$(r,0)} por escalera</span></h3>${lbCurva(c.C,0,v=>sg(v,0))}</div>`;
   }
   }
@@ -920,36 +952,49 @@ function vLab(){
   const IND=f=>[...new Set(T.filter(e=>e.fam===f).map(e=>e.s))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
   const gr=(w,n)=>{ const lar=n>(cel?6:9), a=58; return `grid-template-columns:${w}px repeat(${n},minmax(${lar?a:0}px,1fr))${lar?`;min-width:${w+n*(a+4)}px`:''}`; }, nT=COL.length>1?1:0;
   const filaT=q=>COL.map(t=>cd(q,t)).join('')+(nT?to(Z[q+'|T']):'');
+  const YL=(x.per==='fechas'?M:A.filter(e=>!x.m2.length||x.m2.includes(e.mk.slice(5)))).filter(mia), Yc=(Q,t)=>t==='T'?Q:Q.filter(e=>lbCol(e.f)===t), YK=COL.concat(nT?['T']:[]);
+  h+=`<div class="grid lba2" style="margin-top:14px"><div class="card"><h3>Año por año · ${esc(ver)} <span class="r mute" style="font-size:12px;font-weight:400">${esc(x.ind||x.fam||'Todas las familias')} · % que pagan y resultado</span></h3>
+   <div class="tw"><div class="lbm" style="${gr(cel?48:58,YK.length)}"><div class="lbn"></div>${YK.map(t=>`<div class="lbh">${t==='T'?'Total':lbTf(t)}</div>`).join('')}
+   ${AN.map(y=>{ const Q=YL.filter(e=>e.mk.slice(0,4)===y), op=x.per==='fechas'||!x.an.length||x.an.includes(y)?'':'opacity:.35;'; return `<div class="lbn" style="${op}"><button class="lbi mm${x.per==='todo'&&x.an.includes(y)?' on':''}" onclick="lbAn('${y}')">${y}</button></div>`+YK.map(t=>{ const q=Yc(Q,t); return `<div style="display:grid;grid-template-columns:minmax(0,1fr);min-width:0;${op}">${to(q.length?q:null)}</div>`; }).join(''); }).join('')}
+   <div class="lbn"><span class="lbi mm">Total</span></div>${YK.map(t=>{ const q=Yc(L,t); return to(q.length?q:null); }).join('')}</div></div>
+   <div class="nota">Los años sin marcar se ven apagados y no entran en el Total.</div></div>
+   <div class="card"><h3>Comparar versiones <span class="r mute" style="font-size:12px;font-weight:400">misma combinación${lbPerTx()?' · '+esc(lbPerTx()):''}</span></h3><div class="lbo">${(()=>{ const W=LM.vers.map(v=>{ const Z=LD[v+'/'+lbCb()]; if(!Z) return {v}; const Q=Z.filter(e=>(!x.dir||String(e.d)===x.dir)&&(!x.tfs.length||x.tfs.includes(e.f))&&enPer(e)&&mia(e)); return {v,o:lbSum(Q),c:lbFijo(Q,r).caida}; }), mx=Math.max(.01,...W.map(w=>w.o?Math.abs(w.o.r):0));
+     return W.map(w=>`<button class="lbvs${w.v===ver?' on':''}" onclick="lbSet('v','${w.v}')"><b>${esc(w.v)}</b>${w.o?`<span><i><i style="width:${Math.max(2,Math.abs(w.o.r)/mx*100).toFixed(0)}%;background:var(${w.o.r>=0?'--green':'--red'})"></i></i><small>${num(w.o.n)} esc. · ${w.o.sl} SL · peor caída ${$$(-w.c,0)}</small></span><b class="${cl(Math.round(w.o.r*r))}">${sg(w.o.r*r,0)}</b>`:`<span class="mute">${LERR?'Sin datos':'Cargando…'}</span><b></b>`}</button>`).join(''); })()}</div>
+   <div class="nota">Con ${$$(r,0)} fijos. Toca una versión para ver todo con ella. Una diferencia pequeña puede ser suerte.</div></div></div>`;
   h+=`<div class="card" style="margin-top:14px"><h3>Efectividad por temporalidad${lbPerTx()?' · '+esc(lbPerTx()):''} <span class="r mute" style="font-size:12px;font-weight:400">% que pagan · resultado con ${$$(r,0)} fijos</span></h3>
    <div class="tw"><div class="lbm" style="${gr(cel?58:84,COL.length+nT)}"><div class="lbn"></div>${COL.map(f=>`<div class="lbh">${lbTf(f)}</div>`).join('')}${nT?'<div class="lbh">Total</div>':''}
    ${LF.map(f=>{ const I=IND(f), ab=I.length>1&&x.ab.includes(f); return `<div class="lbn">${I.length>1?`<button class="lba${ab?' on':''}" aria-expanded="${ab}" onclick="lbAbrir('${f}')">${f} ${ab?'▴':'▾'}</button>`:`<span class="lba">${f}</span>`}</div>`+filaT(f)+(ab?I.map(q=>`<div class="lbn"><button class="lbi${x.ind===q?' on':''}" title="${x.ind===q?'Quitar el filtro':'Ver solo este índice'}" onclick="lbSet('ind','${x.ind===q?'':q}')">${q}</button></div>`+filaT(q)).join(''):''); }).join('')}</div></div>
    <div class="nota">Toca una familia para abrir sus índices y una celda para ver su detalle. Verde gana, rojo pierde; más fuerte = más dinero. Borde punteado = menos de 30 escaleras: son pocas para decidir.</div></div>`;
   // mes por mes: siempre todo el historial; por temporalidad, o por indice (por familia si no hay una elegida)
-  const fm=x.ind?lbFam(x.ind):x.fam, cI=fm?IND(fm):LF, porI=x.mm==='ind'&&cI.length>1, B=A.filter(porI?e=>!fm||e.fam===fm:mia), cols=porI?cI:COL, enC=porI?(fm?(e,c)=>e.s===c:(e,c)=>e.fam===c):(e,c)=>lbCol(e.f)===c;
+  const fm=x.ind?lbFam(x.ind):x.fam, cI=fm?IND(fm):LF, porI=x.mm==='ind'&&cI.length>1, porA=x.mm==='an'||(x.mm==='ind'&&!porI), B=(x.per==='fechas'?M:A.filter(e=>lbMesOk(e.mk))).filter(porI?e=>!fm||e.fam===fm:mia), cols=porI?cI:COL, enC=porI?(fm?(e,c)=>e.s===c:(e,c)=>e.fam===c):(e,c)=>lbCol(e.f)===c;
   const Y={}; B.forEach(e=>{ const m=Y[e.mk]=Y[e.mk]||{T:[]}; m.T.push(e); const c=cols.find(q=>enC(e,q)); (m[c]=m[c]||[]).push(e); });
   const claves=cols.concat(cols.length>1?['T']:[]), res=c=>MK.map(m=>Y[m]&&Y[m][c]).filter(q=>q).map(q=>lbSum(q).r*r), cuenta=c=>{ const v=res(c); return v.length?v.filter(q=>q>0).length+'/'+v.length:'—'; }, rt=res('T').sort((a,b)=>b-a), st=rt.reduce((a,b)=>a+b,0);
   h+=`<div class="card" style="margin-top:14px"><h3>Mes por mes · ${esc(porI?fm||'Todas las familias':x.ind||x.fam||'Todas las familias')} <span class="r mute" style="font-size:12px;font-weight:400">${$$(r,0)} fijos por escalera</span></h3>
-   ${cI.length>1?`<div class="cfn"><div class="ops" style="margin-bottom:10px">${cfOp('Por temporalidad',!porI,"lbSet('mm','tf')")}${cfOp(fm?'Por índice':'Por familia',porI,"lbSet('mm','ind')")}</div></div>`:''}
+   <div class="cfn"><div class="ops" style="margin-bottom:10px">${cfOp('Por año',porA,"lbSet('mm','an')")}${cfOp('Por temporalidad',!porA&&!porI,"lbSet('mm','tf')")}${cI.length>1?cfOp(fm?'Por índice':'Por familia',porI,"lbSet('mm','ind')"):''}</div></div>
+   ${porA?(()=>{ const ys=AN.filter(y=>MK.some(m=>m.slice(0,4)===y)); return `<div class="lbm" style="grid-template-columns:${cel?44:64}px repeat(${ys.length},minmax(0,1fr))"><div class="lbn"></div>${ys.map(y=>`<div class="lbh">${y}</div>`).join('')}${MESES.map((t,i)=>{ const m=String(i+1).padStart(2,'0'); return !MK.some(k=>k.slice(5)===m)?'':`<div class="lbn"><span class="lbi mm">${t.slice(0,3)}</span></div>`+ys.map(y=>{ const k=y+'-'+m, Q=Y[k]&&Y[k].T; return Q?`<button class="lbc" style="${lbSt(lbSum(Q).r)}${LBX.k===k?'border-color:var(--txt)':''}" onclick="lbDet('${k}')"><b>${sg(lbSum(Q).r*r,0)}</b><small>${lbGP(Q)}</small></button>`:'<div class="lbc" style="color:var(--mute)">—</div>'; }).join(''); }).join('')}
+     <div class="lbn"><span class="lbi mm">Total</span></div>${ys.map(y=>{ const Q=B.filter(e=>e.mk.slice(0,4)===y); return `<div class="lbc" style="${lbSt(lbSum(Q).r/3)}"><b>${sg(lbSum(Q).r*r,0)}</b><small>${lbGP(Q)}</small></div>`; }).join('')}</div>`; })():`
    <div class="tw"><div class="lbm" style="${gr(cel?44:64,claves.length)}"><div class="lbn"></div>${claves.map(c=>`<div class="lbh" style="align-self:center">${c==='T'?'Total':porI?esc(c):lbTf(c)}</div>`).join('')}
-   ${MK.map(m=>`<div class="lbn"><button class="lbi mm${x.per==='meses'&&x.mes.includes(m)?' on':''}" onclick="lbMesUno('${m}')">${lbMesTx(m)}</button></div>`+claves.map(c=>to(Y[m]&&Y[m][c])).join('')).join('')}
-   <div class="lbn mute" style="font-size:12px;justify-content:center">Ganan</div>${claves.map(c=>`<div class="lbh" style="color:var(--txt);font-size:12.5px;padding:7px 0">${cuenta(c)}</div>`).join('')}</div></div>
-   <div class="nota">${rt.length} ${rt.length===1?'mes':'meses'}: ${rt.filter(v=>v>0).length} ganan y ${rt.filter(v=>v<0).length} pierden. Total <b>${sg(st,0)}</b>${rt.length>4?`; sin los 2 mejores meses, <b>${sg(st-rt[0]-rt[1],0)}</b>`:''}. Toca un mes para filtrarlo; esta tabla siempre enseña todo el historial.</div></div>`;
+   ${MK.map(m=>`<div class="lbn"><button class="lbi mm${LBX.k===m?' on':''}" onclick="lbDet('${m}')">${lbMesTx(m)}</button></div>`+claves.map(c=>to(Y[m]&&Y[m][c])).join('')).join('')}
+   <div class="lbn mute" style="font-size:12px;justify-content:center">Ganan</div>${claves.map(c=>`<div class="lbh" style="color:var(--txt);font-size:12.5px;padding:7px 0">${cuenta(c)}</div>`).join('')}</div></div>`}
+   <div class="nota">${rt.length} ${rt.length===1?'mes':'meses'}: ${rt.filter(v=>v>0).length} ganan y ${rt.filter(v=>v<0).length} pierden. Total <b>${sg(st,0)}</b>${rt.length>4?`; sin los 2 mejores meses, <b>${sg(st-rt[0]-rt[1],0)}</b>`:''}. Toca un mes para ver sus operaciones.</div></div>`;
+  if(LBX.k&&MK.includes(LBX.k)) h+=lbDetalle(A.filter(e=>e.mk===LBX.k&&mia(e)),r);
   const [cf,ct]=String(x.cel).split('|'), Q=Z[x.cel]||[], cn=cf+' '+lbTf(+ct);
   if(Q.length){
     const q=lbSum(Q), gm=q.g?(q.r+q.sl)/q.g*r:0, nec=gm>0?100*r/(r+gm):100, ms={};
-    Q.forEach(e=>{ const m=lbDia(e.t).slice(0,7); ms[m]=(ms[m]||0)+e.r*r; });
+    const pA=new Set(Q.map(e=>e.mk)).size>13; Q.forEach(e=>{ const m=pA?e.mk.slice(0,4):e.mk; ms[m]=(ms[m]||0)+e.r*r; });
     const mk=Object.keys(ms).sort(), mx=Math.max(1,...mk.map(m=>Math.abs(ms[m]))), mg=mk.filter(m=>ms[m]>0).length, mp=mk.filter(m=>ms[m]<0).length;
     h+=`<div class="grid two" style="margin-top:14px"><div class="card"><h3>${esc(cn)} <span class="r mute" style="font-size:12px;font-weight:400">${$$(r,0)} fijos</span></h3>
       <div class="kp"><div>Escaleras<b>${q.n}</b></div><div>Pagan<b>${q.g} · ${pct(q.g,q.n).toFixed(0)}%</b></div><div>SL<b class="${q.sl?'neg':''}">${q.sl}</b></div><div>Resultado<b class="${cl(Math.round(q.r*r))}">${sg(q.r*r,0)}</b></div></div>
       <div class="mute" style="font-size:13px;line-height:1.5">Cada escalera que paga deja <b>${sg(gm)}</b> en promedio y cada SL quita <b>${$$(r,0)}</b>. Necesita que paguen más de <b>${nec.toFixed(1)}%</b> para ganar; paga el <b>${pct(q.g,q.n).toFixed(1)}%</b>.${q.n<30?' <b>Ojo: son pocas escaleras para confiar en el dato.</b>':''}</div></div>
-     <div class="card"><h3>Por mes · ${esc(cn)} <span class="r mute" style="font-size:12px;font-weight:400">${mg} gana · ${mp} pierde</span></h3><div class="lbb">${mk.map(m=>`<div><span class="${cl(Math.round(ms[m]))}">${Math.abs(ms[m])<0.5?'0':(ms[m]>0?'+':'−')+Math.abs(Math.round(ms[m])).toLocaleString('en-US')}</span><i style="height:${Math.max(3,Math.abs(ms[m])/mx*90).toFixed(0)}px;background:var(${ms[m]>=0?'--green':'--red'})"></i><em>${MESES[+m.slice(5)-1].slice(0,3)}</em></div>`).join('')}</div></div></div>`;
+     <div class="card"><h3>${pA?'Por año':'Por mes'} · ${esc(cn)} <span class="r mute" style="font-size:12px;font-weight:400">${mg} gana · ${mp} pierde</span></h3><div class="lbb">${mk.map(m=>`<div><span class="${cl(Math.round(ms[m]))}">${Math.abs(ms[m])<0.5?'0':(ms[m]>0?'+':'−')+Math.abs(Math.round(ms[m])).toLocaleString('en-US')}</span><i style="height:${Math.max(3,Math.abs(ms[m])/mx*90).toFixed(0)}px;background:var(${ms[m]>=0?'--green':'--red'})"></i><em>${pA?m:lbM3(m.slice(5))}</em></div>`).join('')}</div></div></div>`;
   }
   const grp=(L,fn)=>{ const g={}; L.forEach(e=>{ const q=fn(e); (g[q]=g[q]||[]).push(e); }); return Object.keys(g).sort((a,b)=>a.localeCompare(b,'es',{numeric:true})).map(q=>[q,lbSum(g[q])]); };
   h+=`<div class="grid lb3" style="margin-top:14px"><div class="card"><h3>Hasta dónde llegó</h3>${lbTabla('Entradas',grp(L,e=>String(e.n)),r)}</div>
     <div class="card"><h3>Por índice</h3>${lbTabla('Índice',grp(L,e=>e.s),r)}</div>
     <div class="card"><h3>Compra y venta</h3>${lbTabla('Dirección',grp(L,e=>e.d>0?'▲ Compra':'▼ Venta'),r)}</div></div>
-   <div class="nota">${esc(nf)} · regla Emas (${esc(LM.motor)}) · lotes ×${LM.mult} · ${x.n==='3'?'3':'de 3 a '+x.n} entradas · respiro ${LM.resp}%. ${x.modo==='pct'?'En % de la cuenta se respeta el máximo de escaleras y una por índice y dirección; las tablas usan $100 fijos para comparar parejo.':'Cada escalera cuenta sola, sin límite de escaleras abiertas.'} Es una simulación: no incluye el lote mínimo ni el spread de la entrada, así que la cuenta real puede dar menos. Horas de Costa Rica.</div>`;
+   <div class="nota">${esc(nf)} · regla Emas (ToquesCore ${esc(ver)}) · lotes ×${LM.mult} · ${x.n==='3'?'3':'de 3 a '+x.n} entradas · respiro ${LM.resp}%. ${x.modo==='pct'?'En % de la cuenta se respeta el máximo de escaleras y una por índice y dirección; las tablas usan $100 fijos para comparar parejo.':'Cada escalera cuenta sola, sin límite de escaleras abiertas.'} Es una simulación: no incluye el lote mínimo ni el spread de la entrada, así que la cuenta real puede dar menos. Horas de Costa Rica.</div>`;
   $('vista').innerHTML='<div class="lbv">'+h+'</div>';
+  const fv=LM.vers.find(v=>!LD[v+'/'+lbCb()]); if(fv&&!LERR&&!LCG) setTimeout(()=>{ if(S.tab==='lab') lbCargar(fv+'/'+lbCb()); },0);   // las otras versiones, para comparar
 }
 
 function hace(iso){ const m=Math.round((Date.now()-new Date(iso).getTime())/60000); return m<1?'hace un momento':m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} d`; }
