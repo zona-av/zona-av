@@ -286,7 +286,7 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.28.0';
+const APP_VER = '2.29.0';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
 const API_SEN = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/senales';   // 2.28.0: historial de toques 3
@@ -489,7 +489,7 @@ document.addEventListener('visibilitychange', ()=>{
 });
 function girando(d){ GIRO=Math.max(0,GIRO+d); const b=$('bAct'); if(b) b.classList.toggle('gira',GIRO>0); }
 async function actualizar(){
-  const t0=Date.now(); girando(1); LM=null; LK=null; LERR=''; for(const k in LD) delete LD[k]; BIT=null; CFG=null; SEN=null; POR=null; PAQ=null; AL=null;
+  const t0=Date.now(); girando(1); LM=null; LK=null; LERR=''; for(const k in LD) delete LD[k]; T3={}; T3M=''; BIT=null; CFG=null; SEN=null; POR=null; PAQ=null; AL=null;
   try{ await cargar(); } finally{ setTimeout(()=>girando(-1), Math.max(0,700-(Date.now()-t0))); }
 }
 
@@ -861,19 +861,23 @@ function lbDetalle(M0,r){
 function lbAbrir(f){ const x=S.lb; x.ab=x.ab.includes(f)?x.ab.filter(q=>q!==f):x.ab.concat(f); guardar(); pintar(); }
 function lbNum(k,v){ v=+v; const mx={rs:1e6,pc:100,cap:1e7,max:10}[k]; if(!(v>0)){ toast('Pon un número mayor que 0'); pintar(); return; } S.lb[k]=k==='max'?Math.max(1,Math.min(mx,Math.round(v))):Math.min(mx,v); guardar(); pintar(); }
 function lbReintentar(){ LERR=''; LM=null; LK=null; pintar(); }
+async function lbAbre(){
+  if(!window.DecompressionStream || !crypto.subtle) throw 'Actualiza el navegador o el sistema del teléfono para ver el Laboratorio';
+  if(!LM){ const r=await fetch('./lab/meta.json?'+Date.now(),{cache:'no-store'}); if(!r.ok) throw 'No se encontraron los datos'; LM=await r.json(); LK=null; }
+  if(!LK){ const r=await api('labk',{k:LM.k},API_CU); if(!r||!r.ok) throw (r&&r.msg)||'Sin permiso'; LK=await crypto.subtle.importKey('raw',lbB64(r.k),'AES-GCM',false,['decrypt']); }
+}
+async function lbBin(k){
+  const r=await fetch('./lab/'+k+'.bin?v='+LM.v); if(!r.ok) throw 'No se encontraron los datos'; const b=await r.arrayBuffer();
+  const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},LK,b.slice(12));
+  return JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+}
+const lbArma=o=>{ let t=0; return o.t.map((d,i)=>{ t+=d; return {t, mk:lbDia(t).slice(0,7), s:o.s[o.i[i]], fam:lbFam(o.s[o.i[i]]), f:o.f[o.g[i]], d:o.d[i], m:Math.max(0,o.m[i]), n:o.n[i], x:o.x[i], r:o.r[i]/1e4, q:o.q[i]/1e3}; }); };
 async function lbCargar(k=lbClave()){
   if(LCG || LD[k] || LERR) return; LCG=k; girando(1);
   try{
-    if(!window.DecompressionStream || !crypto.subtle) throw 'Actualiza el navegador o el sistema del teléfono para ver el Laboratorio';
-    if(!LM){ const r=await fetch('./lab/meta.json?'+Date.now(),{cache:'no-store'}); if(!r.ok) throw 'No se encontraron los datos'; LM=await r.json(); LK=null; }
-    if(k[0]==='/') k=lbVer()+k;
-    if(!LK){ const r=await api('labk',{k:LM.k},API_CU); if(!r||!r.ok) throw (r&&r.msg)||'Sin permiso'; LK=await crypto.subtle.importKey('raw',lbB64(r.k),'AES-GCM',false,['decrypt']); }
-    const r=await fetch('./lab/'+k+'.bin?v='+LM.v); if(!r.ok) throw 'No se encontraron los datos';
-    const b=await r.arrayBuffer();
-    const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},LK,b.slice(12));
-    const o=JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
-    let t=0; LD[k]=o.t.map((d,i)=>{ t+=d; return {t, mk:lbDia(t).slice(0,7), s:o.s[o.i[i]], fam:lbFam(o.s[o.i[i]]), f:o.f[o.g[i]], d:o.d[i], m:Math.max(0,o.m[i]), n:o.n[i], x:o.x[i], r:o.r[i]/1e4, q:o.q[i]/1e3}; });
-    const cb='/'+lbCb(); Object.keys(LD).filter(q=>q!==k&&!q.endsWith(cb)).slice(0,-6).forEach(q=>delete LD[q]);   // no guardar todas en memoria
+    await lbAbre(); if(k[0]==='/') k=lbVer()+k;
+    LD[k]=lbArma(await lbBin(k));
+    const cb='/'+lbCb(); Object.keys(LD).filter(q=>q!==k&&!q.endsWith(cb)).slice(0,-10).forEach(q=>delete LD[q]);   // no guardar todas en memoria
   }catch(e){ if(e!=='sesión') LERR=typeof e==='string'?e:'No se pudieron abrir los datos ('+(e.message||e.name)+')'; }
   finally{ girando(-1); LCG=''; if(S.tab==='lab'||S.tab==='est'){ ANIM=false; pintar(); ANIM=true; } }
 }
@@ -915,7 +919,9 @@ function lbCelda(o,k,sel,cel){
   const tx=`<b>${pct(o.g,o.n).toFixed(0)}%</b><span>${sg(u,0)}</span><small>${o.n.toLocaleString('en-US')} esc.</small>`;
   return cel?`<button class="lbc${sel?' on':''}" style="${st}${sel?'border:2px solid var(--blue)':''}" onclick="lbSet('cel','${cel}')" title="${o.n} escaleras · ${o.sl} SL">${tx}</button>`:`<div class="lbc" style="${st}" title="${o.n} escaleras · ${o.sl} SL">${tx}</div>`;
 }
+const lbModo=()=>`<div class="cfn"><div class="tqs" style="margin-bottom:14px">${[['esc','Escaleras'],['t3','Todos los toques 3']].map(([k,t])=>`<button class="${(S.lb.vista==='t3')===(k==='t3')?'on':''}" aria-pressed="${(S.lb.vista==='t3')===(k==='t3')}" onclick="lbSet('vista','${k}')">${t}</button>`).join('')}</div></div>`;
 function vLab(){
+  if(S.lb.vista==='t3') return vT3();
   const x=S.lb, k=lbClave(), T=LD[k];
   if(!T) lbCargar();
   if(LM) x.an=x.an.filter(y=>lbAnios().includes(y)); const MK=LM?lbMeses().filter(m=>x.per==='fechas'||lbMesOk(m)):[], AN=LM?lbAnios():[], ver=lbVer();
@@ -925,7 +931,7 @@ function vLab(){
   const cel=innerWidth<=820, fil=!cel||LBF, tx=[(x.ind||x.fam||'Todas las familias')+' · '+lbTfsTx(), (x.e==='0'?'0 del Fibo':'EMA'+x.e)+' → AV'+x.a+' · '+x.n+' entradas · TP '+x.t+'% · '+(x.modo==='pct'?x.pc+'% de la cuenta':$$(+x.rs,0))+(lbPerTx()?' · '+lbPerTx():'')+({'1':' · compras','-1':' · ventas'}[x.dir]||'')];
   const tfB=`<button class="btn${x.tfs.length?' p':''}" style="text-align:left;width:100%;padding:11px 12px" aria-expanded="${LBH}" onclick="LBH=!LBH;pintar()">${x.tfs.length>4&&!LB_AT.some(q=>q[1].join()===x.tfs.join())?x.tfs.length+' elegidas':lbTfsTx()} ▾</button>`;
   const indS=`<select class="${x.ind?'on':''}" style="width:100%" onchange="lbSet('ind',this.value)"><option value="">Todos</option>${inds.map(i=>`<option ${i===x.ind?'selected':''}>${esc(i)}</option>`).join('')}</select>`;
-  let h=`<div class="card"><h3>Probar combinación <span class="r">${LM?`<span class="badge b-ok">${lbMesTx(lbDia(LM.desde).slice(0,7))} al ${+lbDia(LM.hasta).slice(8)} ${lbMesTx(lbDia(LM.hasta).slice(0,7))}</span>`:''}</span></h3>
+  let h=lbModo()+`<div class="card"><h3>Probar combinación <span class="r">${LM?`<span class="badge b-ok">${lbMesTx(lbDia(LM.desde).slice(0,7))} al ${+lbDia(LM.hasta).slice(8)} ${lbMesTx(lbDia(LM.hasta).slice(0,7))}</span>`:''}</span></h3>
    ${cel?`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px"><div style="font-size:14px;line-height:1.45"><b>${esc(tx[0])}</b><br><span class="mute">${esc(tx[1])}</span></div><button class="btn" style="padding:11px 12px" onclick="LBF=!LBF;pintar()">${LBF?'Listo':'Filtros'}</button></div>`:''}
    <div class="lbt2"><div>${`<span>Índice</span>${indS}`}</div><div><span>Temporalidad</span>${tfB}</div></div>
    ${LBH?`<div class="lbh2 cfn"><div class="ops">${LB_AT.map(([t,L])=>cfOp(t,L.join()===x.tfs.join(),`lbTfs([${L}])`)).join('')}</div><div class="mute" style="font-size:12px;margin:12px 0 0">O marca las que quieras:</div><div class="ops lbt3">${LB_T.map(t=>cfOp(lbNom(t),x.tfs.includes(t),`lbTfUno(${t})`)).join('')}</div><button class="btn p" style="width:100%;padding:12px;margin-top:12px" onclick="LBH=false;pintar()">Listo</button></div>`:''}
@@ -1681,6 +1687,48 @@ function vSen(){
       (g?`Escalera de ${x.n||'—'} entradas · cerró en ${minTx(x.m)}`:x.p==='P'||x.p==='A'?`${x.p==='P'?'Pagó':'Se anuló'} en ${minTx(x.m)}${x.pm!==null?' · llegó a '+x.pm+'%':''}`:x.p==='V'?'72 h sin pagar ni anularse':'Todavía no paga ni se anula')+(g?'':'<br>'+(ESC_TX[x.es]||'La Escalera no entró'))+(x.v?' · ya estaba al abrir el Escáner':'')]; },
     pie:`Sale de los avisos del Escáner y de las escaleras cerradas. Se guarda desde el ${tqFe(SEN_INI)} y ya no se borra. Se anuló = tocó el SL o el toque dejó de valer antes de pagar. Donde entró la Escalera manda su resultado en dinero.`});
   $('vista').innerHTML=h+'</div>';
+}
+
+// ---------------------------------------------------------------- 2.29.0: LABORATORIO > Todos los toques 3
+// lab/<version>/toques.bin: cada toque 3 del motor, con los minutos hasta cada TP (tt), hasta cada SL (ts) y el maximo pagado antes de cada SL (pm).
+// Pago = llego al TP antes de tocar el SL. TP = % desde el extremo en contra hasta el impulso; SL = AV1, AV2 o AV3 del Fibo del toque 1.
+// La Escalera sale de los mismos datos de "Escaleras", con el inicio y las entradas de la demo (T3D), el SL elegido como ultima entrada y $100 de riesgo.
+const T3TP=[30,35,40,45,50,60,80,100], T3SL=[['AV1','más cerca'],['AV2','intermedio'],['AV3','más lejos']], T3D={'FlipX':['50',1,40,4],'FX Vol':['0',2,45,3],'FiboX':['0',2,45,5],'PainX':['0',2,40,5],'GainX':['0',2,40,5]};
+S.lq=Object.assign({},TQ0,{tp:0,sl:-1,v:''},(S.lq&&typeof S.lq==='object')?S.lq:{},{ind:'',tf:0,dia:''});
+if(!Array.isArray(S.lq.an)) S.lq.an=[]; if(!Array.isArray(S.lq.me)) S.lq.me=[]; if(S.lq.tipo==='ult') S.lq.tipo='am'; if(S.lq.tp&&!T3TP.includes(S.lq.tp)) S.lq.tp=0;
+let T3={}, T3C=false, T3M='';                                                // filas por version; T3M = TP y SL con que estan marcadas
+const t3Ver=()=>LM.t3.includes(S.lq.v)?S.lq.v:LM.t3[0], t3Tp=f=>S.lq.tp||T3D[f][2], t3Sl=f=>S.lq.sl<0?T3D[f][1]:S.lq.sl;
+const t3Cb=f=>[T3D[f][0],t3Sl(f)+1,t3Tp(f),T3D[f][3]].join('-'), t3Esc=()=>[0,40,45].includes(S.lq.tp)?[...new Set(LF.map(t3Cb))]:[];
+async function t3Cargar(){
+  if(T3C||LERR) return; T3C=true; girando(1);
+  try{ await lbAbre(); const v=t3Ver();
+    if(!T3[v]){ const o=await lbBin(v+'/toques'); let t=0; T3[v]={o,L:o.t.map((d,i)=>{ t+=d; const s=o.s[o.i[i]]; return {t,k:lbDia(t),s,fam:lbFam(s),f:o.f[o.g[i]],d:o.d[i],i,p:'O',m:null,pm:0,e:false,u:null}; }).filter(x=>x.t>=LM.desde).reverse()}; T3M=''; }
+    else for(const k of t3Esc()) if(!LD[v+'/'+k]) LD[v+'/'+k]=lbArma(await lbBin(v+'/'+k));
+  }catch(e){ if(e!=='sesión') LERR=typeof e==='string'?e:'No se pudieron abrir los datos ('+(e.message||e.name)+')'; }
+  finally{ girando(-1); T3C=false; if(D&&S.tab==='lab'){ ANIM=false; pintar(); ANIM=true; } }
+}
+// marca cada toque con el TP y el SL elegidos y lo une con su escalera
+function t3Marca(v,con){
+  const id=[v,S.lq.tp,S.lq.sl,con].join(); if(T3M===id) return; T3M=id; const {o,L}=T3[v], E=new Map(), K=e=>e.s+'|'+e.f+'|'+e.t+'|'+e.d;
+  if(con) LF.forEach(f=>LD[v+'/'+t3Cb(f)].forEach(e=>{ if(e.fam===f) E.set(K(e),e); }));
+  const C={}; LF.forEach(f=>{ const tp=t3Tp(f), a=t3Sl(f); C[f]={tp,pm:o.pm[a],ts:o.ts[a],tt:o.tt[o.tp.indexOf(tp)]}; });
+  for(const x of L){ const c=C[x.fam], i=x.i; x.pm=c.pm[i]; if(x.pm>=c.tp){ x.p='P'; x.m=c.tt[i]; } else if(c.ts[i]>=0){ x.p='A'; x.m=c.ts[i]; } else { x.p='O'; x.m=null; } const e=E.get(K(x)); x.e=!!e; x.u=e?e.r*100:null; x.n=e?e.n:null; }
+}
+function vT3(){
+  const q=S.lq, v=LM&&t3Ver(), hay=!!(LM&&T3[v]), F=hay?t3Esc().filter(k=>!LD[v+'/'+k]):[], con=[0,40,45].includes(q.tp), listo=con&&hay&&!F.length;
+  if(!LERR&&(!hay||F.length)) setTimeout(t3Cargar,0);
+  if(!hay){ $('vista').innerHTML=`<div class="lbv">${lbModo()}<div class="card empty">${LERR?esc(LERR)+'<br><button class="btn" style="margin-top:10px" onclick="lbReintentar()">Reintentar</button>':'Cargando los tres años…'}</div></div>`; return; }
+  t3Marca(v,listo); q.an=q.an.filter(y=>lbAnios().includes(y)); const op=cfOp, tT=q.tp?q.tp+'%':'de la demo', tS=q.sl<0?'de la demo':T3SL[q.sl][0];
+  const h=lbModo()+`<div class="tq cfn">${tqRango('lq',lbDia(LM.desde))}<div class="card"><h3>¿Cuándo cuenta como pagado?</h3><div class="mute">Pagó si llegó al TP antes de tocar el SL. Cámbialos y todo se vuelve a contar.</div>
+    <div class="l">TP</div><div class="ops">${op('El de la demo',!q.tp,"tqSet('lq','tp',0)")}${T3TP.map(t=>op(t+'%',q.tp===t,`tqSet('lq','tp',${t})`)).join('')}</div>
+    <div class="l">SL</div><div class="ops">${op('El de la demo',q.sl<0,"tqSet('lq','sl',-1)")}${T3SL.map(([t,z],i)=>op(`${t} <span style="font-weight:400">${z}</span>`,q.sl===i,`tqSet('lq','sl',${i})`)).join('')}</div>
+    <div class="l">Versión de los toques (ToquesCore)</div><div class="ops">${LM.t3.map(z=>op(z+(z===LM.act?' (actual)':''),z===v,`tqSet('lq','v','${z}')`)).join('')}</div>
+    <div class="nota">El de la demo: TP 40% y SL AV2 en FlipX; TP 45% y SL AV3 en FX Vol y FiboX; TP 40% y SL AV3 en PainX y GainX.</div></div>`
+   +tqVista('lq',{T:T3[v].L, sinEsc:!listo, sub:`TP ${tT} · SL ${tS} · versión ${esc(v)}`,
+    esc:E=>{ if(!con) return 'El resultado de la Escalera solo está con TP 40% o 45%.'; if(!listo) return LERR?esc(LERR):'Buscando dónde entró la Escalera…'; const g=E.filter(x=>x.u>=0).length, u=E.reduce((a,x)=>a+x.u,0); return `Donde entró la Escalera: ${tqNum(g)} ganadas, ${tqNum(E.length-g)} perdidas, <b class="${cl(Math.round(u))}">${sg(u,0)}</b> con $100 de riesgo por escalera.`; },
+    fila:x=>[x.p==='P'?'pos':x.p==='A'?'neg':'mute', x.p==='P'?'✓ Pagó':x.p==='A'?'✗ No pagó':'Abierto', (x.p==='P'?`Pagó el ${t3Tp(x.fam)}% en ${minTx(x.m)}`:x.p==='A'?`Llegó a ${x.pm}% y tocó el SL en ${T3SL[t3Sl(x.fam)][0]} · duró ${minTx(x.m)}`:`Va en ${x.pm}% al terminar las velas`)+'<br>'+(!con?'Escalera: solo con TP 40% o 45%':!listo?'…':x.e?`Entró la Escalera: <b class="${x.u>=0?'pos':'neg'}">${x.u>=0?'ganó ':'perdió '}${sg(x.u)}</b>`:x.p==='P'?'Pagó antes de que entrara la Escalera':'La Escalera no entró')],
+    pie:`Simulación con las velas de la cuenta real, del ${tqFe(lbDia(LM.desde))} al ${tqFe(lbDia(LM.hasta))}. FlipX 4 y 5 y PainX/GainX 600 y 999 empiezan en julio de 2024; FiboX, en junio de 2025. PainX solo venta y GainX solo compra. La Escalera usa el inicio y las entradas de la demo, con su última entrada en el SL elegido, sin máximo de escaleras a la vez. Perdida = terminó en negativo, aunque no haya tocado el SL. En la cuenta real puede dar menos.`})+'</div>';
+  $('vista').innerHTML='<div class="lbv">'+h+'</div>';
 }
 
 // ---------------------------------------------------------------- 2.17.0: Mi Zona AV (portal del cliente)
