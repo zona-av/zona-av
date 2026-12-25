@@ -190,6 +190,19 @@ button.lbc{cursor:pointer}.lbc.on{border-color:var(--blue)}.lbc b{font-size:14px
 .lbme{margin-top:14px}.lbme .ops{margin-top:7px;gap:6px}.lbme .op{padding:0 9px;font-size:13px}.lbme .lbme2{display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr))}.lbme2 .op{padding:0!important;min-width:0}
 .estp{display:flex;flex:1 1 300px;max-width:560px}.estp button{flex:1;padding:10px 4px;font-size:13px}.esto .op{flex:1 1 auto;padding:0 8px;font-size:13px}.estt tr{cursor:pointer}
 .estc{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px}.estg{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:6px 8px;font-size:13.5px}.estg>*:not(:nth-child(3n+1)){text-align:right}
+/* 2.28.0: toques 3 (Señales y, desde la 2.29.0, el Laboratorio) */
+.tq{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.tq .pos{color:var(--green)}.tq h3{margin-bottom:4px}.tq .mute{font-size:13px}.tq .op{min-height:44px;font-size:14px;padding:0 13px}.tq .l{font-weight:600;font-size:13px;margin:14px 0 0}
+.tqs{display:flex;background:var(--card2);border-radius:10px;padding:4px;gap:3px}.tqs button{flex:1;min-height:44px;border:0;border-radius:8px;background:none;color:var(--mute);font-weight:600;font-size:14px;cursor:pointer}.tqs button.on{background:var(--blue);color:#fff}
+.tqf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}.tqf select,.tqf input{width:100%;min-height:44px}.tqf select{padding:0 6px}.tqf label{font-size:13px;color:var(--mute)}
+.tq .tqm{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr))}.tq .tqm .op{padding:0;min-width:0}
+.tqg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}.tqg b{display:block;font-size:clamp(22px,5vw,34px);line-height:1.1}
+.tqb{height:14px;border-radius:7px;overflow:hidden;display:flex;margin-top:14px;background:var(--card2)}.tqb i{display:block;background:var(--green)}.tqb i+i{background:var(--red)}
+.tq2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}.tq2>div{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.tqi{display:grid;grid-template-columns:86px 54px 56px 66px minmax(0,1fr) 46px;gap:8px;align-items:center;min-height:44px;padding:4px 6px;border:0;border-top:1px solid var(--line);background:none;color:var(--txt);font:inherit;font-size:14px;text-align:right;width:100%}button.tqi{cursor:pointer}.tqi>:first-child{text-align:left;font-weight:700;white-space:nowrap}.tqi.h{min-height:32px;color:var(--mute);font-size:13px;border:0;margin-top:8px}.tqi.on{background:color-mix(in srgb,var(--blue) 24%,transparent);border-radius:8px}.tqi .tqb{margin:0;height:10px}
+.tqc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px;text-align:center}.tqc.ms{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.tqd{min-height:58px;border:1px solid var(--line);border-radius:8px;background:var(--card2);color:var(--txt);padding:4px 1px;font:inherit;font-size:13px;line-height:1.3}button.tqd{cursor:pointer}.tqd small{color:var(--mute);display:block;font-size:13px}.tqd.on{border:2px solid var(--txt)}.tqd b{white-space:nowrap}
+.tql{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:8px}.tql .lbe .btn{align-self:center;min-height:44px}
+@media(max-width:860px){.tq2{grid-template-columns:minmax(0,1fr)}}@media(max-width:520px){.tqg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.tqi{grid-template-columns:minmax(80px,1.4fr) 1fr 1fr 1.2fr 46px;gap:5px}.tqi>:nth-child(5){display:none}.tqd .pu{display:none}.tqd b{display:block}.ms .tqd b{display:inline}.ms .tqd .pu{display:inline}}
 .cargando{opacity:.45;pointer-events:none;transition:opacity .2s}
 nav.bot{display:none}
 @media(max-width:820px){
@@ -273,10 +286,11 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.27.0';
+const APP_VER = '2.28.0';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
-const VERS = {ESCALERA:'2.3.15', ESCANER:'2.3.16', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
+const API_SEN = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/senales';   // 2.28.0: historial de toques 3
+const VERS = {ESCALERA:'2.3.16', ESCANER:'2.3.17', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
 const TABS = [['por','Mi Zona AV','★'],['dash','Dashboard','◧'],['est','Estadísticas','▤'],['sen','Señales','◉'],['lab','Laboratorio','⚗'],['lic','Licencias','⚿'],['cfg','Configuración','☰'],['aj','Ajustes','⚙']];
 
 // ---------------------------------------------------------------- estado
@@ -1575,77 +1589,98 @@ function cfgGuardadaQuitar(id){
     <div class="acts"><button class="btn" onclick="cerrar()">Cancelar</button><button class="btn p" style="background:var(--red);border-color:var(--red)" onclick="cfgGuardadaQuitarOk(${id})">Quitar</button></div>`);
 }
 async function cfgGuardadaQuitarOk(id){ cerrar(); try{ const r=await api('guardada_quitar',{id}); if(r.ok){ CFG=r; CFGT=Date.now(); vCfg(); } else toast(r.msg||'Error'); }catch(e){ if(e!=='sesión') toast('Error: '+e); } }
-// ---------------------------------------------------------------- 2.17.0: Señales (admin)
-// Cada toque 3 de los Escáneres seguido hasta que paga, toca el SL o vence (72 h). Datos: funcion web "senales".
-let SEN=null, SENC=false;
+// ---------------------------------------------------------------- 2.28.0: TOQUES 3 por rango (pantalla comun)
+// Fila: {t: minuto UTC, k: dia de Costa Rica, s: indice, f: TF en minutos, d: 1|-1, p: P pago / A no pago / V vencio / O abierta, m: minutos, pm: % maximo, e: entro la Escalera, u: su resultado en $ (o null)}
+// Seleccion de cada pantalla en S.sq (Señales): tipo ult|am|fe, dias, an, me, d1, d2, fam, dir, res; tf, ind y dia no se guardan entre visitas.
 const famDe = i => String(i||'').replace(/\s*\d+$/,'');
+const TQ0={tipo:'am',dias:7,an:[],me:[],d1:'',d2:'',fam:'',ind:'',dir:'',res:'',tf:0,dia:''};
+S.sq=Object.assign({},TQ0,{tipo:'ult',cta:''},(S.sq&&typeof S.sq==='object')?S.sq:{},{ind:'',tf:0,dia:''});
+if(!Array.isArray(S.sq.an)) S.sq.an=[]; if(!Array.isArray(S.sq.me)) S.sq.me=[];
+['senC','senF','senDir','senD','senTodo'].forEach(k=>delete S[k]);
+let TQN=12;                                                                   // toques que se ven en la lista
+function minTx(m){ return m===null||m===undefined?'—':m<60?m+' min':m<1440?Math.floor(m/60)+' h '+m%60+' min':Math.floor(m/1440)+' d '+Math.floor(m%1440/60)+' h'; }
+const tqNum=v=>v.toLocaleString('en-US'), tqP=(a,b)=>b?Math.round(a/b*100)+'%':'—', tqMenos=(d,n)=>new Date(Date.parse(d+'T00:00Z')-n*864e5).toISOString().slice(0,10);
+const tqFe=k=>+k.slice(8)+' '+MESES[+k.slice(5,7)-1].slice(0,3).toLowerCase()+' '+k.slice(0,4), tqMes=k=>MESES[+k.slice(5)-1].slice(0,3)+' '+k.slice(0,4);
+function tqQ(w){ return S[w]; }
+function tqSet(w,k,v){ const q=tqQ(w); q[k]=v; TQN=12; if(k==='fam') q.ind=''; if(k==='tipo'){ q.dia=''; if(v==='fe'&&!q.d1){ q.d2=tqHoy(w); q.d1=tqMenos(q.d2,6); } } guardar(); pintar(); }
+function tqUlt(w,n){ const q=tqQ(w); if(w==='sq'){ q.tipo='ult'; q.dias=n; } else { q.d2=tqHoy(w); q.d1=tqMenos(q.d2,n-1); } q.dia=''; TQN=12; guardar(); pintar(); }
+function tqMul(w,k,v){ const q=tqQ(w), t=k==='an'?tqAn(w).length:12; let L=!v?[]:q[k].includes(v)?q[k].filter(x=>x!==v):q[k].concat(v).sort(); q[k]=k==='me'&&L.length===t?[]:k==='an'&&t>1&&L.length===t?[]:L; q.dia=''; TQN=12; guardar(); pintar(); }
+function tqFec(w,k,v){ const q=tqQ(w); if(v){ q[k]=v; if(q.d1>q.d2) q[k==='d1'?'d2':'d1']=v; } q.dia=''; TQN=12; guardar(); pintar(); }
+function tqIrMes(w,k){ const q=tqQ(w); q.tipo='am'; q.an=[k.slice(0,4)]; q.me=[k.slice(5)]; q.dia=''; TQN=12; guardar(); pintar(); }
+function tqLimpia(w){ const q=tqQ(w); q.tf=0; q.ind=''; q.dia=''; TQN=12; pintar(); }
+function tqMas(){ TQN+=24; pintar(); }
+// desde y hasta (dias) que cubre lo elegido
+function tqTramo(w){ const q=tqQ(w), h=tqHoy(w); if(q.tipo==='ult') return [tqMenos(h,q.dias-1),h]; if(q.tipo==='fe') return [q.d1||h,q.d2||h];
+  const A=q.an.length?q.an:tqAn(w), M=q.me.length?q.me:['01','12'], a=A[0]+'-'+M[0]+'-01', y=+A[A.length-1], m=+M[M.length-1], b=new Date(Date.UTC(y,m,0)).toISOString().slice(0,10); return [a,b<h?b:h>a?h:a]; }
+function tqEn(w){ const q=tqQ(w), [a,b]=tqTramo(w); return q.tipo==='am'?r=>(!q.an.length||q.an.includes(r.k.slice(0,4)))&&(!q.me.length||q.me.includes(r.k.slice(5,7))):r=>r.k>=a&&r.k<=b; }
+function tqTx(w){ const q=tqQ(w), [a,b]=tqTramo(w); if(q.dia) return tqFe(q.dia); if(q.tipo!=='am') return a===b?(a===tqHoy(w)?'Hoy':tqFe(a)):tqFe(a)+' al '+tqFe(b);
+  const y=q.an.length?lbY(q.an):q.me.length?'':'Todo el historial', m=lbY(q.me.map(x=>MESES[+x-1].slice(0,3))); return [m,y].filter(x=>x).join(' '); }
+function tqRango(w,min){
+  const q=tqQ(w), h=tqHoy(w), op=(t,on,js)=>cfOp(t,on,js), U=[['Hoy',1],['7 días',7],['30 días',30],['90 días',90]], ul=U.map(([t,n])=>op(t,q.tipo==='ult'?q.dias===n:q.tipo==='fe'&&w!=='sq'&&q.d2===h&&q.d1===tqMenos(h,n-1),`tqUlt('${w}',${n})`)).join('');
+  const sel=(k,t,L)=>`<select class="${q[k]?'on':''}" aria-label="${t}" onchange="tqSet('${w}','${k}',this.value)">${L.map(([v,n])=>`<option value="${esc(v)}" ${q[k]===v?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
+  return `<div class="card"><h3>Rango</h3>${w==='sq'?`<div class="ops">${ul}</div>`:''}<div class="ops">${op('Año y mes',q.tipo==='am',`tqSet('${w}','tipo','am')`)}${op('Entre fechas',q.tipo==='fe',`tqSet('${w}','tipo','fe')`)}</div>
+   ${q.tipo==='am'?`<div class="l">Año</div><div class="ops">${op('Todos',!q.an.length,`tqMul('${w}','an','')`)}${tqAn(w).map(a=>op(a,q.an.includes(a),`tqMul('${w}','an','${a}')`)).join('')}</div>
+    <div class="l">Mes</div><div class="ops tqm">${op('Todos',!q.me.length,`tqMul('${w}','me','')`)}${MESES.map((t,i)=>{ const m=String(i+1).padStart(2,'0'); return op(t.slice(0,3),q.me.includes(m),`tqMul('${w}','me','${m}')`); }).join('')}</div>`:''}
+   ${q.tipo==='fe'?`${w!=='sq'?`<div class="ops">${ul}</div>`:''}<div class="tqf"><label>Desde<input type="date" min="${min}" max="${h}" value="${esc(q.d1)}" onchange="tqFec('${w}','d1',this.value)"></label><label>Hasta<input type="date" min="${min}" max="${h}" value="${esc(q.d2)}" onchange="tqFec('${w}','d2',this.value)"></label></div>`:''}
+   <div class="l">Filtros</div><div class="tqf">${sel('fam','Familia',[['','Familia: todas']].concat(LF.map(f=>[f,f])))}${sel('dir','Dirección',[['','Compra y venta'],['1','▲ Compra'],['-1','▼ Venta']])}${sel('res','Resultado',[['','Pagó y no pagó'],['P','Solo los que pagaron'],['A','Solo los que no pagaron'],['E','Solo donde entró la Escalera']])}</div></div>`;
+}
+const tqCu=L=>{ let p=0,a=0; for(const x of L) x.p==='P'?p++:x.p==='A'?a++:0; return {n:L.length,p,a}; };
+const tqBar=o=>`<span class="tqb"><i style="width:${o.n?o.p/o.n*100:0}%"></i><i style="width:${o.n?o.a/o.n*100:0}%"></i></span>`;
+// o: {T filas, sub (html), esc(L) html de la Escalera, fila(x)=>[clase, resultado, texto], pie}
+function tqVista(w,o){
+  const q=tqQ(w), en=tqEn(w), B=o.T.filter(en), F=(x,no)=>(!q.fam||famDe(x.s)===q.fam)&&(no==='ind'||!q.ind||x.s===q.ind)&&(!q.dir||x.d===+q.dir)&&(!q.res||(q.res==='E'?x.e:x.p===q.res))&&(no==='tf'||!q.tf||x.f===q.tf)&&(no==='dia'||!q.dia||x.k===q.dia);
+  const L=B.filter(x=>F(x)), c=tqCu(L), ce=c.p+c.a, E=L.filter(x=>x.e), ab=L.filter(x=>x.p==='O').length, ve=L.filter(x=>x.p==='V').length, qe=[q.tf?lbNom(q.tf):'',q.ind||q.fam].filter(x=>x);
+  let h=`<div class="card" style="border:2px solid var(--blue)"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h3 style="display:block">${esc([tqTx(w)].concat(qe).join(' · '))}</h3><div class="mute">${o.sub}</div></div>${q.tf||q.ind||q.dia?cfOp('Quitar selección',false,`tqLimpia('${w}')`):''}</div>
+   <div class="tqg"><div><b>${tqNum(c.n)}</b><span class="mute">toques 3</span></div><div><b class="pos">${tqNum(c.p)}</b><span class="mute">pagaron (${tqP(c.p,ce)})</span></div><div><b class="neg">${tqNum(c.a)}</b><span class="mute">no pagaron (${tqP(c.a,ce)})</span></div><div><b>${o.sinEsc?'—':tqNum(E.length)}</b><span class="mute">entró la Escalera</span></div></div>${tqBar(c)}
+   <div class="mute" style="margin-top:12px;line-height:1.5">${o.esc(E,L)} ${ab||ve?[ab?`${tqNum(ab)} ${ab===1?'sigue abierto':'siguen abiertos'}`:'',ve?`${tqNum(ve)} ${ve===1?'venció':'vencieron'} sin pagar ni anularse`:''].filter(x=>x).join(' y ')+'. ':''}"Pagó" no es dinero ganado: muchos pagan antes de que la Escalera entre.</div></div>`;
+  const cab=t=>`<div class="tqi h"><span>${t}</span><span>Toques</span><span>Pagó</span><span>No pagó</span><span></span><span>%</span></div>`, nada='<div class="empty">Sin toques 3 en este rango.</div>';
+  const fi=(t,Q,on,js)=>{ const z=tqCu(Q); return `<button class="tqi${on?' on':''}" aria-pressed="${on}" onclick="${js}"><span>${esc(t)}</span><span>${tqNum(z.n)}</span><span class="pos">${tqNum(z.p)}</span><span class="neg">${tqNum(z.a)}</span>${tqBar(z)}<b>${tqP(z.p,z.p+z.a)}</b></button>`; };
+  const G=(Q,k)=>{ const g={}; Q.forEach(x=>(g[x[k]]=g[x[k]]||[]).push(x)); return g; }, gt=G(B.filter(x=>F(x,'tf')),'f'), gi=G(B.filter(x=>F(x,'ind')),'s'), Lc=B.filter(x=>F(x,'dia')), gm={}; Lc.forEach(x=>{ const m=x.k.slice(0,7); (gm[m]=gm[m]||[]).push(x); });
+  const tf=Object.keys(gt).map(Number).sort((a,b)=>a-b).map(t=>fi(lbNom(t),gt[t],q.tf===t,`tqSet('${w}','tf',${q.tf===t?0:t})`)).join(''), or=s=>LF.indexOf(famDe(s));
+  const ind=Object.keys(gi).sort((a,b)=>or(a)-or(b)||a.localeCompare(b,'es',{numeric:true})).map(s=>fi(s,gi[s],q.ind===s,`tqSet('${w}','ind','${q.ind===s?'':esc(s)}')`)).join('');
+  const ms=Object.keys(gm).sort(); let cal=nada;
+  if(ms.length===1){ const u=ms[0], [y,m]=u.split('-').map(Number), D1=G(Lc,'k'); cal='<div></div>'.repeat((new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7);
+    for(let i=1,n=new Date(Date.UTC(y,m,0)).getUTCDate();i<=n;i++){ const k=u+'-'+String(i).padStart(2,'0'), z=D1[k]&&tqCu(D1[k]); cal+=z?`<button class="tqd${q.dia===k?' on':''}" aria-label="${tqFe(k)}: ${z.p} pagaron, ${z.a} no" onclick="tqSet('${w}','dia','${q.dia===k?'':k}')"><small>${i}</small><b class="pos">${z.p}</b><span class="pu"> · </span><b class="neg">${z.a}</b></button>`:`<div class="tqd" style="opacity:.45"><small>${i}</small>—</div>`; }
+    cal=`<h3>${MESES[m-1]} ${y}, día por día</h3><div class="mute"><b class="pos">Verde</b> pagó, <b class="neg">rojo</b> no pagó. Toca un día.</div><div class="tqc">${['L','M','M','J','V','S','D'].map(x=>`<span class="mute">${x}</span>`).join('')}${cal}</div>`;
+  } else cal=`<h3>Mes por mes</h3><div class="mute">Toca un mes para verlo día por día.</div>${ms.length?`<div class="tqc ms">${ms.map(k=>{ const z=tqCu(gm[k]); return `<button class="tqd" onclick="tqIrMes('${w}','${k}')"><small>${tqMes(k)}</small><b class="pos">${tqNum(z.p)}</b><span class="pu"> · </span><b class="neg">${tqNum(z.a)}</b><small>${tqP(z.p,z.p+z.a)}</small></button>`; }).join('')}</div>`:nada}`;
+  const iso=(x,m)=>new Date((x.t+m)*60000).toISOString(), fh=z=>z.slice(8,10)+'/'+z.slice(5,7)+'/'+z.slice(2,4)+' '+z.slice(11,16);
+  h+=`<div class="tq2"><div><div class="card"><h3>Por temporalidad</h3><div class="mute">Toca una para ver solo esa.</div>${tf?cab('TF')+tf:nada}</div><div class="card">${cal}</div></div><div><div class="card"><h3>Por índice</h3><div class="mute">Toca uno para ver solo ese.</div>${ind?cab('Índice')+ind:nada}</div>${o.lado?o.lado(L):''}</div></div>
+   <div class="card"><h3>Toque por toque <span class="r mute" style="font-weight:400">${tqNum(L.length)}</span></h3><div class="tql">${L.slice(0,TQN).map(x=>{ const z=iso(x,120), [k,r,t]=o.fila(x), cp=x.s+' '+lbNom(x.f)+' '+z.slice(0,10).replace(/-/g,'.')+' '+z.slice(11,16); return `<div class="lbe${k==='neg'?' sl':''}"><div><b>${esc(x.s)} · ${lbNom(x.f)}</b> ${x.d>0?'▲ Compra':'▼ Venta'}</div><b class="${k}">${r}</b><div><b>MT5 ${fh(z)}</b> <span class="mute">· CR ${fh(iso(x,-360)).slice(-5)}</span></div><button class="btn" onclick="lbCopiar('${esc(cp)}')">Copiar</button><div class="mute">${t}</div></div>`; }).join('')}</div>${L.length?'':nada}
+   ${L.length>TQN?`<button class="btn" style="width:100%;margin-top:10px;padding:12px" onclick="tqMas()">Ver más</button>`:''}<div class="nota">${o.pie}</div></div>`;
+  return h;
+}
+
+// ---------------------------------------------------------------- 2.28.0: SEÑALES = lo que paso (admin)
+// Cada toque 3 que avisaron los Escáneres, guardado en la tabla "senales" (no se borra). Lee la funcion "senales": una cuenta y un tramo de dias.
+const SEN_INI='2026-12-11', ESC_TX={entro:'Entró la Escalera', pagoAntes:'Pagó antes de que entrara la Escalera', nocabe:'No cabían las entradas', limite:'Límite o máximo de escaleras', otra:'Ya había otra temporalidad o dirección', anulo:'Se anuló antes de que entrara la Escalera'};
+let SEN=null, SENC=false, SENE='';     // {c cuenta, d1, d2, ts, L filas}
+const senCta=()=>{ const C=D.cuentas||[], q=S.sq; return (C.find(c=>c.cuenta===q.cta)||C.find(c=>String(c.modo).toUpperCase()==='REAL')||C[0]||{}).cuenta||''; };
+const tqHoy=w=>w==='sq'?D.ahora.slice(0,10):lbDia(LM.hasta), tqAn=w=>{ if(w!=='sq') return lbAnios(); const L=[]; for(let y=+SEN_INI.slice(0,4);y<=+D.ahora.slice(0,4);y++) L.push(String(y)); return L; };
+const senListo=()=>{ const [a,b]=tqTramo('sq'); return !!SEN&&SEN.c===senCta()&&SEN.d1<=a&&SEN.d2>=b; };
 async function senCargar(){
-  if(SENC) return; SENC=true; girando(1);
-  try{ const r=await api('senales',{dias:S.senD||7}); if(r&&r.ok){ SEN=r; if(S.tab==='sen') vSen(); } else if(r) toast(r.msg||'Error'); }
-  catch(e){ if(e!=='sesión') toast('Error: '+e); }
-  finally{ SENC=false; girando(-1); }
+  if(SENC||!D) return; SENC=true; girando(1); const c=senCta(), [d1,d2]=tqTramo('sq');
+  try{ const r=await api('ver',{cuenta:c,d1,d2},API_SEN); if(!r||!r.ok) throw (r&&r.msg)||'No se pudo leer';
+    SEN={c,d1,d2,ts:Date.now(),L:r.r.map(([t,s,tf,d,p,m,pm,es,n,u,v])=>({t,k:lbDia(t),s,f:tfMin(tf),d,p,m,pm,es:p==='A'&&(!es||es==='pagoAntes')?'anulo':es,e:es==='entro',n,u:u===null?null:+u,v}))}; SENE='';
+  }catch(e){ if(e!=='sesión') SENE=typeof e==='string'?e:'No se pudo leer el historial ('+(e.message||e.name)+')'; }
+  finally{ SENC=false; girando(-1); if(D&&S.tab==='sen'){ ANIM=false; pintar(); ANIM=true; } }
 }
-function senSet(k,v){ S[k]=v; guardar(); if(k==='senD'){ SEN=null; senCargar(); } vSen(); }
-function minTx(m){ if(m===null||m===undefined) return '—'; if(m<60) return m+' min'; const h=Math.floor(m/60), r=m%60; return h<48 ? h+' h'+(r?' '+String(r).padStart(2,'0'):'') : Math.round(h/24)+' d'; }
-function pctil(a,p){ if(!a.length) return null; const s=[...a].sort((x,y)=>x-y); return s[Math.min(s.length-1,Math.floor(p*(s.length-1)+0.5))]; }
-function senFiltro(){
-  const L=(SEN&&SEN.senales)||[];
-  return L.filter(x=>(!S.senC||x.cuenta===S.senC)&&(!S.senF||famDe(x.indice)===S.senF)&&(!S.senDir||String(x.dir)===S.senDir));
-}
-const ESC_TX={entro:'Entró la Escalera', pagoAntes:'Pagó antes de entrar', nocabe:'No cabían las entradas', limite:'Límite / máximo de escaleras', otra:'Otra temporalidad o dirección'};
-function senRank(L,key,lab){
-  const m={};
-  for(const x of L){ if(x.res!=='PAGO'&&x.res!=='SL') continue; const k=key(x); (m[k]=m[k]||{p:0,s:0}); x.res==='PAGO'?m[k].p++:m[k].s++; }
-  const fil=Object.entries(m).map(([k,v])=>[k,v.p,v.s,v.p/(v.p+v.s)*100]).sort((a,b)=>(b[1]+b[2])-(a[1]+a[2])).slice(0,8);
-  if(!fil.length) return `<div class="empty">Sin señales cerradas</div>`;
-  return fil.map(([k,p,s,e])=>`<div style="display:flex;align-items:center;gap:8px;padding:5px 0"><span style="width:92px">${esc(k)}</span>
-    <div style="flex:1;height:8px;background:var(--card2);border-radius:4px;overflow:hidden"><div style="height:100%;width:${e.toFixed(0)}%;background:${e>=90?'var(--green)':(e>=75?'var(--gold)':'var(--red)')}"></div></div>
-    <span class="mute" style="font-size:12px;width:96px;text-align:right">${p}/${s} · ${e.toFixed(0)}%</span></div>`).join('');
-}
-function tfGrupo(t){ const n=+String(t).replace(/\D/g,''); return n<=2?'M'+n:(n<=4?'M3–M4':(n<=6?'M5–M6':(n<=15?'M10–M15':'M16+'))); }
+function senReintentar(){ SENE=''; pintar(); }
+function senCta1(c){ S.sq.cta=c; SENE=''; tqLimpia('sq'); guardar(); }
 function senCsv(){
-  const L=senFiltro(), q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const t=[['Cuenta','Índice','TF','Dirección','Detectado','Pago máx %','Resultado','Minutos','Escalera','Entradas','Resultado $'].map(q).join(',')]
-    .concat(L.map(x=>[x.cuenta,x.indice,x.tf,x.dir>0?'Compra':'Venta',x.t,x.pm??'',x.res,x.min??'',ESC_TX[x.esc]||'',x.ent||'',x.usd??''].map(q).join(',')));
-  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+t.join('\n')],{type:'text/csv'})); a.download='Senales_'+(S.senD||7)+'dias.csv'; a.click();
+  const en=tqEn('sq'), Q=S.sq, L=SEN.L.filter(x=>en(x)&&(!Q.fam||famDe(x.s)===Q.fam)&&(!Q.ind||x.s===Q.ind)&&(!Q.dir||x.d===+Q.dir)&&(!Q.res||(Q.res==='E'?x.e:x.p===Q.res))&&(!Q.tf||x.f===Q.tf)&&(!Q.dia||x.k===Q.dia)), q=v=>'"'+String(v??'').replace(/"/g,'""')+'"', hr=(x,m)=>new Date((x.t+m)*60000).toISOString().slice(0,16).replace('T',' ');
+  const t=[['Cuenta','Índice','TF','Dirección','Hora MT5','Hora Costa Rica','Resultado','Minutos','Pago máx %','Escalera','Entradas','Resultado $'].map(q).join(',')].concat(L.map(x=>[SEN.c,x.s,lbNom(x.f),x.d>0?'Compra':'Venta',hr(x,120),hr(x,-360),{P:'Pagó',A:'No pagó',V:'Venció',O:'Abierto'}[x.p],x.m,x.pm,ESC_TX[x.es]||'',x.n,x.u].map(q).join(',')));
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+t.join('\n')],{type:'text/csv'})); a.download='Senales_'+tqTramo('sq').join('_a_')+'.csv'; a.click();
 }
 function vSen(){
-  if(!SEN){ setTimeout(senCargar,0); $('vista').innerHTML=`<div class="card empty">Cargando señales…</div>`; return; }
-  const all=SEN.senales||[], L=senFiltro();
-  const cuentas=[...new Set(all.map(x=>x.cuenta))], fams=[...new Set(all.map(x=>famDe(x.indice)))].sort();
-  const nomC=c=>{ const k=(D.cuentas||[]).find(z=>String(z.cuenta)===c); return (k&&k.dueno)?k.dueno+' '+c:((k&&String(k.modo).toUpperCase()==='REAL')?'Real ':'Demo ')+c; };
-  const pag=L.filter(x=>x.res==='PAGO'), sl=L.filter(x=>x.res==='SL'), ab=L.filter(x=>x.res==='ABIERTA'), ven=L.filter(x=>x.res==='VENCIDA');
-  const cerr=pag.length+sl.length, ef=cerr?pag.length/cerr*100:0;
-  const tm=pag.map(x=>x.min).filter(m=>m!==null&&m!==undefined), md=pctil(tm,.5);
-  const nEsc={}; for(const x of L) if(x.esc) nEsc[x.esc]=(nEsc[x.esc]||0)+1;
-  let h=`<div class="card"><h3>Señales <span class="r">${seg('',[[7,'7 días'],[30,'30 días'],[90,'90 días']],S.senD||7,"senSet.bind(null,'senD')")}<button class="btn" onclick="senCsv()" ${L.length?'':'disabled'}>Exportar CSV</button></span></h3>
-    <div class="nota" style="margin:0 0 10px">Cada toque 3 que detectan los Escáneres, seguido hasta que paga, toca el SL o vence (72 h).</div>
-    <div class="filtros">
-      <select class="${S.senC?'on':''}" onchange="senSet('senC',this.value)"><option value="">Todas las cuentas</option>${cuentas.map(c=>`<option value="${esc(c)}" ${S.senC===c?'selected':''}>${esc(nomC(c))}</option>`).join('')}</select>
-      <select class="${S.senF?'on':''}" onchange="senSet('senF',this.value)"><option value="">Todas las familias</option>${fams.map(f=>`<option ${S.senF===f?'selected':''}>${esc(f)}</option>`).join('')}</select>
-      <select class="${S.senDir?'on':''}" onchange="senSet('senDir',this.value)"><option value="">Compra y venta</option><option value="1" ${S.senDir==='1'?'selected':''}>▲ Compra</option><option value="-1" ${S.senDir==='-1'?'selected':''}>▼ Venta</option></select>
-    </div></div>`;
-  h+=`<div class="grid k6" style="margin-top:14px">
-    ${kpi('Toques 3',L.length,'',ven.length?ven.length+' vencidas':'')}
-    ${kpi('Pagaron',pag.length,'pos','')}
-    ${kpi('Tocaron SL',sl.length,sl.length?'neg':'','')}
-    ${kpi('Abiertas',ab.length,'','siguen vivas')}
-    ${kpi('% que pagó',cerr?ef.toFixed(0)+'%':'—',ef>=90?'pos':(cerr&&ef<75?'neg':''),`${pag.length} de ${cerr} cerradas`)}
-    ${kpi('Tiempo hasta pagar',md===null?'—':minTx(md),'',md===null?'':'P25 '+minTx(pctil(tm,.25))+' · P75 '+minTx(pctil(tm,.75)))}
-  </div>`;
-  h+=`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px">
-    <div class="card"><h3>Ranking por índice</h3>${senRank(L,x=>x.indice)}</div>
-    <div class="card"><h3>Ranking por temporalidad</h3>${senRank(L,x=>tfGrupo(x.tf))}</div>
-    <div class="card"><h3>De los toques 3, cuántos operamos</h3>${Object.keys(ESC_TX).map(k=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)"><span>${ESC_TX[k]}</span><b>${nEsc[k]||0}${k==='entro'&&L.length?` <span class="mute" style="font-weight:400">(${Math.round((nEsc[k]||0)/L.length*100)}%)</span>`:''}</b></div>`).join('')}</div>
-  </div>`;
-  const resB=x=>x.res==='PAGO'?'<span class="badge b-ok">Pagó</span>':x.res==='SL'?'<span class="badge b-r">Tocó SL</span>':x.res==='VENCIDA'?'<span class="badge">Vencida</span>':'<span class="badge b-y">Abierta</span>';
-  const escT=x=>x.esc==='entro'?`Entró${x.ent?' '+x.ent+' entradas':''}${x.usd!==null&&x.usd!==undefined?` · <span class="${cl(x.usd)}">${sg(x.usd)}</span>`:''}`:esc(ESC_TX[x.esc]||'—');
-  const N=S.senTodo?L.length:Math.min(L.length,60);
-  h+=`<div class="card" style="margin-top:14px"><h3>Detalle <span class="r mute" style="font-size:12px;font-weight:400">${L.length} señales</span></h3>${L.length?`<div class="tw"><table><tr><th>Índice</th><th>TF</th><th>Dir.</th><th>Detectado</th><th class="n mh">Pagó máx</th><th>Resultado</th><th class="n">Tardó</th><th class="mh">Escalera</th>${S.senC?'':'<th class="mh">Cuenta</th>'}</tr>`+
-    L.slice(0,N).map(x=>`<tr><td>${esc(x.indice)}${x.vivo?' <span class="badge b-y" title="Encontrado vivo al abrir">vivo</span>':''}</td><td>${esc(x.tf)}</td><td class="${x.dir>0?'pos':'neg'}">${x.dir>0?'▲ Compra':'▼ Venta'}</td><td>${esc(String(x.t).slice(5))}</td>
-      <td class="n mh">${x.pm!==null&&x.pm!==undefined?x.pm+'%':'—'}</td><td>${resB(x)}</td><td class="n">${x.res==='ABIERTA'?'—':minTx(x.min)}</td><td class="mh">${escT(x)}</td>${S.senC?'':`<td class="mh mute">${esc(x.cuenta)}</td>`}</tr>`).join('')+`</table></div>${L.length>N?`<button class="btn" style="width:100%;margin-top:10px" onclick="S.senTodo=1;vSen()">Ver las ${L.length}</button>`:''}`:'<div class="empty">No hay toques 3 con estos filtros.</div>'}
-    <div class="nota" style="margin-top:10px">Sale de los avisos del Escáner y de la Escalera (ea_eventos) y de las escaleras cerradas. "Pagó máx" lo manda el Escáner 2.3.7 al cerrar cada toque 3.</div></div>`;
-  $('vista').innerHTML=h;
+  const c=senCta(), listo=senListo(); if(!SENE&&c&&(!listo||Date.now()-SEN.ts>9e4)) setTimeout(senCargar,0);
+  let h=`<div class="tq cfn"><div class="tqs">${(D.cuentas||[]).map(k=>`<button class="${k.cuenta===c?'on':''}" aria-pressed="${k.cuenta===c}" onclick="senCta1('${esc(k.cuenta)}')">${esc(ctaTx(k))}</button>`).join('')}</div>${tqRango('sq',SEN_INI)}`;
+  if(!listo) h+=`<div class="card empty">${SENE?esc(SENE)+'<br><button class="btn" style="margin-top:10px" onclick="senReintentar()">Reintentar</button>':c?'Cargando historial…':'No hay cuentas.'}</div>`;
+  else h+=tqVista('sq',{T:SEN.L, sub:'Con el TP y el SL que tenía la cuenta', esc:E=>{ const Z=E.filter(x=>x.u!==null), g=Z.filter(x=>x.u>=0).length, u=Z.reduce((a,x)=>a+x.u,0); return Z.length?`Donde entró la Escalera: ${g} ganada${g===1?'':'s'}, ${Z.length-g} perdida${Z.length-g===1?'':'s'}, <b class="${cl(u)}">${sg(u)}</b>.`:'Aquí no hay escaleras cerradas.'; },
+    lado:L=>{ const n={}; L.forEach(x=>{ if(x.es) n[x.es]=(n[x.es]||0)+1; }); return `<div class="card"><h3>Qué hizo la Escalera</h3>${Object.keys(ESC_TX).map(k=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)"><span>${ESC_TX[k]}</span><b>${tqNum(n[k]||0)}</b></div>`).join('')}<button class="btn" style="width:100%;margin-top:10px;padding:12px" onclick="senCsv()" ${L.length?'':'disabled'}>Exportar CSV</button></div>`; },
+    fila:x=>{ const g=x.u!==null; return [x.p==='P'?'pos':x.p==='A'?'neg':'mute', g?(x.u>=0?'Ganó ':'Perdió ')+sg(x.u):x.p==='P'?'✓ Pagó':x.p==='A'?'✗ Se anuló':x.p==='V'?'Venció':x.e?'Escalera abierta':'Abierto',
+      (g?`Escalera de ${x.n||'—'} entradas · cerró en ${minTx(x.m)}`:x.p==='P'||x.p==='A'?`${x.p==='P'?'Pagó':'Se anuló'} en ${minTx(x.m)}${x.pm!==null?' · llegó a '+x.pm+'%':''}`:x.p==='V'?'72 h sin pagar ni anularse':'Todavía no paga ni se anula')+(g?'':'<br>'+(ESC_TX[x.es]||'La Escalera no entró'))+(x.v?' · ya estaba al abrir el Escáner':'')]; },
+    pie:`Sale de los avisos del Escáner y de las escaleras cerradas. Se guarda desde el ${tqFe(SEN_INI)} y ya no se borra. Se anuló = tocó el SL o el toque dejó de valer antes de pagar. Donde entró la Escalera manda su resultado en dinero.`});
+  $('vista').innerHTML=h+'</div>';
 }
 
 // ---------------------------------------------------------------- 2.17.0: Mi Zona AV (portal del cliente)
