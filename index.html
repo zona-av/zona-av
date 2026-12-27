@@ -286,11 +286,12 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.29.0';
+const APP_VER = '2.30.0';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
+const API_ALTA = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/alta';   // 2.30.0: agregar una cuenta completa en un paso
 const API_SEN = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/senales';   // 2.28.0: historial de toques 3
-const VERS = {ESCALERA:'2.3.16', ESCANER:'2.3.17', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
+const VERS = {ESCALERA:'2.4.0', ESCANER:'2.4.0', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
 const TABS = [['por','Mi Zona AV','★'],['dash','Dashboard','◧'],['est','Estadísticas','▤'],['sen','Señales','◉'],['lab','Laboratorio','⚗'],['lic','Licencias','⚿'],['cfg','Configuración','☰'],['aj','Ajustes','⚙']];
 
 // ---------------------------------------------------------------- estado
@@ -1035,14 +1036,14 @@ function vLic(){
   if(!PAQ) setTimeout(paqCargar,0);
   let h = `<div class="card" style="margin-bottom:14px"><h3>Paquete para clientes <span class="r"><button class="btn p" onclick="paqSubir()">Subir .zip</button></span></h3>
     <div class="mute">${PAQ&&PAQ.ver?`${esc(PAQ.archivo)} · ${Math.round((PAQ.tam||0)/1024)} KB · ${esc(PAQ.fecha||'')}${PAQ.ver!==VERS.ESCANER?` <span class="badge b-y">la última es ${esc(VERS.ESCANER)}</span>`:' <span class="badge b-ok">al día</span>'}`:'Todavía no hay paquete. Los clientes lo descargan desde Mi Zona AV.'}</div></div>`;
-  h += `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px"><span class="mute">${L.length} licencias · ${act} activas</span><button class="btn p" style="margin-left:auto" onclick="formLic(-1)">+ Nueva licencia</button></div>`;
+  h += `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px"><span class="mute">${L.length} licencias · ${act} activas</span><button class="btn p" style="margin-left:auto" onclick="altaAbre()">+ Agregar cuenta</button><button class="btn" onclick="formLic(-1)">Solo licencia</button></div>`;
   h += `<div class="lic">` + L.map((l,i)=>{ const [t,c]=estadoLic(l); return `
     <div class="lc ${S.selLic===i?'sel':''}" onclick="S.selLic=${S.selLic===i?-1:i};pintar()">
       <div><div class="t">${esc(l.apodo||'—')}</div><div class="s">Cuenta ${esc(l.cuenta)}</div></div>
       <div><div class="s">EA</div>${esc(l.ea)}</div>
       <div><div class="s">Vence</div>${esc(l.vence||'—')}</div>
-      <div><span class="badge ${c}">${t}</span></div>
-      <div><div class="s">Último uso</div>${esc(l.uso||'—')}</div>
+      <div><span class="badge ${c}">${t}</span>${pausaDe(l.cuenta)?' <span class="badge b-r">En pausa</span>':''}</div>
+      <div><div class="s">Último uso</div>${esc(l.uso||'sin conectar')}</div>
       <div><div class="s">Versión</div><span class="${verVieja(l.version)?'badge b-y':''}">${esc(l.version||'—')}</span></div>
     </div>` + (S.selLic===i ? `<div class="card" style="margin-top:-4px">
       ${l.notas?`<div class="mute" style="margin-bottom:6px">${esc(l.notas)}</div>`:''}
@@ -1050,6 +1051,7 @@ function vLic(){
         <button class="btn" onclick="formLic(${i})">Editar</button>
         <button class="btn" onclick="accLic(${i},'mas30')">+30 días</button>
         <button class="btn" onclick="accLic(${i},'activa')">${l.activa?'Desactivar':'Activar'}</button>
+        <button class="btn" onclick="event.stopPropagation();aj({pausaCuenta:{cuenta:'${esc(l.cuenta)}',valor:${!(D.ajustes.pausas||{})[l.cuenta]}}})">${(D.ajustes.pausas||{})[l.cuenta]?'▶ Que opere':'⏸ Pausar'}</button>
         <button class="btn" onclick="copiar(${i})">Copiar mensaje</button>
         <button class="btn d" onclick="borrar(${i})">Eliminar</button>
       </div>${verVieja(l.version)?`<div class="mute" style="margin-top:8px;font-size:12px">La versión en amarillo indica que usa un EA desactualizado (última ${VERS[l.version.split(' ')[0]]}).</div>`:''}</div>` : '');
@@ -1089,6 +1091,40 @@ function formLic(i){
     <div class="fld"><label>Notas</label><input type="text" id="fN" value="${esc(l.notas)}"></div>
     <div class="row" style="padding:6px 0"><div class="tx"><b>Activa</b></div><button class="sw ${l.activa?'on':''}" id="fAc" onclick="this.classList.toggle('on')"></button></div>
     <div class="acts"><button class="btn" onclick="cerrar()">Cancelar</button><button class="btn p" id="fG" onclick="guardarLic(${i})">Guardar</button></div>`);
+}
+// ---------------------------------------------------------------- 2.30.0: AGREGAR CUENTA (licencia, usuario, configuracion, riesgo y permiso de una vez)
+let ALTA=null;
+async function altaAbre(){
+  modal('<h3>Agregar cuenta</h3><div class="empty">Cargando…</div>',520);
+  try{ const r=await api('lista',{},API_ALTA); if(!r.ok) throw r.msg; const v=pd(D.ahora); v.setFullYear(v.getFullYear()+1);
+    const c=r.cuentas[0]; ALTA={L:r, cuenta:'', nombre:'', usuario:0, de:c?c.cuenta:'', cap:true, pct:20, fijo:100, vence:ymd(v), operar:false}; altaPinta();
+  }catch(e){ if(e!=='sesión'){ cerrar(); toast(typeof e==='string'?e:'Sin conexión'); } }
+}
+function altaLee(){ const x=ALTA; if(!x||!$('alC')) return; x.cuenta=$('alC').value.replace(/\D/g,''); x.nombre=$('alN').value; x.usuario=+$('alU').value; x.de=$('alD').value; x.vence=$('alV').value; const v=+String($('alR').value).replace(',','.'); if(x.cap) x.pct=v; else x.fijo=v; }
+function altaPon(k,v){ altaLee(); ALTA[k]=v; altaPinta(); }
+const altaRie=c=>!c.riesgo?'':c.riesgo.capital?`${+c.riesgo.pct}% del balance`:$$(c.riesgo.fijo);
+function altaPinta(){
+  const x=ALTA, c=x.L.cuentas.find(k=>k.cuenta===x.de);
+  modal(`<h3>Agregar cuenta</h3>
+    <div class="fld"><label for="alC">Número de cuenta de MT5</label><input type="text" id="alC" inputmode="numeric" value="${esc(x.cuenta)}"></div>
+    <div class="fld"><label for="alN">Nombre para reconocerla</label><input type="text" id="alN" value="${esc(x.nombre)}" placeholder="Ej.: Cecilia real"></div>
+    <div class="fld"><label for="alU">De quién es</label><select id="alU" style="width:100%"><option value="0">Mía</option>${x.L.usuarios.map(u=>`<option value="${u.id}" ${u.id===x.usuario?'selected':''}>${esc(u.nombre)} (la ve en su app)</option>`).join('')}</select></div>
+    <div class="fld"><label for="alD">Copiar la configuración de</label><select id="alD" style="width:100%" onchange="altaPon('de',this.value)">${x.L.cuentas.map(k=>`<option value="${esc(k.cuenta)}" ${k.cuenta===x.de?'selected':''}>${esc(k.apodo||'Cuenta')} · ${esc(k.cuenta)}</option>`).join('')}</select>${c?`<span class="mute" style="font-size:12px">${esc(c.familias.join(', ')||'Sin familias encendidas')} · esa cuenta arriesga ${altaRie(c)}</span>`:''}</div>
+    <div class="fld"><label for="alR">Riesgo por escalera</label><div style="display:flex;gap:8px;align-items:center"><div class="seg azul">${[[true,'% del balance'],[false,'Monto fijo']].map(([k,t])=>`<button class="${x.cap===k?'on':''}" onclick="altaPon('cap',${k})">${t}</button>`).join('')}</div><input type="text" inputmode="decimal" id="alR" value="${x.cap?x.pct:x.fijo}" style="width:90px"><span>${x.cap?'%':'USD'}</span></div></div>
+    <div class="fld"><label for="alV">Licencia hasta</label><input type="date" id="alV" value="${esc(x.vence)}"></div>
+    <div class="row" style="padding:6px 0"><div class="tx"><b>Que opere al conectarse</b><span>${x.operar?'Abrirá escaleras apenas la pongas en el MT5.':'Queda en pausa. La enciendes después aquí o en Configuración.'}</span></div><button class="sw ${x.operar?'on':''}" aria-label="Que opere al conectarse" onclick="altaPon('operar',${!x.operar})"></button></div>
+    <div class="acts"><button class="btn" onclick="cerrar()">Cancelar</button><button class="btn p" id="alG" onclick="altaOk()">Agregar</button></div>`,520);
+}
+async function altaOk(){
+  altaLee(); const x=ALTA;
+  if(!/^\d{5,12}$/.test(x.cuenta)) return toast('Escribe el número de la cuenta'); if(!x.nombre.trim()) return toast('Escribe un nombre'); if(!x.vence) return toast('Falta la fecha');
+  if(x.cap?!(x.pct>=1&&x.pct<=100):!(x.fijo>=1)) return toast('Revisa el riesgo');
+  $('alG').disabled=true;
+  try{ const r=await api('alta',{cuenta:x.cuenta,nombre:x.nombre.trim(),de:x.de,usuario:x.usuario,riesgo:{capital:x.cap,pct:x.pct,fijo:x.fijo},vence:x.vence,operar:x.operar},API_ALTA);
+    if(!r.ok){ toast(r.msg||'No se pudo'); $('alG').disabled=false; return; }
+    modal(`<h3>Cuenta ${esc(r.cuenta)} lista</h3><p>${x.operar?'Va a operar apenas se conecte.':'Queda en pausa hasta que la enciendas.'}</p><ol style="margin:0;padding-left:20px;line-height:1.7"><li>En el MT5: <b>Archivo → Iniciar sesión en la cuenta de trading</b> y entra con ella.</li><li>Si el botón <b>Algo Trading</b> quedó apagado, enciéndelo.</li><li>El Escáner toma sola su configuración en menos de 1 minuto.</li></ol><div class="acts"><button class="btn p" onclick="cerrar()">Listo</button></div>`,520);
+    ALTA=null; await cargar(false,true);
+  }catch(e){ if(e!=='sesión'){ toast(typeof e==='string'?e:'Sin conexión'); if($('alG')) $('alG').disabled=false; } }
 }
 async function guardarLic(i){
   let ea=[...document.querySelectorAll('.fE:checked')].map(x=>x.value); if(ea.indexOf('TODAS')>=0) ea=['TODAS'];
@@ -1742,14 +1778,15 @@ async function porCargar(){
 const fechaTx = d => { if(!d) return '—'; const [y,m,dd]=String(d).slice(0,10).split('-'); return (+dd)+' '+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][(+m)-1]+' '+y; };
 function porCuenta(de){
   modal(`<h3>${de?'Cambiar la cuenta '+esc(de):'Agregar una cuenta'}</h3>
-    <p class="mute" style="font-size:13px">Escribe el número de la cuenta de MT5 (Weltrade). La licencia y tu configuración pasan a la cuenta nueva. Puedes hacer 2 cambios cada 30 días; Fernando recibe un aviso.</p>
+    <p class="mute" style="font-size:13px">Escribe el número de la cuenta de MT5 (Weltrade). La licencia y tu configuración pasan a la cuenta nueva. Puedes hacer 2 cambios cada 30 días; Fernando recibe un aviso. <b>La cuenta nueva empieza en pausa:</b> revisa el riesgo en Configuración y quítale la pausa ahí.</p>
     <input id="porNum" inputmode="numeric" placeholder="Número de cuenta" style="width:100%;margin:10px 0">
     <div class="acts"><button class="btn" onclick="cerrar()">Cancelar</button><button class="btn p" onclick="porCuentaOk('${esc(de||'')}')">${de?'Cambiar':'Agregar'}</button></div>`);
 }
 async function porCuentaOk(de){
   const nueva=$('porNum').value.replace(/\D/g,'');
   try{ const r=await api('portal_cuenta',{de,nueva}); if(!r.ok) return toast(r.msg||'No se pudo');
-    POR=r; cerrar(); toast('Listo. Pon el número nuevo en tu MT5.'); cargar(false,true); vPor(); }
+    let pz=null; try{ pz=await api('ajustes',{o:{pausaCuenta:{cuenta:nueva,valor:true}}}); }catch(e){ if(e==='sesión') throw e; }   // 2.30.0: copia el riesgo de la otra cuenta: que no opere sin revisarlo
+    POR=r; cerrar(); toast(pz&&pz.ok?'Listo, quedó en pausa. Ya puedes entrar con ella en tu MT5.':'Listo. Antes de usarla, revisa el riesgo en Configuración.'); cargar(false,true); vPor(); }
   catch(e){ if(e!=='sesión') toast('Error: '+e); }
 }
 async function porBajar(){
@@ -1784,14 +1821,14 @@ function vPor(){
   const vieja=pq.ver&&vMin&&vMin!==pq.ver;
   h+=`<div class="card" style="margin-top:14px"><h3>Mis EAs</h3>
     ${vieja?`<div class="badge b-y" style="display:block;white-space:normal;padding:8px 10px;margin-bottom:10px">Tu Escáner reporta ${esc(vMin)}. Hay versión nueva: ${esc(pq.ver)}.</div>`:(vMin?`<div class="mute" style="margin-bottom:8px">Tu Escáner reporta ${esc(vMin)} ✓</div>`:'')}
-    ${pq.ver?`<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><b>Paquete completo ${esc(pq.ver)}</b> <span class="mute" style="font-size:12px">${pq.tam?Math.round(pq.tam/1024)+' KB':''}${pq.fecha?' · '+fechaTx(pq.fecha):''}</span><div class="mute" style="font-size:12px">Escalera, Escáner, EMAs_AV3 y la plantilla, listos para pegar en tu carpeta MQL5.</div></div></div>
+    ${pq.ver?`<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><b>Paquete completo ${esc(pq.ver)}</b> <span class="mute" style="font-size:12px">${pq.tam?Math.round(pq.tam/1024)+' KB':''}${pq.fecha?' · '+fechaTx(pq.fecha):''}</span><div class="mute" style="font-size:12px">Escalera y Escáner, listos para pegar en tu carpeta MQL5.</div></div></div>
       <button class="btn p" style="width:100%;padding:12px;margin-top:10px" onclick="porBajar()" ${act?'':'disabled'}>Descargar ${esc(pq.archivo||'')}</button>`:'<div class="empty">Todavía no hay paquete para descargar.</div>'}</div>`;
   h+=`<div class="card" style="margin-top:14px"><h3>Cómo instalar</h3><ol style="margin:0;padding-left:20px;line-height:1.7">
     <li>MT5: <b>Archivo → Abrir carpeta de datos</b>.</li>
     <li>Pega la carpeta <b>MQL5</b> del zip encima (reemplazar).</li>
-    <li><b>Herramientas → Opciones → Asesores Expertos</b>: permitir WebRequest para la dirección de Zona AV.</li>
-    <li><b>Navegador → Actualizar</b>. Pon el Escáner con "Configuración desde: App".</li>
-    <li>Cierra las pestañas sueltas de índices.</li></ol></div>`;
+    <li><b>Herramientas → Opciones → Asesores Expertos</b>: permitir WebRequest para <b style="word-break:break-all">https://qehuvzutrbqgppfifapp.supabase.co</b> (una sola vez).</li>
+    <li>Cierra y abre el MT5. Pon <b>EscanerToques</b> en un gráfico y enciende <b>Algo Trading</b>.</li></ol>
+    <div class="nota">Para pasar de demo a real, solo cambia de cuenta en el MT5 y revisa que Algo Trading siga encendido. Con escaleras abiertas, no cambies hasta que cierren.</div></div>`;
   h+=`<div class="card" style="margin-top:14px"><h3>Estado de mi MT5</h3>${P.licencias.map(l=>{ const e=est(l.cuenta), c=cfg(l.cuenta), f=P.fallos.filter(x=>x.cuenta===l.cuenta);
       const ok=e&&e.mins<10, apl=e&&c&&(+e.cfgv)>=(+c.version);
       return `<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${esc(l.cuenta)}</b>
@@ -1806,7 +1843,7 @@ function vPor(){
 let PAQ=null;
 async function paqCargar(){ try{ const r=await api('paquete'); if(r&&r.ok){ PAQ=r.paquete; if(S.tab==='lic') vLic(); } }catch(e){} }
 function paqSubir(){
-  modal(`<h3>Subir paquete para clientes</h3><p class="mute" style="font-size:13px">Un .zip con la carpeta MQL5 (solo .ex5, nunca .mq5), EMAs_AV3 y la plantilla limpia. Reemplaza al anterior.</p>
+  modal(`<h3>Subir paquete para clientes</h3><p class="mute" style="font-size:13px">Un .zip con la carpeta MQL5 (solo EscaleraAV3.ex5 y EscanerToques.ex5, nunca .mq5). Reemplaza al anterior.</p>
     <input id="paqVer" placeholder="Versión (ej. 2.3.7)" value="${esc(VERS.ESCANER)}" style="width:100%;margin:8px 0">
     <input id="paqZip" type="file" accept=".zip" style="width:100%;margin:8px 0">
     <div class="acts"><button class="btn" onclick="cerrar()">Cancelar</button><button class="btn p" onclick="paqSubirOk()">Subir</button></div>`);
