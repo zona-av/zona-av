@@ -286,12 +286,13 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.30.0';
+const APP_VER = '2.31.0';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
+const API_META = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/meta';   // 2.31.0: meta de ganancia diaria
 const API_ALTA = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/alta';   // 2.30.0: agregar una cuenta completa en un paso
 const API_SEN = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/senales';   // 2.28.0: historial de toques 3
-const VERS = {ESCALERA:'2.4.0', ESCANER:'2.4.0', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
+const VERS = {ESCALERA:'2.4.1', ESCANER:'2.4.1', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
 const TABS = [['por','Mi Zona AV','★'],['dash','Dashboard','◧'],['est','Estadísticas','▤'],['sen','Señales','◉'],['lab','Laboratorio','⚗'],['lic','Licencias','⚿'],['cfg','Configuración','☰'],['aj','Ajustes','⚙']];
 
 // ---------------------------------------------------------------- estado
@@ -465,7 +466,7 @@ async function entrarHuella(){
 
 async function cargar(recien, silencioso){
   try{
-    const r = await api('datos');
+    const [r] = await Promise.all([api('datos'), metaTraer()]);
     if(!r.ok){ toast(r.msg||'Error'); return; }
     D = r;
     if(D.rol==='admin' && !HIST && !HISTC) histCargar();
@@ -576,6 +577,38 @@ function setCalModo(v){ S.calModo=v; guardar(); pintar(); }
 function setDper(v){ S.dper=v; guardar(); pintar(); }
 
 // ---------------------------------------------------------------- DASHBOARD
+// 2.31.0: barra de la meta: rojo hasta el limite, 0 y lo ganado hacia la meta
+function metaCard(c, lim){
+  const st=metaEst(c); if(st==='no') return '';
+  const x=metaAct(c.cuenta), m=x.m==='auto'&&metaEa(c.cuenta).meta>0?metaEa(c.cuenta).meta:metaVal(c,x), p=c.plhoy||0; if(!(m>0)) return '';
+  const cam=(D.rol==='admin')||pCam('limites'), z=lim>0?lim/(lim+m)*100:p<0?50:0, an=p>=0?Math.min(1,p/m)*(100-z):Math.min(1,-p/(lim>0?lim:m))*z, pos=p>=0?z:z-an;
+  const bd={vieja:['b-m','FALTA ACTUALIZAR'],camino:['b-m','EN CAMINO'],hecha:['b-ok','META CUMPLIDA'],sigue:['b-y','CUMPLIDA, SIGUE HOY']}[st], col=p<0?'var(--red)':st==='camino'||st==='vieja'?'var(--blue)':'var(--green)';
+  const tx=st==='vieja'?'La meta empieza a funcionar cuando el MT5 de esta cuenta tenga la versión 2.4.1.':st==='hecha'?'Listo por hoy: no abre escaleras nuevas. Al empezar el día siguiente arranca sola.':st==='sigue'?'Abre escaleras como siempre. Mañana la meta vuelve a frenar.':
+    'Faltan <b>'+$$(m-p)+'</b> para la meta.'+(lim>0&&p>-lim?' Puedes perder <b>'+$$(lim+p)+'</b> antes del límite.':'');
+  return `<div class="card" style="margin-bottom:14px${st==='hecha'?';border-color:var(--green)':''}"><h3>Meta de hoy <span class="r"><span class="badge ${bd[0]}">${bd[1]}</span></span></h3>
+    <div style="display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap"><b style="font-size:32px;line-height:1.05;color:${col}">${sg(p)}</b><span class="mute" style="font-size:15px">de ${$$(m)} de meta</span></div>
+    <div style="position:relative;height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0 5px"><div style="position:absolute;top:0;bottom:0;left:${pos.toFixed(1)}%;width:${an.toFixed(1)}%;background:${col}"></div>${z>0?`<div style="position:absolute;top:0;bottom:0;left:calc(${z.toFixed(1)}% - 1px);width:2px;background:var(--txt)"></div>`:''}</div>
+    <div style="display:flex;justify-content:space-between;font-size:12.5px"><span class="${lim>0?'neg':'mute'}">${lim>0?'Límite −'+$$(lim,0):z>0?'':'$0'}</span><span class="pos">+${$$(m)}</span></div>
+    <div class="mute" style="font-size:13px;margin-top:8px">${tx}</div>
+    ${cam&&(st==='hecha'||st==='sigue')?`<div class="acts"><button class="btn" style="flex:1;min-height:44px" onclick="${st==='hecha'?'metaSeguir()':'metaPon(false)'}">${st==='hecha'?'Seguir hoy':'Parar por hoy'}</button></div>`:''}</div>`;
+}
+async function metaSeguir(){
+  if(!CFG){ try{ await cfgCargar(true); }catch(e){} }
+  const c=cta(), r=riesgoAhora(c), p=c.plhoy||0, lim=limiteDe(c.cuenta);
+  modal(`<h3>¿Seguir operando hoy?</h3><div style="font-size:14px">${p>0?'Ya ganaste <b class="pos">'+$$(p)+'</b>. ':''}${r>0?'La próxima escalera arriesga hasta <b class="neg">'+$$(r)+'</b>'+(p>0&&r>p?', más de lo que llevas ganado':'')+'.':''}</div>
+    <div class="nota">La meta deja de frenar solo por hoy.${lim>0?' El límite de pérdida sigue en −'+$$(lim,0)+'.':' Esta cuenta no tiene límite de pérdida diaria.'} Puede entrar enseguida si hay un toque 3 vivo con el precio en su nivel.</div>
+    <div class="acts"><button class="btn p" style="flex:1;min-height:44px" onclick="cerrar()">Parar por hoy</button><button class="btn" style="flex:1;min-height:44px" onclick="metaPon(true)">Seguir hoy</button></div>`);
+}
+async function metaPon(v){
+  const c=cta(); cerrar();
+  try{ const r=await api('seguir',{cuenta:c.cuenta,valor:v},API_META); if(!r.ok) return toast(r.msg||'No se pudo'); MT=r; pintar(); }catch(e){ if(e!=='sesión') toast('Error: '+e); return; }
+  toast(v?'Listo: el MT5 lo toma en menos de 1 minuto':'Listo: no abre más por hoy');
+}
+// riesgo de la proxima escalera: el mayor entre las familias encendidas (como la Escalera, con el balance de ahora)
+function riesgoAhora(c){
+  const q=(typeof CFG!=='undefined'&&CFG&&CFG.cuentas||[]).find(x=>x.cuenta===c.cuenta); if(!q) return 0;
+  const k=Object.assign({},q,{balance:c.balance}), N=cfgBase(k), F=famsDe(N).filter(p=>p.on).map(p=>rieFam(k,N,p)); return F.length?Math.max(...F):rieM(k,N.riesgo);
+}
 function vDash(){
   const c = cta(), E = escs();
   if(!c){ $('vista').innerHTML='<div class="card empty">Todavía no llegan reportes. Pon el EA Reporte AV en un gráfico.</div>'; return; }
@@ -587,6 +620,8 @@ function vDash(){
   const pz = D.ajustes.pausa ? `<span class="badge b-r">PAUSA REMOTA ACTIVA (todas)</span>` : (D.ajustes.pausas||{})[c.cuenta] ? `<span class="badge b-r">CUENTA EN PAUSA</span>` :
             (lim && c.plhoy <= -lim ? `<span class="badge b-r">LÍMITE DIARIO ALCANZADO</span>` : '');
   let h = pz ? `<div style="margin-bottom:12px">${pz}</div>` : '';
+  const nop=metaEa(c.cuenta).noOpera; if(nop&&c.hace<=12) h += `<div class="aviso" style="margin:0 0 12px;background:color-mix(in srgb,var(--red) 18%,transparent)"><b>El MT5 no deja operar:</b> ${esc(nop)}.</div>`;
+  h += metaCard(c, lim);
   h += `<div class="grid k6">
     ${kpi('Balance', $$(c.balance), '', esc(c.modo)+' · '+esc(c.servidor))}
     ${kpi('Equity', $$(c.equity), '', 'Flotante <span class="'+cl(flot)+'">'+sg(flot)+'</span>')}
@@ -681,6 +716,19 @@ function irMes(k){ S.mes=k; S.dia=''; guardar(); pintar(); setTimeout(()=>{ cons
 function limFijo(cuenta){ const L=D.ajustes.limites||{}; return (cuenta in L) ? L[cuenta] : D.ajustes.limite; }
 function autoDe(cuenta){ return +((D.ajustes.autos||{})[cuenta]||0); }
 function pctDe(cuenta){ return +((D.ajustes.pcts||{})[cuenta]||0); }
+// 2.31.0: meta de ganancia diaria (la mide el Escaner 2.4.1 con lo cerrado del dia; el dia es el de la PC del MT5)
+// MT = lo que contesta la funcion "meta": metas y "Seguir hoy" por cuenta, y lo que reporta el EA (dia, cumplida, toques, permiso de MT5)
+let MT={metas:{},seguir:{},est:{}};
+async function metaTraer(){ if(!tokG()) return; try{ const r=await Promise.race([api('ver',{},API_META),new Promise(z=>setTimeout(()=>z(null),5000))]); if(r&&r.ok) MT=r; }catch(e){ if(e==='sesión') throw e; } }
+const metaEa=cu=>MT.est[cu]||{dia:0,meta:0,ok:false,toques:'',noOpera:''};
+const metaAct=cu=>{ const x=MT.metas[cu]; return x&&x.v>0?{m:x.m,v:+x.v}:{m:'no',v:0}; };
+function metaVal(c,x,r){ return x.m==='auto'?r2(x.v*riesgoDe(c.cuenta,r)):x.m==='pct'?r2(((c.balance||0)-(c.plhoy||0))*x.v/100):x.m==='fijo'?x.v:0; }
+const metaTx=(c,x,r)=>x.m==='no'?'Sin meta':'+'+$$(metaVal(c,x,r))+(x.m==='auto'?' ('+x.v+'× el riesgo)':x.m==='pct'?' ('+pc1(x.v)+' del balance)':'');
+const vieja241=v=>{ const p=String(v||'').split(' ')[0].split('.').map(Number); return !(p[0]>2||p[0]===2&&(p[1]>4||p[1]===4&&p[2]>=1)); };
+function metaEst(c){   // no | vieja | camino | hecha | sigue
+  const x=metaAct(c.cuenta); const e=metaEa(c.cuenta); if(x.m==='no') return 'no'; if(!e.dia) return 'vieja';
+  if(!e.ok) return 'camino'; return +(MT.seguir[c.cuenta]||0)===+e.dia?'sigue':'hecha';
+}
 function pausaDe(cuenta){ return !!D.ajustes.pausa || !!(D.ajustes.pausas||{})[cuenta]; }
 // 2.8.0: riesgo por escalera como lo calcula el servidor (capital total = balance al inicio del dia x %)
 function riesgoDe(cuenta, r){
@@ -1202,7 +1250,7 @@ function vAj(){
   if(sec==='datos'){
     const nh=Object.values(HIST||{}).reduce((s,x)=>s+x.length,0);
     h=`<h3>Datos y cuentas</h3>
-    ${D.cuentas.map(c=>`<div class="row"><div class="tx"><b>${esc(c.cuenta)} · ${esc(c.modo)}</b><span>${esc(c.servidor)} · último reporte ${esc(c.ultimo)} · ${esc(c.version)}</span></div><span class="badge ${c.hace>=0&&c.hace<=12?'b-ok':'b-r'}">${c.hace>=0&&c.hace<=12?'Conectada':'Sin reporte'}</span></div>`).join('')||'<div class="empty">Ninguna</div>'}
+    ${D.cuentas.map(c=>`<div class="row"><div class="tx"><b>${esc(c.cuenta)} · ${esc(c.modo)}</b><span>${esc(c.servidor)} · último reporte ${esc(c.ultimo)} · ${esc(c.version)}${metaEa(c.cuenta).toques?' · toques '+esc(metaEa(c.cuenta).toques):''}</span></div><span class="badge ${c.hace>=0&&c.hace<=12?'b-ok':'b-r'}">${c.hace>=0&&c.hace<=12?'Conectada':'Sin reporte'}</span></div>`).join('')||'<div class="empty">Ninguna</div>'}
     <div class="row"><div class="tx"><b>Historial anterior al EA</b><span>${nh?nh+' días con resultado (solo calendario y rendimiento anual)':'Sin historial cargado'}</span></div>${nh?'<span class="badge b-ok">Cargado</span>':''}</div>
     <div class="row"><div class="tx"><b>Escaleras en CSV</b><span>Con el periodo y los filtros de Estadísticas</span></div><button class="btn" onclick="csvEsc()">Descargar</button></div>
     <div class="row"><div class="tx"><b>Licencias en CSV</b><span>Todas las licencias</span></div><button class="btn" onclick="csvLic()">Descargar</button></div>`;
@@ -1314,9 +1362,13 @@ const limCam=()=>!!(DIA&&CEC&&!ig(DIA,limAct(CEC)));
 const limVer=cu=>limCam()&&cu===CEC?DIA:limAct(cu);
 function limVal(c,x,r){ return x.m==='auto'?r2(x.v*riesgoDe(c.cuenta,r)):x.m==='pct'?r2(((c.balance||0)-(c.plhoy||0))*x.v/100):x.m==='fijo'?x.v:0; }
 const limTx=(c,x,r)=>x.m==='no'?'Sin límite':'−'+$$(limVal(c,x,r),0)+(x.m==='auto'?' ('+x.v+'× el riesgo)':x.m==='pct'?' ('+pc1(x.v)+' del balance)':'');
+let MET=null;   // 2.31.0: meta diaria, borrador igual que el limite
+const metCam=()=>!!(MET&&CEC&&!ig(MET,metaAct(CEC)));
+const metVer=cu=>metCam()&&cu===CEC?MET:metaAct(cu);
+function cfMeta(m){ const a=metaAct(CEC); MET=a.m===m?null:{m,v:{no:0,fijo:30,auto:1,pct:5}[m]}; NOT=''; vCfg(); }
 function cfDia(m){ const a=limAct(CEC); DIA=a.m===m?null:{m,v:{no:0,fijo:100,auto:2,pct:40}[m]}; NOT=''; vCfg(); }
-const cfCambios=c=>cfgDifs().concat(limCam()?[['Límite diario',limTx(c,limAct(c.cuenta),CB.riesgo),limTx(c,DIA,CE.riesgo)]]:[]);
-const cfHay=()=>!!(CE&&CB&&(Object.keys(cfgPartes(CE,CB)).length||limCam()));
+const cfCambios=c=>cfgDifs().concat(limCam()?[['Límite diario',limTx(c,limAct(c.cuenta),CB.riesgo),limTx(c,DIA,CE.riesgo)]]:[]).concat(metCam()?[['Meta diaria',metaTx(c,metaAct(c.cuenta),CB.riesgo),metaTx(c,MET,CE.riesgo)]]:[]);
+const cfHay=()=>!!(CE&&CB&&(Object.keys(cfgPartes(CE,CB)).length||limCam()||metCam()));
 function cfOp(t,on,js){ return `<button class="op${on?' on':''}" aria-pressed="${!!on}" onclick="${js}">${t}</button>`; }
 function cfFila(t,ch,html,m){ return `<div class="cfl"><span>${t}${ch?'<span class="cb">cambió</span>':''}</span><div class="ops${m?' m7':''}">${html}</div></div>`; }
 // opciones de un toque; "Otro" abre − valor + (tocar el valor permite escribirlo)
@@ -1333,6 +1385,7 @@ const CFN={ // valores con limites, para los botones y para escribirlos
   ddFrom:v=>{ CE.perfiles[CP].ddFrom=clampN(r2(v),0,100000); }, ddX:v=>{ CE.perfiles[CP].ddX=clampN(r2(v),0.05,5); },
   pct:v=>{ CE.riesgo.pct=clampN(Math.round(v*10)/10,1,100); }, fijo:v=>{ CE.riesgo.fijo=clampN(r2(v),1,100000); }, lim:v=>{ CE.limites.lim=clampN(r2(v),1,100000); }, maxEsc:v=>{ CE.limites.maxEsc=clampN(Math.round(v),1,10); },
   dF:v=>{ DIA={m:'fijo',v:clampN(r2(v),1,100000)}; }, dN:v=>{ DIA={m:'auto',v:clampN(Math.round(v),1,20)}; }, dP:v=>{ DIA={m:'pct',v:clampN(Math.round(v*10)/10,0.5,100)}; },
+  mF:v=>{ MET={m:'fijo',v:clampN(r2(v),1,100000)}; }, mN:v=>{ MET={m:'auto',v:clampN(r2(v),0.1,20)}; }, mP:v=>{ MET={m:'pct',v:clampN(Math.round(v*10)/10,0.5,100)}; },
   mult:v=>{ CE.escalera.mult=clampN(r2(v),1,5); }, rel:v=>{ CE.escalera.rel=clampN(r2(v),0.3,5); } };
 function cfV(k,v){ CFN[k](v); vCfg(); }
 Object.keys(CFN).forEach(k=>{ window['cf_'+k]=v=>cfV(k,v); });
@@ -1351,7 +1404,7 @@ function cfFamOn(i){
 }
 function cfModo(f,v){ let m=Object.assign({'*':1},CE.modo||{}); if(f==='*') m={'*':v}; else { m[f]=v; if(!!m['*']===!!v) delete m[f]; } CE.modo=m; vCfg(); }
 function cfAbre(k){ NAB=NAB===k?'':k; NOT=''; NMAS=false; if(typeof k==='number') CP=k; vCfg(); }
-function cfDesc(){ DIA=null; CE=cpy(CB); NOT=''; CNOM=''; vCfg(); }
+function cfDesc(){ DIA=null; MET=null; CE=cpy(CB); NOT=''; CNOM=''; vCfg(); }
 function cfLista(k,v){ const L=(CE.escaner[k]||'').split(',').map(x=>x.trim()).filter(x=>x), i=L.findIndex(x=>sinEsp(x)===sinEsp(v)); if(i>=0) L.splice(i,1); else L.push(v); CE.escaner[k]=L.join(','); vCfg(); }
 const IND_TODOS=['FlipX 1','FlipX 2','FlipX 3','FlipX 4','FlipX 5','FX Vol 20','FX Vol 40','FX Vol 60','FX Vol 80','FX Vol 99','FiboX','PainX 400','PainX 600','PainX 800','PainX 999','PainX 1200','GainX 400','GainX 600','GainX 800','GainX 999','GainX 1200'];
 
@@ -1364,7 +1417,7 @@ function vCfg(){
   if(CV==='comparar') return vCfgComparar();
   if(CV==='hist') return vCfgHist(c);
   CV='inicio';
-  if(!CE||CEC!==c.cuenta||!cfHay()){ if(CEC!==c.cuenta){ NAB=''; NOT=''; DIA=null; } CEC=c.cuenta; CB=cfgBase(c); CE=cpy(CB); }
+  if(!CE||CEC!==c.cuenta||!cfHay()){ if(CEC!==c.cuenta){ NAB=''; NOT=''; DIA=null; MET=null; } CEC=c.cuenta; CB=cfgBase(c); CE=cpy(CB); }
   if(typeof NAB==='number'&&!(CE.perfiles[NAB]&&CE.perfiles[NAB].fam)) NAB='';
   const est=cfgEstado(c), hayEA=!!(c.ea&&c.ea.perfiles&&c.ea.perfiles.length), varias=CFG.cuentas.length>1, pc=pausaDe(c.cuenta), pf=pCam('perfiles');
   const ctaVer=['modo','pausa','perfiles'].some(pVer), ctaCam=['modo','pausa','perfiles'].some(pCam);
@@ -1440,12 +1493,18 @@ function cfProt(c,vl,vp){
   const x=limVer(c.cuenta), lim=limVal(c,x,CE.riesgo), m=rieM(c,CE.riesgo), e=+CE.escalera.emerg, eb=+CB.escalera.emerg, of=EMERG_OP.find(o=>Math.abs(o[0]-e)<1e-6), min=t=>t[0]+t.slice(1).toLowerCase(), gen=!limCam()&&x.m==='fijo'&&!(c.cuenta in (D.ajustes.limites||{}));
   const fila=(k,t,v,cam,ch)=>`<div class="cff"><div class="tx"><span>${t}${ch?'<span class="cb">cambió</span>':''}</span><b>${v}</b></div>${cam?`<button class="btn" aria-expanded="${NAB===k}" onclick="cfAbre('${k}')">${NAB===k?'Cerrar':'Cambiar'}</button>`:''}</div>`;
   const cl_=pCam('limites'), cp=pCam('perfiles');
-  return `<h3 class="pro">Protección</h3>
+  const y=metVer(c.cuenta), vj=vieja241(c.version);
+  return `<h3 class="pro">Protección y meta</h3>
   ${vl?fila('lim','Límite de pérdida diaria',limTx(c,x,CE.riesgo)+(gen?' <span class="mute">(el general)</span>':''),cl_,limCam())+(NAB==='lim'&&cl_?`<div class="cfc">
     ${cfFila('Tipo de límite',false,[['no','Sin límite'],['fijo','Monto fijo'],['auto','× riesgo'],['pct','% del balance']].map(([k,t])=>cfOp(t,x.m===k,`cfDia('${k}')`)).join(''))}
     ${x.m==='fijo'?cfFila('Cuánto',false,cfNum('dF',[50,100,150,200],x.v,v=>$$(v,v%1?2:0),'cf_dF',[5,'dF'])):x.m==='auto'?cfFila('Veces el riesgo',false,cfNum('dN',[1,2,3],x.v,v=>v+'×','cf_dN',[1,'dN'])):x.m==='pct'?cfFila('Cuánto',false,cfNum('dP',[10,20,30,40],x.v,pc1,'cf_dP',[5,'dP'])):''}
     ${lim>0&&m>=lim-0.01?`<div class="aviso" style="margin:0">No es más que el riesgo de una escalera (${$$(m,0)}): un solo SL pausa la cuenta el resto del día.</div>`:''}
     <div class="nota" style="margin:0">Al llegar a esa pérdida, la cuenta no abre escaleras nuevas hasta el día siguiente. Las abiertas siguen.${x.m==='auto'?' Si cambias el riesgo, el límite se ajusta solo.':''}${x.m==='pct'||(x.m==='auto'&&CE.riesgo.capital)?' Se calcula con el balance con que empezó el día.':''}</div></div>`:''):''}
+  ${vl?fila('meta','Meta de ganancia diaria',metaTx(c,y,CE.riesgo),cl_,metCam())+(NAB==='meta'&&cl_?`<div class="cfc">
+    ${cfFila('Tipo de meta',false,[['no','Sin meta'],['fijo','Monto fijo'],['pct','% del balance'],['auto','× riesgo']].map(([k,t])=>cfOp(t,y.m===k,`cfMeta('${k}')`)).join(''))}
+    ${y.m==='fijo'?cfFila('Cuánto',false,cfNum('mF',[20,30,40,50],y.v,v=>$$(v,v%1?2:0),'cf_mF',[5,'mF'])):y.m==='auto'?cfFila('Veces el riesgo',false,cfNum('mN',[0.5,1,1.5,2],y.v,v=>v+'×','cf_mN',[0.25,'mN'])):y.m==='pct'?cfFila('Cuánto',false,cfNum('mP',[5,10,15,20],y.v,pc1,'cf_mP',[1,'mP'])):''}
+    ${y.m!=='no'&&vj?`<div class="aviso" style="margin:0">El MT5 de esta cuenta tiene la versión ${esc(String(c.version||'').split(' ')[0]||'anterior')}. La meta funciona desde la 2.4.1.</div>`:''}
+    <div class="nota" style="margin:0">${y.m==='no'?'Sin meta, solo el límite de pérdida detiene la cuenta.':'Al llegar a la meta no abre escaleras nuevas hasta el día siguiente. Las abiertas siguen a su TP o SL y el modo queda en Automático. Cuenta lo cerrado del día (ganancias menos pérdidas, también lo manual). El día empieza a medianoche de la PC donde está el MT5.'}${y.m==='pct'||(y.m==='auto'&&CE.riesgo.capital)?' Se calcula con el balance con que empezó el día.':''}</div></div>`:''):''}
   ${vp?fila('em','Stop de emergencia en el broker',of?min(of[1])+(e?` <span class="mute">(${e})</span>`:''):esc(String(e)),cp,Math.abs(e-eb)>1e-9)+(NAB==='em'&&cp?`<div class="cfc">${cfFila('Dónde queda puesto',false,EMERG_OP.map(([v,t])=>cfOp(min(t),Math.abs(e-v)<1e-6,`cfgX('emerg',${v})`)).join(''))}
     ${Math.abs(e)<1e-9?'<div class="aviso" style="margin:0">Sin stop de emergencia, si el EA o el internet se caen con una escalera abierta, nadie la cierra.</div>':'<div class="nota" style="margin:0">Es el SL que queda puesto en el broker. Cierra la escalera si el EA o el internet se caen.</div>'}</div>`:''):''}`;
 }
@@ -1514,17 +1573,29 @@ async function limGuardar(cu,x){
   try{ const r=await api('ajustes',{o}); if(!r.ok){ toast('El límite diario no se guardó: '+(r.msg||'error')); vCfg(); return false; } D.ajustes=r.ajustes; return true; }
   catch(e){ if(e!=='sesión'){ toast('El límite diario no se guardó: '+e); vCfg(); } return false; }
 }
+async function metaGuardar(cu,x){
+  const b=$('cfgEnv'); if(b){ b.disabled=true; b.textContent='Enviando…'; }
+  try{ const r=await api('poner',{cuenta:cu,m:x.m,v:x.v},API_META); if(!r.ok){ toast('La meta diaria no se guardó: '+(r.msg||'error')); vCfg(); return false; } MT=r; return true; }
+  catch(e){ if(e!=='sesión'){ toast('La meta diaria no se guardó: '+e); vCfg(); } return false; }
+}
 async function cfEnviar(){
-  const cu=CEC, c=CFG.cuentas.find(x=>x.cuenta===cu), n=cfCambios(c).length||1, t=n===1?'Se envió 1 cambio.':'Se enviaron '+n+' cambios.', dia=limCam()?cpy(DIA):null, antes=limAct(cu), conf=Object.keys(cfgPartes(CE,CB)).length>0;
+  const cu=CEC, c=CFG.cuentas.find(x=>x.cuenta===cu), n=cfCambios(c).length||1, t=n===1?'Se envió 1 cambio.':'Se enviaron '+n+' cambios.', dia=limCam()?cpy(DIA):null, antes=limAct(cu), met=metCam()?cpy(MET):null, metA=metaAct(cu), conf=Object.keys(cfgPartes(CE,CB)).length>0;
   if(conf&&!await cfGuardar(cu,CE,CB,CNOM,t)) return false;
-  if(!dia) return true;
-  if(!await limGuardar(cu,dia)) return false;
-  UNDO={cuenta:cu, d:conf&&UNDO?UNDO.d:{}, t, dia:antes, ts:Date.now()}; DIA=null; NAB=''; NOT=''; await cfgCargar(true); vCfg(); window.scrollTo(0,0); toast('Enviado'); cfEspera(); return true;
+  if(!dia&&!met) return true;
+  const u0=conf&&UNDO?UNDO.d:{};
+  if(dia){ if(!await limGuardar(cu,dia)) return false; DIA=null; }
+  if(met){ if(!await metaGuardar(cu,met)){ if(dia||conf) UNDO=Object.assign({cuenta:cu, d:u0, t:'La meta diaria no se guardó; lo demás sí.', ts:Date.now()}, dia?{dia:antes}:{}); return false; } MET=null; }
+  UNDO=Object.assign({cuenta:cu, d:u0, t, ts:Date.now()}, dia?{dia:antes}:{}, met?{meta:metA}:{}); NAB=''; NOT=''; await cfgCargar(true); vCfg(); window.scrollTo(0,0); toast('Enviado'); cfEspera(); return true;
 }
 async function cfDeshacer(){
-  const u=UNDO; if(!u) return; if('pausa' in u) return cfPausa(u.cuenta,u.pausa); const c=CFG.cuentas.find(x=>x.cuenta===u.cuenta), B=cfgBase(c), N=Object.assign(cpy(B),cpy(u.d)), limAntes=limAct(u.cuenta);
+  const u=UNDO; if(!u) return; if('pausa' in u) return cfPausa(u.cuenta,u.pausa); const c=CFG.cuentas.find(x=>x.cuenta===u.cuenta), B=cfgBase(c), N=Object.assign(cpy(B),cpy(u.d)), limAntes=limAct(u.cuenta), metAntes=metaAct(u.cuenta);
   UNDO=null; if(Object.keys(u.d).length){ const r=await cfGuardar(u.cuenta,N,B,'Deshacer','Quedó como estaba antes.'); if(r===false){ UNDO=u; return; } }
-  if(u.dia){ if(await limGuardar(u.cuenta,u.dia)){ DIA=null; UNDO={cuenta:u.cuenta,d:Object.keys(u.d).length&&UNDO?UNDO.d:{},dia:limAntes,t:'Quedó como estaba antes.',ts:Date.now()}; await cfgCargar(true); vCfg(); toast('Enviado'); cfEspera(); } else { UNDO={cuenta:u.cuenta,d:{},t:'El límite diario no se deshizo.',dia:u.dia,ts:Date.now(),err:true}; vCfg(); } }
+  if(u.dia||u.meta){
+    const d1=Object.keys(u.d).length&&UNDO?UNDO.d:{}, listo=Object.assign({cuenta:u.cuenta,d:d1,t:'Quedó como estaba antes.',ts:Date.now()}, u.dia?{dia:limAntes}:{}, u.meta?{meta:metAntes}:{});
+    let mal=''; if(u.dia&&!await limGuardar(u.cuenta,u.dia)) mal='El límite diario no se deshizo.'; else if(u.meta&&!await metaGuardar(u.cuenta,u.meta)) mal='La meta diaria no se deshizo.';
+    if(mal){ UNDO=Object.assign({cuenta:u.cuenta,d:{},t:mal,ts:Date.now(),err:true}, u.dia?{dia:u.dia}:{}, u.meta?{meta:u.meta}:{}); vCfg(); }
+    else { DIA=null; MET=null; UNDO=listo; await cfgCargar(true); vCfg(); toast('Enviado'); cfEspera(); }
+  }
 }
 // ---- copiar de una cuenta a otra
 function cfCopiar(){
@@ -1941,9 +2012,9 @@ function stp(lbl, val, fnm, fnp, ed){
   const b = ed ? `<b role="button" tabindex="0" title="Toca para escribir el valor" style="cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px" onclick="stpEsc('${ed}')">${val}</b>` : `<b>${val}</b>`;
   return `<div class="stp"><span>${lbl}</span><span class="c"><button aria-label="Bajar ${lbl}" onclick="${fnm}">−</button>${b}<button aria-label="Subir ${lbl}" onclick="${fnp}">+</button></span></div>`; }
 const clampN=(v,a,b)=>Math.min(b,Math.max(a,v));
-const STP_T={dF:'Límite de pérdida diaria ($)',dN:'Límite diario: veces el riesgo',dP:'Límite diario: % del balance',tp:'TP (% del Fibo)',eaResp:'Respiro (%)',eaRel:'Relación mínima por tramo',eaLm:'Lote mínimo de la 1ª entrada (×)',maxN:'Entradas máximas',minN:'Entradas mínimas',rvF:'Monto fijo de la familia ($)',rvP:'% del capital para la familia',
+const STP_T={dF:'Límite de pérdida diaria ($)',dN:'Límite diario: veces el riesgo',dP:'Límite diario: % del balance',mF:'Meta de ganancia diaria ($)',mN:'Meta diaria: veces el riesgo',mP:'Meta diaria: % del balance',tp:'TP (% del Fibo)',eaResp:'Respiro (%)',eaRel:'Relación mínima por tramo',eaLm:'Lote mínimo de la 1ª entrada (×)',maxN:'Entradas máximas',minN:'Entradas mínimas',rvF:'Monto fijo de la familia ($)',rvP:'% del capital para la familia',
   ddFrom:'Desde un peor DD de ($)',ddX:'Cierra en × el peor DD',pct:'% del capital por escalera',fijo:'Monto fijo por escalera ($)',lim:'Riesgo total máximo ($)',mult:'Multiplicador del lote',rel:'Relación DD/TP por nivel'};
-const stpVal=k=>['dF','dN','dP'].includes(k)?limVer(CEC).v:['pct','fijo'].includes(k)?CE.riesgo[k]:k==='lim'?CE.limites.lim:['mult','rel'].includes(k)?CE.escalera[k]:CE.perfiles[CP][k.slice(0,2)==='rv'?'rv':k];
+const stpVal=k=>['dF','dN','dP'].includes(k)?limVer(CEC).v:['mF','mN','mP'].includes(k)?metVer(CEC).v:['pct','fijo'].includes(k)?CE.riesgo[k]:k==='lim'?CE.limites.lim:['mult','rel'].includes(k)?CE.escalera[k]:CE.perfiles[CP][k.slice(0,2)==='rv'?'rv':k];
 function stpEsc(k){
   modal(`<h3>${STP_T[k]}</h3><div class="fld"><input id="stpV" type="number" inputmode="decimal" step="any" value="${+stpVal(k)}"></div>
     <div class="acts"><button class="btn" onclick="cerrar()">Cancelar</button><button class="btn p" onclick="stpOk('${k}')">Aplicar</button></div>`);
