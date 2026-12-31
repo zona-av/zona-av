@@ -287,13 +287,13 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.31.1';
+const APP_VER = '2.32.0';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
 const API_META = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/meta';   // 2.31.0: meta de ganancia diaria
 const API_ALTA = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/alta';   // 2.30.0: agregar una cuenta completa en un paso
 const API_SEN = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/senales';   // 2.28.0: historial de toques 3
-const VERS = {ESCALERA:'2.4.1', ESCANER:'2.4.1', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
+const VERS = {ESCALERA:'2.4.2', ESCANER:'2.4.2', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
 const TABS = [['por','Mi Zona AV','★'],['dash','Dashboard','◧'],['est','Estadísticas','▤'],['sen','Señales','◉'],['lab','Laboratorio','⚗'],['lic','Licencias','⚿'],['cfg','Configuración','☰'],['aj','Ajustes','⚙']];
 
 // ---------------------------------------------------------------- estado
@@ -581,11 +581,11 @@ function setDper(v){ S.dper=v; guardar(); pintar(); }
 // 2.31.0: barra de la meta: rojo hasta el limite, 0 y lo ganado hacia la meta
 function metaCard(c, lim){
   const st=metaEst(c); if(st==='no') return '';
-  const x=metaAct(c.cuenta), m=x.m==='auto'&&metaEa(c.cuenta).meta>0?metaEa(c.cuenta).meta:metaVal(c,x), p=c.plhoy||0; if(!(m>0)) return '';
+  const x=metaAct(c.cuenta), m=x.m==='auto'&&metaEa(c.cuenta).meta>0?metaEa(c.cuenta).meta:metaVal(c,x), p=c.plhoy||0, ap=aparteDe(c.cuenta); if(!(m>0)) return '';
   const cam=(D.rol==='admin')||pCam('limites'), z=lim>0?lim/(lim+m)*100:p<0?50:0, an=p>=0?Math.min(1,p/m)*(100-z):Math.min(1,-p/(lim>0?lim:m))*z, pos=p>=0?z:z-an;
   const bd={vieja:['b-m','FALTA ACTUALIZAR'],camino:['b-m','EN CAMINO'],hecha:['b-ok','META CUMPLIDA'],sigue:['b-y','CUMPLIDA, SIGUE HOY']}[st], col=p<0?'var(--red)':st==='camino'||st==='vieja'?'var(--blue)':'var(--green)';
   const tx=st==='vieja'?'La meta empieza a funcionar cuando el MT5 de esta cuenta tenga la versión 2.4.1.':st==='hecha'?'Listo por hoy: no abre escaleras nuevas. Al empezar el día siguiente arranca sola.':st==='sigue'?'Abre escaleras como siempre. Mañana la meta vuelve a frenar.':
-    'Faltan <b>'+$$(m-p)+'</b> para la meta.'+(lim>0&&p>-lim?' Puedes perder <b>'+$$(lim+p)+'</b> antes del límite.':'');
+    'Faltan <b>'+$$(m-p)+'</b> para la meta.'+(lim>0&&p+ap>-lim?' Puedes perder <b>'+$$(lim+p+ap)+'</b> antes del límite.':'');
   return `<div class="card" style="margin-bottom:14px${st==='hecha'?';border-color:var(--green)':''}"><h3>Meta de hoy <span class="r"><span class="badge ${bd[0]}">${bd[1]}</span></span></h3>
     <div style="display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap"><b style="font-size:32px;line-height:1.05;color:${col}">${sg(p)}</b><span class="mute" style="font-size:15px">de ${$$(m)} de meta</span></div>
     <div style="position:relative;height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0 5px"><div style="position:absolute;top:0;bottom:0;left:${pos.toFixed(1)}%;width:${an.toFixed(1)}%;background:${col}"></div>${z>0?`<div style="position:absolute;top:0;bottom:0;left:calc(${z.toFixed(1)}% - 1px);width:2px;background:var(--txt)"></div>`:''}</div>
@@ -619,14 +619,14 @@ function vDash(){
   const bal0 = c.balance - c.plhoy;
   const lim = limiteDe(c.cuenta);
   const pz = D.ajustes.pausa ? `<span class="badge b-r">PAUSA REMOTA ACTIVA (todas)</span>` : (D.ajustes.pausas||{})[c.cuenta] ? `<span class="badge b-r">CUENTA EN PAUSA</span>` :
-            (lim && c.plhoy <= -lim ? `<span class="badge b-r">LÍMITE DIARIO ALCANZADO</span>` : '');
+            (lim && c.plhoy + aparteDe(c.cuenta) <= -lim ? `<span class="badge b-r">LÍMITE DIARIO ALCANZADO</span>` : '');
   let h = pz ? `<div style="margin-bottom:12px">${pz}</div>` : '';
   const nop=metaEa(c.cuenta).noOpera; if(nop&&c.hace<=12) h += `<div class="aviso" style="margin:0 0 12px;background:color-mix(in srgb,var(--red) 18%,transparent)"><b>El MT5 no deja operar:</b> ${esc(nop)}.</div>`;
   h += metaCard(c, lim);
   h += `<div class="grid k6">
     ${kpi('Balance', $$(c.balance), '', esc(c.modo)+' · '+esc(c.servidor))}
     ${kpi('Equity', $$(c.equity), '', 'Flotante <span class="'+cl(flot)+'">'+sg(flot)+'</span>')}
-    ${kpi('Hoy', sg(c.plhoy), cl(c.plhoy), pct(c.plhoy,bal0).toFixed(2)+'%'+(lim?' · límite -'+$$(lim,0)+(autoDe(c.cuenta)?' (auto)':''):''))}
+    ${kpi('Hoy', sg(c.plhoy), cl(c.plhoy), pct(c.plhoy,bal0).toFixed(2)+'%'+(lim?' · límite -'+$$(lim,0)+(autoDe(c.cuenta)?' (auto)':''):'')+(aparteDe(c.cuenta)>0?' · '+$$(aparteDe(c.cuenta))+' aparte, no cuenta en el límite':''))}
     ${kpi('Esta semana', sg(sem), cl(sem), 'desde el lunes')}
     ${kpi('Este mes', sg(mes), cl(mes), nm+' escaleras')}
     ${kpi('Riesgo abierto', $$(c.riesgo), c.riesgo>0?'neg':'', c.nAbiertas+' escalera(s) abierta(s)')}
@@ -721,7 +721,9 @@ function pctDe(cuenta){ return +((D.ajustes.pcts||{})[cuenta]||0); }
 // MT = lo que contesta la funcion "meta": metas y "Seguir hoy" por cuenta, y lo que reporta el EA (dia, cumplida, toques, permiso de MT5)
 let MT={metas:{},seguir:{},est:{}};
 async function metaTraer(){ if(!tokG()) return; try{ const r=await Promise.race([api('ver',{},API_META),new Promise(z=>setTimeout(()=>z(null),5000))]); if(r&&r.ok) MT=r; }catch(e){ if(e==='sesión') throw e; } }
-const metaEa=cu=>MT.est[cu]||{dia:0,meta:0,ok:false,toques:'',noOpera:''};
+const metaEa=cu=>MT.est[cu]||{dia:0,meta:0,ok:false,toques:'',noOpera:'',aparte:0};
+// 2.32.0: parte de lo perdido hoy que no cuenta en el limite diario (entradas extra y SL alejado, Escalera 2.4.2)
+const aparteDe=cu=>+metaEa(cu).aparte||0;
 const metaAct=cu=>{ const x=MT.metas[cu]; return x&&x.v>0?{m:x.m,v:+x.v}:{m:'no',v:0}; };
 function metaVal(c,x,r){ return x.m==='auto'?r2(x.v*riesgoDe(c.cuenta,r)):x.m==='pct'?r2(((c.balance||0)-(c.plhoy||0))*x.v/100):x.m==='fijo'?x.v:0; }
 const metaTx=(c,x,r)=>x.m==='no'?'Sin meta':'+'+$$(metaVal(c,x,r))+(x.m==='auto'?' ('+x.v+'× el riesgo)':x.m==='pct'?' ('+pc1(x.v)+' del balance)':'');
