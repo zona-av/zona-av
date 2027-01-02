@@ -287,13 +287,13 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.32.1';
+const APP_VER = '2.33.0';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
 const API_META = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/meta';   // 2.31.0: meta de ganancia diaria
 const API_ALTA = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/alta';   // 2.30.0: agregar una cuenta completa en un paso
 const API_SEN = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/senales';   // 2.28.0: historial de toques 3
-const VERS = {ESCALERA:'2.4.3', ESCANER:'2.4.2', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
+const VERS = {ESCALERA:'2.4.5', ESCANER:'2.4.6', FIBO:'0.6', REPORTE:'0.3'};   // ultimas versiones publicadas
 const TABS = [['por','Mi Zona AV','★'],['dash','Dashboard','◧'],['est','Estadísticas','▤'],['sen','Señales','◉'],['lab','Laboratorio','⚗'],['lic','Licencias','⚿'],['cfg','Configuración','☰'],['aj','Ajustes','⚙']];
 
 // ---------------------------------------------------------------- estado
@@ -832,17 +832,17 @@ function vEst(){
 }
 // ---- la cuenta contra el Laboratorio: solo escaleras abiertas con la configuracion de ahora
 const EST_MIN=20;
-const estKey=(p,x)=>JSON.stringify([p.on,tfTx(p.tfs),p.eaOn,p.eaEma,p.eaAv,p.eaResp,p.eaRel,p.eaLm,p.maxN,p.minN,p.tp,p.dir,p.et,p.dd,x.mult]);
+const estKey=(p,n)=>JSON.stringify([indsDe(p,n).filter(x=>enL(n.escaner.excluir,x)).map(sinEsp).sort(),p.tfx||'',p.on,tfTx(p.tfs),p.eaOn,p.eaEma,p.eaAv,p.eaResp,p.eaRel,p.eaLm,p.maxN,p.minN,p.tp,p.dir,p.et,p.dd,n.escalera.mult]);
 function estLab(){
   const c=cta(); if(!c||(esUsr()&&!(pVer('lab')&&pVer('perfiles')))) return '';
   const T=t=>`<div class="card"><h3>${esc(ctaTx(c))} contra el Laboratorio</h3>${t}</div>`; chCargar(c.cuenta); const x=CHS[c.cuenta];
   if(!x||!x.h) return T('<div class="empty">Cargando…</div>'); if(!x.h.length) return T(`<div class="empty">${esc(x.msg||'Esta cuenta todavía no tiene configuración enviada desde la app.')}</div>`);
   const H=x.h.map(h=>({t:h.t,n:soloEmas2(cfgNorm(h.d)),g:Object.fromEntries((h.d.perfiles||[]).map(p=>[p.fam,p.regla|0]))})), N=H[0].n, X=N.escalera, todas=D.escaleras.filter(e=>e[0]===c.cuenta), aprox=[];
   const out=famsDe(N).filter(p=>p.on).map(p=>{
-    let i=0; const id=estKey(p,X); while(i+1<H.length){ const q=famsDe(H[i+1].n).find(y=>y.fam===p.fam); if(!q||H[i+1].g[p.fam]!==H[0].g[p.fam]||estKey(q,H[i+1].n.escalera)!==id) break; i++; }
+    let i=0; const id=estKey(p,N); while(i+1<H.length){ const q=famsDe(H[i+1].n).find(y=>y.fam===p.fam); if(!q||H[i+1].g[p.fam]!==H[0].g[p.fam]||estKey(q,H[i+1].n)!==id) break; i++; }
     const ini=H[i].t, L=todas.filter(e=>famDe(e[2])===p.fam&&String(e[7]).slice(0,16)>=ini), k=(p.eaOn?p.eaEma:'x')+'-'+p.eaAv+'-'+(+p.tp)+'-'+p.maxN;
     const hay=p.eaOn&&[0,30,50,100].includes(+p.eaEma)&&[40,45].includes(+p.tp)&&[3,4,5].includes(p.maxN)&&p.minN===3; let l=null;
-    if(hay&&!LERR){ const kv=(LM?LM.act:'')+'/'+k, Z=LD[kv]; if(!Z) lbCargar(kv); else { const M=Z.filter(e=>e.t>=LM.hasta-525600&&e.fam===p.fam&&p.tfs.split(',').some(t=>tfMin(t)===e.f)&&(!p.dir||e.d===p.dir)), s=525600/10080; l={n:M.length,g:pct(M.filter(e=>e.r>0).length,M.length),w:M.length/s,r:M.length?M.reduce((a,e)=>a+e.r,0)/M.length*100:0}; } }
+    if(hay&&!LERR){ const kv=(LM?LM.act:'')+'/'+k, Z=LD[kv]; if(!Z) lbCargar(kv); else { const M=Z.filter(e=>e.t>=LM.hasta-525600&&e.fam===p.fam&&!enL(N.escaner.excluir,e.s)&&tfsInd(p,e.s).some(t=>tfMin(t)===e.f)&&(!p.dir||e.d===p.dir)), s=525600/10080; l={n:M.length,g:pct(M.filter(e=>e.r>0).length,M.length),w:M.length/s,r:M.length?M.reduce((a,e)=>a+e.r,0)/M.length*100:0}; } }
     if(+p.eaResp!==20||Math.abs(X.mult-1.3)>1e-6) aprox.push(p.fam);
     const rie=e=>{ if(p.rm===1) return +p.rv; if(!p.rm&&!N.riesgo.capital) return +N.riesgo.fijo; const bal=c.balance-todas.filter(z=>z[8]>e[7]).reduce((a,z)=>a+z[10],0); return bal*(p.rm===2?+p.rv:+N.riesgo.pct)/100; };
     const dias=Math.max(1,(pd(D.ahora)-pd(ini))/864e5), v=L.length?{g:pct(L.filter(e=>e[10]>0).length,L.length),w:L.length/dias*7,r:L.reduce((a,e)=>a+e[10]/Math.max(1,rie(e)),0)/L.length*100}:null;
@@ -1276,7 +1276,7 @@ const slTx = v => { const o=SL_OP.find(x=>Math.abs(x[0]-v)<1e-6); return o?o[1]:
 const cpy = o => JSON.parse(JSON.stringify(o));
 const NP_MAX=6;   // 2.11.0: hasta 6 familias (EAs 1.9.6)
 const PERF_BASE={on:false,ent:1,maxN:5,minN:3,sl:-0.68,tp:40,tfs:'M1,M2,M3,M4',et:1,dd:false,ddFrom:20,ddX:0.5,rm:0,rv:0,dir:0,hIni:0,hFin:24,dias:127,regla:1,
-  eaOn:false,eaEma:100,eaAv:3,eaResp:20,eaRel:1,eaLm:2};   // 2.19.0: escalera EMA -> AV (Escalera 2.3.8)
+  eaOn:false,eaEma:100,eaAv:3,eaResp:20,eaRel:1,eaLm:2,tfx:''};   // 2.19.0: escalera EMA -> AV (Escalera 2.3.8)
 const EA_EMAS=[30,50,100,0];   // 2.19.1: 0 = el 0 del Fibo (Escalera 2.3.14)
 const eaIni=v=>(+v===0)?'0 del Fibo':'EMA'+v;
 const eaTx=p=>`${eaIni(p.eaEma)} → AV${p.eaAv} · respiro ${(+p.eaResp).toFixed(0)}% · relación ${(+p.eaRel).toFixed(2)} · lote mín. ${(+p.eaLm).toFixed(0)}×`;
@@ -1332,7 +1332,34 @@ let NAB='', NMAS=false, NOT='', CEC='', UNDO=null, RECS=[], RECST=0, CPY=null; c
 const ig=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const ctaNom=k=>k.dueno?k.dueno:(String(k.modo).toUpperCase()==='REAL'?'Real':'Demo');
 const tfTx=s=>{ const L=TF_TODAS.filter(t=>String(s).split(',').includes(t)), i=L.map(t=>TF_TODAS.indexOf(t)); return !L.length?'—':L.length>2&&i[i.length-1]-i[0]===i.length-1?L[0]+'\u2060–\u2060'+L[L.length-1]:L.join(' '); };
-const famRes=p=>(p.eaOn?eaIni(p.eaEma)+' → AV'+p.eaAv:ENT_TX[p.ent]+' · SL '+slTx(p.sl))+` · ${p.minN===p.maxN?p.maxN:p.minN+' a '+p.maxN} entradas · TP ${(+p.tp).toFixed(0)}%${p.eaOn?' · respiro '+(+p.eaResp).toFixed(0)+'%':''} · ${tfTx(p.tfs)}`+[p.dir?dirTx(p.dir):'',p.rm?'riesgo '+rmTx(p):'',horTx(p)!=='todo el día'?horTx(p):'',p.dias!==127?'días '+diasTx(p.dias):''].filter(x=>x).map(x=>' · '+x).join('');
+// 2.33.0: indices y temporalidades dentro de cada familia. escaner.excluir = indices que no operan; p.tfx = temporalidades propias de algunos
+// indices ("FX Vol 20=M1+M2,FX Vol 99=M15"); el que no esta ahi usa las de la familia (p.tfs). Las usa el Escaner 2.4.6.
+const enL=(l,v)=>String(l||'').split(',').some(x=>x.trim()&&sinEsp(x)===sinEsp(v));
+const indsDe=(p,n)=>IND_TODOS.concat(String(n.escaner.excluir||'').split(',').map(x=>x.trim()).filter(x=>x&&!IND_TODOS.some(i=>sinEsp(i)===sinEsp(x)))).filter(x=>p.fam&&sinEsp(x).startsWith(sinEsp(p.fam)));
+const opDe=(p,n)=>indsDe(p,n).filter(x=>!enL(n.escaner.excluir,x));
+const indN=x=>/\d+$/.test(x)?x.match(/\d+$/)[0]:x;
+const tfxObj=p=>{ const o={}; String(p.tfx||'').split(',').forEach(x=>{ const [i,t]=x.split('='); if(i&&t) o[sinEsp(i)]=t.split('+'); }); return o; };
+const tfsInd=(p,ind)=>tfxObj(p)[sinEsp(ind)]||String(p.tfs).split(',');
+const tfxOk=c=>{ const m=String((c&&c.version)||'').match(/(\d+)\.(\d+)\.(\d+)/); return !!m&&(+m[1]*1e6+ +m[2]*1e3+ +m[3])>=2004006; };
+const tfxSin=(c,N)=>{ let q=0; if(!tfxOk(c)) N.perfiles.forEach(p=>{ if(p.tfx){ p.tfx=''; q++; } }); return q; };   // la cuenta todavia no tiene el Escaner 2.4.6
+let TFP='', TFI='';   // familia con "Por indice" abierto e indice elegido
+function cfInd(x){ const p=CE.perfiles[CP]; if(!enL(CE.escaner.excluir,x)&&opDe(p,CE).length<2) return toast('Deja al menos un índice, o apaga la familia'); cfLista('excluir',x); }
+function cfTfM(m){ const p=CE.perfiles[CP]; if(m){ TFP=CP; TFI=''; } else { TFP=''; p.tfx=''; } vCfg(); }
+function cfTfx(ind,t){
+  const p=CE.perfiles[CP], o=tfxObj(p), v=tfsInd(p,ind), L=v.includes(t)?v.filter(x=>x!==t):v.concat(t); if(!L.length) return toast('Deja al menos una temporalidad');
+  const ord=TF_TODAS.filter(x=>L.includes(x)).concat(L.filter(x=>!TF_TODAS.includes(x))); TFP=CP; TFI=ind;
+  if(ord.slice().sort().join()===String(p.tfs).split(',').sort().join()) delete o[sinEsp(ind)]; else o[sinEsp(ind)]=ord;
+  p.tfx=indsDe(p,CE).filter(x=>o[sinEsp(x)]).map(x=>x+'='+o[sinEsp(x)].join('+')).join(','); vCfg();
+}
+function cfTfs(i,p,ch){
+  const tf=p.tfs.split(','), ops=opDe(p,CE), ok=tfxOk(cfgCta()), por=ok&&ops.length>1&&(!!p.tfx||TFP===i), fam=TF_TODAS.map(t=>cfOp(t,tf.includes(t),`cfgTf('${t}')`)).join('');
+  if(!ok||ops.length<2) return cfFila('Temporalidades (puedes marcar varias)',ch('tfs','tfx'),fam,1)+(!ok&&ops.length>1&&!esUsr()?'<div class="mute" style="font-size:12.5px;margin-top:-6px">Para ponerlas distintas por índice, esta cuenta necesita el Escáner 2.4.6.</div>':'');
+  const mod=cfFila('Temporalidades',ch('tfs','tfx'),cfOp('Iguales para todos',!por,'cfTfM(0)')+cfOp('Por índice',por,'cfTfM(1)')); if(!por) return mod+`<div class="cfl"><div class="ops m7" style="margin-top:0">${fam}</div></div>`;
+  const sel=ops.includes(TFI)?TFI:ops[0], v=tfsInd(p,sel);
+  return mod+cfFila('Escoge el índice',false,ops.map(x=>cfOp(esc(indN(x)),x===sel,`TFI='${esc(x)}';TFP=${i};vCfg()`)).join(''))+cfFila('Temporalidades de '+esc(sel),false,TF_TODAS.map(t=>cfOp(t,v.includes(t),`cfTfx('${esc(sel)}','${t}')`)).join(''),1)
+    +`<div>${ops.map(x=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:13px"><b style="white-space:nowrap">${esc(x)}</b><span class="mute" style="text-align:right">${tfsInd(p,x).length>6?tfTx(tfsInd(p,x).join()):tfsInd(p,x).join(' · ')}</span></div>`).join('')}</div>`;
+}
+const famRes=p=>(p.eaOn?eaIni(p.eaEma)+' → AV'+p.eaAv:ENT_TX[p.ent]+' · SL '+slTx(p.sl))+` · ${p.minN===p.maxN?p.maxN:p.minN+' a '+p.maxN} entradas · TP ${(+p.tp).toFixed(0)}%${p.eaOn?' · respiro '+(+p.eaResp).toFixed(0)+'%':''} · ${p.tfx?'temporalidades por índice':tfTx(p.tfs)}`+[p.dir?dirTx(p.dir):'',p.rm?'riesgo '+rmTx(p):'',horTx(p)!=='todo el día'?horTx(p):'',p.dias!==127?'días '+diasTx(p.dias):''].filter(x=>x).map(x=>' · '+x).join('');
 const rieTx=r=>r.capital?(+r.pct).toFixed(+r.pct%1?1:0)+'% del capital':$$(+r.fijo,+r.fijo%1?2:0)+' fijo';
 const famsDe=n=>n.perfiles.filter(p=>p.fam);
 // modo de la cuenta: true = todas en automatico, false = todas en manual, null = mixto
@@ -1342,7 +1369,7 @@ const modoIg=(a,b)=>modoV(a.modo,'*')===modoV(b.modo,'*')&&famsDe(a).every(p=>mo
 // pone las familias de P en el mismo orden que las de la cuenta (B); lo que P no trae de EMA -> AV se conserva
 function cfgAlinea(P,B){
   const N=P.filter(p=>p.fam), usado=new Set();
-  const out=B.map(b=>{ if(!b.fam) return null; const p=N.find(x=>sinEsp(x.fam)===sinEsp(b.fam)); if(!p) return nuevoPerfil(''); usado.add(p); return Object.assign({}, b, p, {fam:b.fam}); });
+  const out=B.map(b=>{ if(!b.fam) return null; const p=N.find(x=>sinEsp(x.fam)===sinEsp(b.fam)); if(!p) return nuevoPerfil(''); usado.add(p); return Object.assign({}, b, {tfx:''}, p, {fam:b.fam}); });
   N.filter(p=>!usado.has(p)).forEach(p=>{ let i=out.findIndex(x=>x===null); if(i<0) i=out.findIndex(x=>x&&!x.fam); if(i>=0) out[i]=Object.assign(nuevoPerfil(p.fam), p); });
   return out.map((x,i)=>x||cpy(B[i]));
 }
@@ -1408,9 +1435,9 @@ function cfFamOn(i){
   CE.escaner.solo=ig(L.slice().sort(),(CB.escaner.solo||'').split(',').map(x=>x.trim()).filter(x=>x).sort())?CB.escaner.solo:L.join(','); vCfg();
 }
 function cfModo(f,v){ let m=Object.assign({'*':1},CE.modo||{}); if(f==='*') m={'*':v}; else { m[f]=v; if(!!m['*']===!!v) delete m[f]; } CE.modo=m; vCfg(); }
-function cfAbre(k){ NAB=NAB===k?'':k; NOT=''; NMAS=false; if(typeof k==='number') CP=k; vCfg(); }
+function cfAbre(k){ TFP=''; TFI=''; NAB=NAB===k?'':k; NOT=''; NMAS=false; if(typeof k==='number') CP=k; vCfg(); }
 function cfDesc(){ DIA=null; MET=null; CE=cpy(CB); NOT=''; CNOM=''; vCfg(); }
-function cfLista(k,v){ const L=(CE.escaner[k]||'').split(',').map(x=>x.trim()).filter(x=>x), i=L.findIndex(x=>sinEsp(x)===sinEsp(v)); if(i>=0) L.splice(i,1); else L.push(v); CE.escaner[k]=L.join(','); vCfg(); }
+function cfLista(k,v){ const L=(CE.escaner[k]||'').split(',').map(x=>x.trim()).filter(x=>x), i=L.findIndex(x=>sinEsp(x)===sinEsp(v)); if(i>=0) L.splice(i,1); else L.push(v); const o=(CB.escaner[k]||'').split(',').map(x=>x.trim()).filter(x=>x); CE.escaner[k]=ig(L.map(sinEsp).sort(),o.map(sinEsp).sort())?CB.escaner[k]:L.join(','); vCfg(); }
 const IND_TODOS=['FlipX 1','FlipX 2','FlipX 3','FlipX 4','FlipX 5','FX Vol 20','FX Vol 40','FX Vol 60','FX Vol 80','FX Vol 99','FiboX','PainX 400','PainX 600','PainX 800','PainX 999','PainX 1200','GainX 400','GainX 600','GainX 800','GainX 999','GainX 1200'];
 
 function vCfg(){
@@ -1438,9 +1465,9 @@ function vCfg(){
   <div class="card"><h3>En uso ahora <span class="r">${pc?'<span class="badge b-r">En pausa</span> ':''}${est?`<span class="badge ${est.ok?'b-ok':'b-y'}" title="${esc(est.s)}">${est.t}</span>`:''}</span></h3>
     ${hayEA?'':'<div class="aviso">El EA de esta cuenta todavía no reporta su configuración. Mientras, ves lo último enviado o los valores de fábrica.</div>'}
     ${ctaVer?`<div class="cff"><div class="tx"><b>Toda la cuenta</b><span>${[pVer('modo')?modoTx(CE):'',pVer('perfiles')?'lote ×'+r2(+CE.escalera.mult):'',pVer('pausa')?((D.ajustes.pausas||{})[c.cuenta]?'en pausa':'sin pausa'):''].filter(x=>x).join(' · ')}</span></div>${ctaCam?`<button class="btn" onclick="cfAbre('*')">${NAB==='*'?'Cerrar':'Cambiar'}</button>`:''}</div>${NAB==='*'?cfCuenta(c):''}`:''}
-    ${pVer('perfiles')?CE.perfiles.map((p,i)=>p.fam?`<div class="cff"><div class="tx"><b>${esc(p.fam)}</b><span>${esc(pVer('riesgo')?famRes(p).replace(/ · riesgo [^·]+/,''):famRes(p))}</span>${pVer('riesgo')?`<span class="rg"${p.on?'':' style="opacity:.6"'}>Riesgo: ${rieFamTx(c,CE,p)}</span>`:''}</div>${pf?`<button class="btn" onclick="cfAbre(${i})">${NAB===i?'Cerrar':'Cambiar'}</button>`:''}${sw(p.on,pf?`cfFamOn(${i})`:'',(p.on?'Apagar ':'Encender ')+p.fam)}</div>${NAB===i&&pf?cfFam(i):''}`:'').join(''):''}
+    ${pVer('perfiles')?CE.perfiles.map((p,i)=>p.fam?`<div class="cff"><div class="tx"><b>${esc(p.fam)}</b><span>${esc(pVer('riesgo')?famRes(p).replace(/ · riesgo [^·]+/,''):famRes(p))}</span>${(()=>{ const a=indsDe(p,CE), f=a.filter(x=>enL(CE.escaner.excluir,x)); return f.length?`<span style="display:block;color:var(--gold);font-weight:600">${a.length-f.length} de ${a.length} índices · fuera: ${esc(f.join(', '))}</span>`:''; })()}${pVer('riesgo')?`<span class="rg"${p.on?'':' style="opacity:.6"'}>Riesgo: ${rieFamTx(c,CE,p)}</span>`:''}</div>${pf?`<button class="btn" onclick="cfAbre(${i})">${NAB===i?'Cerrar':'Cambiar'}</button>`:''}${sw(p.on,pf?`cfFamOn(${i})`:'',(p.on?'Apagar ':'Encender ')+p.fam)}</div>${NAB===i&&pf?cfFam(i):''}`:'').join(''):''}
     ${pf&&famsDe(CE).length<NP_MAX?`<div class="cff" style="flex-wrap:wrap"><span class="mute" style="font-size:13px">Agregar familia:</span>${cfgFamSug().slice(0,5).map(n=>`<button class="btn" onclick="cfgFamNueva('${esc(n).replace(/'/g,"\\'")}')">+ ${esc(n)}</button>`).join('')}<button class="btn" onclick="cfgFamForm()">Otra…</button></div>`:''}
-    ${pVer('limites')||pVer('velas')?`<div class="cff"><div class="tx"><b>Avisos y avanzado</b><span>${[pVer('limites')?'Avisos '+(CE.escaner.mute?'apagados':'encendidos')+(CE.escaner.excluir?' · excluidos: '+esc(CE.escaner.excluir):''):'',pVer('velas')&&CE.velas?'guarda las velas del Laboratorio':''].filter(x=>x).join(' · ')}</span></div>${pCam('limites')||pCam('velas')||pf?`<button class="btn" onclick="cfAbre('adv')">${NAB==='adv'?'Cerrar':'Cambiar'}</button>`:''}</div>${NAB==='adv'?cfAdv(c):''}`:''}
+    ${pVer('limites')||pVer('velas')?`<div class="cff"><div class="tx"><b>Avisos y avanzado</b><span>${[pVer('limites')?'Avisos '+(CE.escaner.mute?'apagados':'encendidos'):'',pVer('velas')&&CE.velas?'guarda las velas del Laboratorio':''].filter(x=>x).join(' · ')}</span></div>${pCam('limites')||pCam('velas')||pf?`<button class="btn" onclick="cfAbre('adv')">${NAB==='adv'?'Cerrar':'Cambiar'}</button>`:''}</div>${NAB==='adv'?cfAdv(c):''}`:''}
     ${est?`<div class="nota">${esc(est.s)}${c.app&&c.app.nombre?' · '+esc(c.app.nombre):''}. Los cambios valen desde la próxima escalera.</div>`:''}
   </div>
   <div class="cfb">${varias&&pf?`<button class="btn p" onclick="cfCopiar()">Copiar a…</button>`:''}${varias&&pVer('perfiles')?`<button class="btn" onclick="CV='comparar';vCfg();window.scrollTo(0,0)">Comparar cuentas</button>`:''}${pVer('perfiles')?`<button class="btn" onclick="CV='hist';vCfg();window.scrollTo(0,0)">Historial</button>`:''}${esUsr()?'':'<button class="btn" onclick="cfgGuardadaForm()">Guardar esta</button>'}</div>
@@ -1522,15 +1549,16 @@ function cfCuenta(c){
   </div>`;
 }
 function cfFam(i){
-  const p=CE.perfiles[i], q=CB.perfiles[i]||{}, ch=(...k)=>k.some(x=>p[x]!==q[x]), ini=p.eaOn?+p.eaEma:[30,50,100,0][p.ent], ult=p.eaOn?p.eaAv:SL_OP.findIndex(o=>Math.abs(o[0]-p.sl)<1e-6)+1, f1=v=>(+v).toFixed(0)+'%', tf=p.tfs.split(','), todo=horTx(p)==='todo el día';
+  const p=CE.perfiles[i], q=CB.perfiles[i]||{}, ch=(...k)=>k.some(x=>p[x]!==q[x]), ini=p.eaOn?+p.eaEma:[30,50,100,0][p.ent], ult=p.eaOn?p.eaAv:SL_OP.findIndex(o=>Math.abs(o[0]-p.sl)<1e-6)+1, f1=v=>(+v).toFixed(0)+'%', todo=horTx(p)==='todo el día', inds=indsDe(p,CE);
   return `<div class="cfc">
+  ${inds.length>1&&pCam('limites')?cfFila('Índices que opera',inds.some(x=>enL(CE.escaner.excluir,x)!==enL(CB.escaner.excluir,x)),inds.map(x=>cfOp(esc(indN(x)),!enL(CE.escaner.excluir,x),`cfInd('${esc(x)}')`)).join(''))+'<div class="mute" style="font-size:12.5px;margin-top:-6px">Azul opera, gris no opera. Si ya hay una escalera abierta, sigue hasta cerrar.</div>':''}
   ${cfFila('Empieza en',ch(p.eaOn?'eaEma':'ent'),[0,30,50,100].map(v=>cfOp(v?'EMA'+v:'0 Fibo',ini===v,`cfP('ini',${v})`)).join(''))}
   ${cfFila(p.eaOn?'Última entrada':'Stop loss',ch(p.eaOn?'eaAv':'sl'),[1,2,3].map(v=>cfOp('AV'+v,ult===v,`cfP('ult',${v})`)).join(''))}
   ${cfFila('Entradas máximas',ch('maxN'),cfNum('maxN',[3,4,5,6],p.maxN,v=>v,'cf_maxN',[1,'maxN']))}
   ${cfFila('Entradas mínimas',ch('minN'),cfNum('minN',[1,2,3,4],p.minN,v=>v,'cf_minN',[1,'minN']))}
   ${cfFila('TP',ch('tp'),cfNum('tp',[35,40,45,50],+p.tp,f1,'cf_tp',[1,'tp']))}
   ${p.eaOn?cfFila('Respiro (riesgo que queda después de la última)',ch('eaResp'),cfNum('eaResp',[20,25,30,35],+p.eaResp,f1,'cf_eaResp',[5,'eaResp'])):''}
-  ${cfFila('Temporalidades (puedes marcar varias)',ch('tfs'),TF_TODAS.map(t=>cfOp(t,tf.includes(t),`cfgTf('${t}')`)).join(''),1)}
+  ${cfTfs(i,p,ch)}
   ${NMAS?`${cfFila('Modo de esta familia',modoV(CE.modo,p.fam)!==modoV(CB.modo,p.fam),pCam('modo')?cfOp('Automático',modoV(CE.modo,p.fam),`cfModo('${esc(p.fam)}',1)`)+cfOp('Manual',!modoV(CE.modo,p.fam),`cfModo('${esc(p.fam)}',0)`):`<span class="mute">${modoV(CE.modo,p.fam)?'Automático':'Manual'}</span>`)}
   ${cfFila('Every Trade',ch('et'),[1,2,0].map(v=>cfOp(ET_TX[v],p.et===v,`cfP('et',${v})`)).join(''))}
   ${cfFila('Dirección',ch('dir'),[[0,'Las dos'],[1,'Compras'],[-1,'Ventas']].map(([v,t])=>cfOp(t,p.dir===v,`cfP('dir',${v})`)).join(''))}
@@ -1548,11 +1576,10 @@ function cfFam(i){
 function cfAdv(c){
   const E=CE.escaner, Eb=CB.escaner, X=CE.escalera, Xb=CB.escalera, tiene=(l,v)=>(l||'').split(',').some(x=>sinEsp(x)===sinEsp(v)&&x.trim());
   const fila=(t,s,k)=>`<div class="row"><div class="tx"><b>${t}${!!E[k]!==!!Eb[k]?'<span class="cb">cambió</span>':''}</b>${s?`<span>${s}</span>`:''}</div><button class="sw ${E[k]?'on':''}" aria-label="${t}" onclick="cfgE('${k}',${!E[k]})"></button></div>`;
-  const inds=IND_TODOS.concat((E.excluir||'').split(',').map(x=>x.trim()).filter(x=>x&&!IND_TODOS.some(i=>sinEsp(i)===sinEsp(x)))), fs=['FlipX','FX Vol','FiboX','PainX','GainX'];
+  const fs=['FlipX','FX Vol','FiboX','PainX','GainX'];
   const act=famsDe(CE).filter(p=>p.on).map(p=>sinEsp(p.fam)), guardan=CFG.cuentas.filter(k=>k.cuenta!==c.cuenta&&velasDe(k));
   return `<div class="cfc">
   ${pCam('limites')?`<div>${fila('Avisar en el toque 2','','t2')}${fila('Avisar en el toque 3','','t3')}${fila('Notificación al celular','App MetaTrader del celular.','push')}${fila('Ventana de alerta en MT5','','alert')}${fila('Sonido','','sound')}${fila('Silenciar todos los avisos','','mute')}${fila('Abrir la pestaña al toque 3','La Escalera necesita su pestaña para operar.','abrirT3')}</div>
-  ${cfFila('Índices excluidos (no se escanean ni operan)',E.excluir!==Eb.excluir,inds.filter(i=>act.some(f=>sinEsp(i).startsWith(f))||tiene(E.excluir,i)).map(i=>cfOp(esc(i),tiene(E.excluir,i),`cfLista('excluir','${esc(i)}')`)).join('')||'<span class="mute">Enciende una familia primero.</span>')}
   ${esUsr()?'':cfFila('Familias solo de datos (guardan velas, no operan)',E.solo!==Eb.solo,fs.filter(f=>!act.includes(sinEsp(f))||tiene(E.solo,f)).map(f=>cfOp(f,tiene(E.solo,f),`cfLista('solo','${f}')`)).join('')||'<span class="mute">Todas las familias están encendidas.</span>')}`:''}
   ${pCam('velas')&&CE.velas!==null?`<div class="row"><div class="tx"><b>Guardar velas en la PC (Laboratorio)</b><span>${esUsr()?'':guardan.length?'También las guarda '+esc(guardan.map(ctaNom).join(', '))+'. Con una cuenta basta.':CE.velas?'Solo esta cuenta las guarda.':'Ninguna cuenta las guarda: el Laboratorio no avanza.'}</span></div><button class="sw ${CE.velas?'on':''}" aria-label="Guardar velas" onclick="CE.velas=!CE.velas;vCfg()"></button></div>`:''}
   ${pCam('perfiles')?cfFila('Relación DD/TP por nivel (escalera normal)',X.rel!==Xb.rel,cfNum('rel',[0.8,0.9,1,1.2],+X.rel,v=>r2(v),'cf_rel',[0.05,'rel']))+cfFila('Microlote (lotes menores al mínimo del índice)',!!X.micro!==!!Xb.micro,cfOp('Sí',X.micro,"cfgX('micro',true)")+cfOp('No',!X.micro,"cfgX('micro',false)")):''}</div>`;
@@ -1615,20 +1642,22 @@ function cpArma(){
     if(i<0){ sin=p.fam; return; } const q=N.perfiles[i], on=x.enc?p.on:(nueva?false:q.on);
     N.perfiles[i]=Object.assign({},p,{on, rm:x.ri?p.rm:(nueva?0:q.rm), rv:x.ri?p.rv:(nueva?0:q.rv)});
     if(on&&!(q.fam&&q.on)) ojo.push(p.fam);
+    if(pCam('limites')){ const de=(N.escaner.excluir||'').split(',').map(s=>s.trim()).filter(s=>s), L=de.filter(s=>!sinEsp(s).startsWith(sinEsp(p.fam))).concat(indsDe(p,src).filter(s=>enL(src.escaner.excluir,s))); if(!ig(L.map(sinEsp).sort(),de.map(sinEsp).sort())) N.escaner.excluir=L.join(','); }   // 2.33.0: los indices van con la familia
     if(on&&pCam('limites')) N.escaner.solo=(N.escaner.solo||'').split(',').filter(s=>s.trim()&&sinEsp(s)!==sinEsp(p.fam)).join(',');
   });
   if(x.ri){ N.riesgo=cpy(src.riesgo); N.limites=cpy(src.limites); } if(x.mo) N.modo=cpy(src.modo); if(x.av) N.escalera=cpy(src.escalera);
-  return {N,B,ojo,sin,dc,src};
+  const tfq=tfxSin(dc,N);
+  return {N,B,ojo,sin,dc,src,tfq};
 }
 function vCfgCopiar(c){
-  const x=CPY, {N,B,ojo,sin,dc,src}=cpArma(), L=cfgDifs(N,B), dn=esc(ctaNom(dc)), fila=(k,t,s)=>`<div class="row"><div class="tx"><b>${t}</b><span>${s}</span></div><button class="sw ${x[k]?'on':''}" aria-label="${t}" onclick="CPY.${k}=!CPY.${k};vCfg()"></button></div>`;
+  const x=CPY, {N,B,ojo,sin,dc,src,tfq}=cpArma(), L=cfgDifs(N,B), dn=esc(ctaNom(dc)), fila=(k,t,s)=>`<div class="row"><div class="tx"><b>${t}</b><span>${s}</span></div><button class="sw ${x[k]?'on':''}" aria-label="${t}" onclick="CPY.${k}=!CPY.${k};vCfg()"></button></div>`;
   const mal=ojo.filter(f=>['PainX','GainX'].includes(f));
   $('vista').innerHTML=`<div class="grid cfn" style="max-width:760px"><div><button class="btn" onclick="CV='inicio';CPY=null;vCfg()">‹ Configuración</button></div>
   <div class="card"><h3>1. Copiar ${esc(ctaNom(c))} a…</h3><div class="ops">${CFG.cuentas.filter(k=>k.cuenta!==x.de).map(k=>cfOp(esc(ctaNom(k)),k.cuenta===x.a,`CPY.a='${esc(k.cuenta)}';vCfg()`)).join('')}</div></div>
   <div class="card"><h3>2. ¿Qué copio?</h3><div class="ops">${famsDe(src).map(p=>cfOp(esc(p.fam),x.F[p.fam],`CPY.F['${esc(p.fam)}']=!CPY.F['${esc(p.fam)}'];vCfg()`)).join('')}</div>
     ${fila('enc','Encender o apagar familias','Si no, cada una queda como está; las nuevas llegan apagadas.')}${pCam('riesgo')&&pCam('limites')?fila('ri','Riesgo y límites','Dinero por escalera y máximo a la vez.'):''}${pCam('modo')?fila('mo','Modo automático o manual',modoTx(src)+' en '+esc(ctaNom(c))+'.'):''}${fila('av','Multiplicador y stop de emergencia','Cómo se arma cada escalera.')}</div>
   <div class="card"><h3>3. Esto cambia en ${dn}</h3>${L.map(([k,a,b])=>`<div class="dif"><span>${esc(k)}</span><span style="text-align:right"><span class="mute">${esc(a)}</span> → <b>${esc(b)}</b></span></div>`).join('')||'<div class="empty">Nada: ya están iguales en lo que elegiste.</div>'}</div>
-  ${ojo.length?`<div class="aviso" style="margin:0"><b>${dn} va a empezar a operar ${esc(ojo.join(', '))}.</b>${mal.length?' '+mal.join(' y ')+' perdieron en el Laboratorio (medición del 22-dic).':''}</div>`:''}${sin?`<div class="aviso" style="margin:0">${dn} ya tiene ${NP_MAX} familias: ${esc(sin)} no cabe.</div>`:''}
+  ${ojo.length?`<div class="aviso" style="margin:0"><b>${dn} va a empezar a operar ${esc(ojo.join(', '))}.</b>${mal.length?' '+mal.join(' y ')+' perdieron en el Laboratorio (medición del 22-dic).':''}</div>`:''}${sin?`<div class="aviso" style="margin:0">${dn} ya tiene ${NP_MAX} familias: ${esc(sin)} no cabe.</div>`:''}${tfq?`<div class="aviso" style="margin:0">Las temporalidades por índice no se copian: ${dn} todavía no tiene el Escáner 2.4.6. Quedan las de la familia.</div>`:''}
   <button id="cfgEnv" class="btn p" style="padding:14px;font-size:15px" ${L.length?'':'disabled'} onclick="cpEnviar()">Copiar a ${dn}${L.length?` (${L.length} cambio${L.length>1?'s':''})`:''}</button>
   <div class="nota" style="margin:0">La configuración anterior queda en el Historial y sale un botón para deshacer. Vale desde la próxima escalera.</div></div>`;
 }
@@ -1638,7 +1667,7 @@ function vCfgComparar(){
   const C=CFG.cuentas.map(k=>[k,cfgBase(k)]), G=`grid-template-columns:${C.length>3?86:70}px repeat(${C.length},minmax(${C.length>3?82:0}px,1fr))`, F=[...new Set(['FlipX','FX Vol','FiboX','PainX','GainX'].concat(...C.map(([k,n])=>famsDe(n).map(p=>p.fam))))].filter(f=>C.some(([k,n])=>famsDe(n).some(p=>sinEsp(p.fam)===sinEsp(f))));
   const tab=(t,R)=>`<div class="card"><h3>${esc(t)}</h3><div class="tw"><div class="cmp" style="${G}"><span></span>${C.map(([k])=>`<b class="mute">${esc(ctaNom(k))}</b>`).join('')}${R.map(([n,V])=>`<span class="mute">${n}</span>`+V.map((v,i)=>`<span class="${i&&String(v)!==String(V[0])?'x':''}">${esc(v)}</span>`).join('')).join('')}</div></div></div>`;
   const rf=f=>{ const P=C.map(([k,n])=>famsDe(n).find(p=>sinEsp(p.fam)===sinEsp(f))), v=(t,fn)=>[t,P.map(p=>p?fn(p):'—')];
-    return [['Encendida',P.map(p=>p&&p.on?'sí':'no')],v('Empieza',p=>p.eaOn?eaIni(p.eaEma):ENT_TX[p.ent]),v('Última',p=>p.eaOn?'AV'+p.eaAv:'SL '+slTx(p.sl)),v('Máximas',p=>p.maxN),v('Mínimas',p=>p.minN),v('TP',p=>(+p.tp).toFixed(0)+'%'),v('Respiro',p=>p.eaOn?(+p.eaResp).toFixed(0)+'%':'—'),v('Temporal.',p=>tfTx(p.tfs)),v('Dirección',p=>p.dir>0?'compras':p.dir<0?'ventas':'las dos')]; };
+    return [['Encendida',P.map(p=>p&&p.on?'sí':'no')],v('Empieza',p=>p.eaOn?eaIni(p.eaEma):ENT_TX[p.ent]),v('Última',p=>p.eaOn?'AV'+p.eaAv:'SL '+slTx(p.sl)),v('Máximas',p=>p.maxN),v('Mínimas',p=>p.minN),v('TP',p=>(+p.tp).toFixed(0)+'%'),v('Respiro',p=>p.eaOn?(+p.eaResp).toFixed(0)+'%':'—'),['Índices',C.map(([k,n],i)=>P[i]?opDe(P[i],n).length+' de '+indsDe(P[i],n).length:'—')],v('Temporal.',p=>p.tfx?'por índice':tfTx(p.tfs)),v('Dirección',p=>p.dir>0?'compras':p.dir<0?'ventas':'las dos')]; };
   $('vista').innerHTML=`<div class="grid cfn" style="max-width:760px"><div><button class="btn" onclick="CV='inicio';vCfg()">‹ Configuración</button></div>
   ${tab('Toda la cuenta',[['Modo',C.map(([k,n])=>modoTx(n))],['Riesgo',C.map(([k,n])=>rieTx(n.riesgo))],['A la vez',C.map(([k,n])=>n.limites.maxEsc)],['Lote ×',C.map(([k,n])=>r2(+n.escalera.mult))],['Emergencia',C.map(([k,n])=>{ const o=EMERG_OP.find(x=>Math.abs(x[0]-n.escalera.emerg)<1e-6); return o?o[1].toLowerCase():n.escalera.emerg; })]])}
   ${F.map(f=>tab(f,rf(f))).join('')}<div class="nota" style="margin:0">En amarillo, lo que es distinto a ${esc(ctaNom(C[0][0]))}.</div></div>`;
@@ -1660,6 +1689,7 @@ function chVolver(v){ const c=cfgCta(), h=(CHS[c.cuenta].h||[]).find(x=>x.v===v)
 // pone una configuracion como "cambios sin enviar", solo en lo que el usuario puede cambiar
 function cfPoner(N,nom){
   const c=cfgCta(); CEC=c.cuenta; CB=cfgBase(c); if(!pCam('riesgo')) N.riesgo=cpy(CB.riesgo); if(!pCam('limites')){ N.limites=cpy(CB.limites); N.escaner=cpy(CB.escaner); }
+  if(tfxSin(c,N)) toast('Sin las temporalidades por índice: esta cuenta necesita el Escáner 2.4.6');
   DIA=null; CE=N; CNOM=nom||''; CV='inicio'; NAB=''; if(!cfHay()) toast('Ya está igual: no hay nada que cambiar'); vCfg(); window.scrollTo(0,0);
 }
 // ---- guardadas y recomendadas
@@ -2095,6 +2125,8 @@ function cfgDifs(N=CE,V=CB){
     if(p.maxN!==q.maxN) out.push([f+'Entradas máx.', q.maxN, p.maxN]);
     if(p.minN!==q.minN) out.push([f+'Entradas mín.', q.minN, p.minN]);
     if(p.tfs!==q.tfs) out.push([f+'Temporalidades', tfTx(q.tfs), tfTx(p.tfs)]);
+    if((p.tfx||'')!==(q.tfx||'')){ const w=(y,x)=>tfTx(tfsInd(y,x).join()), a=tfxObj(p), b=tfxObj(q), D2=indsDe(p,N).filter(x=>(a[sinEsp(x)]||b[sinEsp(x)])&&w(p,x)!==w(q,x));
+      if(D2.length) D2.forEach(x=>out.push([x+' · Temporalidades', w(q,x), w(p,x)])); else out.push([f+'Temporalidades', q.tfx?'por índice':'iguales', p.tfx?'por índice':'iguales']); }
     if(!!p.eaOn!==!!q.eaOn){ const w=y=>y.eaOn?eaIni(y.eaEma)+' → AV'+y.eaAv+', respiro '+(+y.eaResp).toFixed(0)+'%':'normal, '+ENT_TX[y.ent]+', SL '+slTx(y.sl); out.push([f+'Escalera', w(q), w(p)]); }
     if(p.eaOn&&q.eaOn){ const z=(t,k,x)=>{ if(+p[k]!==+q[k]) out.push([f+t, x(q[k]), x(p[k])]); };
       z('Empieza en','eaEma',eaIni); z('Última entrada','eaAv',v=>'AV'+v); z('Respiro','eaResp',v=>(+v).toFixed(0)+'%'); z('Relación mínima','eaRel',v=>r2(+v)); z('Lote mínimo 1ª','eaLm',v=>v+'×'); }
