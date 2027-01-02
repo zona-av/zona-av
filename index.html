@@ -287,7 +287,7 @@ nav.bot{display:none}
 
 <script>
 // ---------------------------------------------------------------- configuracion
-const APP_VER = '2.33.1';
+const APP_VER = '2.34.0';
 const API = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/web';
 const API_CU = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/cuenta';   // 2.13: Mi cuenta en todas las combinaciones
 const API_META = 'https://qehuvzutrbqgppfifapp.supabase.co/functions/v1/meta';   // 2.31.0: meta de ganancia diaria
@@ -841,17 +841,17 @@ function estLab(){
   const out=famsDe(N).filter(p=>p.on).map(p=>{
     let i=0; const id=estKey(p,N); while(i+1<H.length){ const q=famsDe(H[i+1].n).find(y=>y.fam===p.fam); if(!q||H[i+1].g[p.fam]!==H[0].g[p.fam]||estKey(q,H[i+1].n)!==id) break; i++; }
     const ini=H[i].t, L=todas.filter(e=>famDe(e[2])===p.fam&&String(e[7]).slice(0,16)>=ini), k=(p.eaOn?p.eaEma:'x')+'-'+p.eaAv+'-'+(+p.tp)+'-'+p.maxN;
-    const hay=p.eaOn&&[0,30,50,100].includes(+p.eaEma)&&[40,45].includes(+p.tp)&&[3,4,5].includes(p.maxN)&&p.minN===3; let l=null;
+    const hay=p.eaOn&&[0,30,50,100].includes(+p.eaEma)&&[40,44,45].includes(+p.tp)&&[3,4,5].includes(p.maxN)&&p.minN===3; let l=null;
     if(hay&&!LERR){ const kv=(LM?LM.act:'')+'/'+k, Z=LD[kv]; if(!Z) lbCargar(kv); else { const M=Z.filter(e=>e.t>=LM.hasta-525600&&e.fam===p.fam&&!enL(N.escaner.excluir,e.s)&&tfsInd(p,e.s).some(t=>tfMin(t)===e.f)&&(!p.dir||e.d===p.dir)), s=525600/10080; l={n:M.length,g:pct(M.filter(e=>e.r>0).length,M.length),w:M.length/s,r:M.length?M.reduce((a,e)=>a+e.r,0)/M.length*100:0}; } }
-    if(+p.eaResp!==20||Math.abs(X.mult-1.3)>1e-6) aprox.push(p.fam);
+    if(+p.eaResp!==(LM?LM.resp:35)||Math.abs(X.mult-1.3)>1e-6) aprox.push(p.fam);
     const rie=e=>{ if(p.rm===1) return +p.rv; if(!p.rm&&!N.riesgo.capital) return +N.riesgo.fijo; const bal=c.balance-todas.filter(z=>z[8]>e[7]).reduce((a,z)=>a+z[10],0); return bal*(p.rm===2?+p.rv:+N.riesgo.pct)/100; };
     const dias=Math.max(1,(pd(D.ahora)-pd(ini))/864e5), v=L.length?{g:pct(L.filter(e=>e[10]>0).length,L.length),w:L.length/dias*7,r:L.reduce((a,e)=>a+e[10]/Math.max(1,rie(e)),0)/L.length*100}:null;
     const est=!hay?['Sin medición','b-m']:!l?[LERR?'Sin datos':'Cargando…','b-m']:L.length<EST_MIN?[`Faltan datos: ${L.length} de ${EST_MIN}`,'b-m']:v.g>=l.g-5&&v.r>=l.r-3?['Como el Laboratorio','b-ok']:['Peor que el Laboratorio','b-y'];
     const f=(t,a,b)=>`<span class="mute">${t}</span><b>${a}</b><span>${b}</span>`, s1=q=>(q>0?'+':'')+q.toFixed(1)+'%';
     return `<div class="estc"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:15px">${esc(p.fam)}</b><span class="badge ${est[1]}">${est[0]}</span></div>
-      ${hay?`<div class="estg"><span></span><span class="mute">${esc(ctaTx(c))}</span><span class="mute">Laboratorio</span>${f('Ganadas',v?v.g.toFixed(0)+'%':'—',l?l.g.toFixed(0)+'%':'—')}${f('Por semana',v&&dias>=7?v.w.toFixed(1):'—',l?l.w.toFixed(1):'—')}${f('Resultado c/u*',v?s1(v.r):'—',l?s1(l.r):'—')}</div>`:'<div class="nota" style="margin:0">El Laboratorio solo tiene TP 40 o 45, de 3 a 5 entradas (mínimo 3) y escalera hasta el AV.</div>'}
+      ${hay?`<div class="estg"><span></span><span class="mute">${esc(ctaTx(c))}</span><span class="mute">Laboratorio</span>${f('Ganadas',v?v.g.toFixed(0)+'%':'—',l?l.g.toFixed(0)+'%':'—')}${f('Por semana',v&&dias>=7?v.w.toFixed(1):'—',l?l.w.toFixed(1):'—')}${f('Resultado c/u*',v?s1(v.r):'—',l?s1(l.r):'—')}</div>`:'<div class="nota" style="margin:0">El Laboratorio solo tiene TP 40, 44 o 45, de 3 a 5 entradas (mínimo 3) y escalera hasta el AV.</div>'}
       <div class="mute" style="font-size:12px">Desde el ${esc(ini.slice(8,10)+'/'+ini.slice(5,7)+' '+ini.slice(11))}, cuando quedó esta configuración.</div></div>`; });
-  return T((out.join('')||'<div class="empty">Ninguna familia encendida.</div>')+`<div class="nota">Solo cuentan las escaleras abiertas con la configuración de ahora; si la cambias, empieza de nuevo. *En % de lo que arriesga cada escalera (aproximado). El Laboratorio cuenta todas las escaleras de los últimos 12 meses, sin el máximo a la vez.${aprox.length?` En ${esc(aprox.join(', '))} la comparación es aproximada: el Laboratorio usa respiro 20% y lote ×1.3.`:''}</div>`);
+  return T((out.join('')||'<div class="empty">Ninguna familia encendida.</div>')+`<div class="nota">Solo cuentan las escaleras abiertas con la configuración de ahora; si la cambias, empieza de nuevo. *En % de lo que arriesga cada escalera (aproximado). El Laboratorio cuenta todas las escaleras de los últimos 12 meses, sin el máximo a la vez.${aprox.length?` En ${esc(aprox.join(', '))} la comparación es aproximada: el Laboratorio usa respiro ${LM?LM.resp:35}% y lote ×1.3.`:''}</div>`);
 }
 const ctaTx=c=>esUsr()?'Mi cuenta':c.dueno?c.dueno:String(c.modo).toUpperCase()==='REAL'?'Real':'Demo';
 
@@ -860,7 +860,7 @@ const ctaTx=c=>esUsr()?'Mi cuenta':c.dueno?c.dueno:String(c.modo).toUpperCase()=
 // (gzip + AES-GCM). La funcion "cuenta" (accion labk) entrega la llave solo con sesion; el telefono calcula todo.
 // Cada escalera viene en R (1 = el riesgo de la escalera): inicio, indice, TF, direccion, minutos hasta cerrar, entradas, SL, R y DD.
 const LF = ['FlipX','FX Vol','FiboX','PainX','GainX'], LC_TF = [1,2,3,4,5,6,10,12,15,20,30,60], L_ENTR = [['0','0 del Fibo'],['30','EMA30'],['50','EMA50'],['100','EMA100']];
-const LAB0 = {e:'50', a:'2', t:'40', n:'4', fam:'FlipX', ind:'', dir:'', per:'todo', d1:'', d2:'', modo:'fijo', rs:100, pc:5, cap:1000, max:2, cel:'FlipX|1', tfs:[]};
+const LAB0 = {e:'0', a:'3', t:'44', n:'5', fam:'FlipX', ind:'', dir:'', per:'todo', d1:'', d2:'', modo:'fijo', rs:100, pc:5, cap:1000, max:2, cel:'FlipX|1', tfs:[]};
 S.lb = Object.assign({}, LAB0, (S.lb && typeof S.lb==='object') ? S.lb : {});
 if(!Array.isArray(S.lb.tfs)) S.lb.tfs=[];
 delete S.lb.mes; if(!Array.isArray(S.lb.ab)) S.lb.ab=['FlipX'];
@@ -996,7 +996,7 @@ function vLab(){
     ${G('Dónde empieza a entrar',sel('e',L_ENTR))}
     ${G('Última entrada',sel('a',[['1','AV1'],['2','AV2'],['3','AV3']]))}
     ${G('Entradas máximas',sel('n',[['3','3'],['4','4'],['5','5']]))}
-    ${G('TP',sel('t',[['40','40%'],['45','45%']]))}
+    ${G('TP',sel('t',[['40','40%'],['44','44%'],['45','45%']]))}
     ${G('Riesgo por escalera',sel('modo',[['fijo','$ fijo'],['pct','% de la cuenta']]))}
     ${x.modo==='pct'?nu('pc','% del balance')+nu('cap','Balance inicial ($)')+nu('max','Máximo de escaleras abiertas'):nu('rs','Riesgo ($)')}
    </div>`:''}</div>`;
@@ -1835,12 +1835,12 @@ function vSen(){
 // lab/<version>/toques.bin: cada toque 3 del motor, con los minutos hasta cada TP (tt), hasta cada SL (ts) y el maximo pagado antes de cada SL (pm).
 // Pago = llego al TP antes de tocar el SL. TP = % desde el extremo en contra hasta el impulso; SL = AV1, AV2 o AV3 del Fibo del toque 1.
 // La Escalera sale de los mismos datos de "Escaleras", con el inicio y las entradas de la demo (T3D), el SL elegido como ultima entrada y $100 de riesgo.
-const T3TP=[30,35,40,45,50,60,80,100], T3SL=[['AV1','más cerca'],['AV2','intermedio'],['AV3','más lejos']], T3D={'FlipX':['50',1,40,4],'FX Vol':['0',2,45,3],'FiboX':['0',2,45,5],'PainX':['0',2,40,5],'GainX':['0',2,40,5]};
+const T3TP=[30,35,40,44,45,50,60,80,100], T3SL=[['AV1','más cerca'],['AV2','intermedio'],['AV3','más lejos']], T3D={'FlipX':['0',2,44,5],'FX Vol':['0',2,44,5],'FiboX':['0',2,44,5],'PainX':['0',2,44,5],'GainX':['0',2,44,5]};
 S.lq=Object.assign({},TQ0,{tp:0,sl:-1,v:''},(S.lq&&typeof S.lq==='object')?S.lq:{},{ind:'',tf:0,dia:''});
 if(!Array.isArray(S.lq.an)) S.lq.an=[]; if(!Array.isArray(S.lq.me)) S.lq.me=[]; if(S.lq.tipo==='ult') S.lq.tipo='am'; if(S.lq.tp&&!T3TP.includes(S.lq.tp)) S.lq.tp=0;
 let T3={}, T3C=false, T3M='';                                                // filas por version; T3M = TP y SL con que estan marcadas
 const t3Ver=()=>LM.t3.includes(S.lq.v)?S.lq.v:LM.t3[0], t3Tp=f=>S.lq.tp||T3D[f][2], t3Sl=f=>S.lq.sl<0?T3D[f][1]:S.lq.sl;
-const t3Cb=f=>[T3D[f][0],t3Sl(f)+1,t3Tp(f),T3D[f][3]].join('-'), t3Esc=()=>[0,40,45].includes(S.lq.tp)?[...new Set(LF.map(t3Cb))]:[];
+const t3Cb=f=>[T3D[f][0],t3Sl(f)+1,t3Tp(f),T3D[f][3]].join('-'), t3Esc=()=>[0,40,44,45].includes(S.lq.tp)?[...new Set(LF.map(t3Cb))]:[];
 async function t3Cargar(){
   if(T3C||LERR) return; T3C=true; girando(1);
   try{ await lbAbre(); const v=t3Ver();
@@ -1857,7 +1857,7 @@ function t3Marca(v,con){
   for(const x of L){ const c=C[x.fam], i=x.i; x.pm=c.pm[i]; if(x.pm>=c.tp){ x.p='P'; x.m=c.tt[i]; } else if(c.ts[i]>=0){ x.p='A'; x.m=c.ts[i]; } else { x.p='O'; x.m=null; } const e=E.get(K(x)); x.e=!!e; x.u=e?e.r*100:null; x.n=e?e.n:null; }
 }
 function vT3(){
-  const q=S.lq, v=LM&&t3Ver(), hay=!!(LM&&T3[v]), F=hay?t3Esc().filter(k=>!LD[v+'/'+k]):[], con=[0,40,45].includes(q.tp), listo=con&&hay&&!F.length;
+  const q=S.lq, v=LM&&t3Ver(), hay=!!(LM&&T3[v]), F=hay?t3Esc().filter(k=>!LD[v+'/'+k]):[], con=[0,40,44,45].includes(q.tp), listo=con&&hay&&!F.length;
   if(!LERR&&(!hay||F.length)) setTimeout(t3Cargar,0);
   if(!hay){ $('vista').innerHTML=`<div class="lbv">${lbModo()}<div class="card empty">${LERR?esc(LERR)+'<br><button class="btn" style="margin-top:10px" onclick="lbReintentar()">Reintentar</button>':'Cargando los tres años…'}</div></div>`; return; }
   t3Marca(v,listo); q.an=q.an.filter(y=>lbAnios().includes(y)); const op=cfOp, tT=q.tp?q.tp+'%':'de la demo', tS=q.sl<0?'de la demo':T3SL[q.sl][0];
@@ -1865,10 +1865,10 @@ function vT3(){
     <div class="l">TP</div><div class="ops">${op('El de la demo',!q.tp,"tqSet('lq','tp',0)")}${T3TP.map(t=>op(t+'%',q.tp===t,`tqSet('lq','tp',${t})`)).join('')}</div>
     <div class="l">SL</div><div class="ops">${op('El de la demo',q.sl<0,"tqSet('lq','sl',-1)")}${T3SL.map(([t,z],i)=>op(`${t} <span style="font-weight:400">${z}</span>`,q.sl===i,`tqSet('lq','sl',${i})`)).join('')}</div>
     <div class="l">Versión de los toques (ToquesCore)</div><div class="ops">${LM.t3.map(z=>op(z+(z===LM.act?' (actual)':''),z===v,`tqSet('lq','v','${z}')`)).join('')}</div>
-    <div class="nota">El de la demo: TP 40% y SL AV2 en FlipX; TP 45% y SL AV3 en FX Vol y FiboX; TP 40% y SL AV3 en PainX y GainX.</div></div>`
+    <div class="nota">El de la demo: TP 44% y SL AV3 en todas las familias.</div></div>`
    +tqVista('lq',{T:T3[v].L, sinEsc:!listo, sub:`TP ${tT} · SL ${tS} · versión ${esc(v)}`,
-    esc:E=>{ if(!con) return 'El resultado de la Escalera solo está con TP 40% o 45%.'; if(!listo) return LERR?esc(LERR):'Buscando dónde entró la Escalera…'; const g=E.filter(x=>x.u>=0).length, u=E.reduce((a,x)=>a+x.u,0); return `Donde entró la Escalera: ${tqNum(g)} ganadas, ${tqNum(E.length-g)} perdidas, <b class="${cl(Math.round(u))}">${sg(u,0)}</b> con $100 de riesgo por escalera.`; },
-    fila:x=>[x.p==='P'?'pos':x.p==='A'?'neg':'mute', x.p==='P'?'✓ Pagó':x.p==='A'?'✗ No pagó':'Abierto', (x.p==='P'?`Pagó el ${t3Tp(x.fam)}% en ${minTx(x.m)}`:x.p==='A'?`Llegó a ${x.pm}% y tocó el SL en ${T3SL[t3Sl(x.fam)][0]} · duró ${minTx(x.m)}`:`Va en ${x.pm}% al terminar las velas`)+'<br>'+(!con?'Escalera: solo con TP 40% o 45%':!listo?'…':x.e?`Entró la Escalera: <b class="${x.u>=0?'pos':'neg'}">${x.u>=0?'ganó ':'perdió '}${sg(x.u)}</b>`:x.p==='P'?'Pagó antes de que entrara la Escalera':'La Escalera no entró')],
+    esc:E=>{ if(!con) return 'El resultado de la Escalera solo está con TP 40%, 44% o 45%.'; if(!listo) return LERR?esc(LERR):'Buscando dónde entró la Escalera…'; const g=E.filter(x=>x.u>=0).length, u=E.reduce((a,x)=>a+x.u,0); return `Donde entró la Escalera: ${tqNum(g)} ganadas, ${tqNum(E.length-g)} perdidas, <b class="${cl(Math.round(u))}">${sg(u,0)}</b> con $100 de riesgo por escalera.`; },
+    fila:x=>[x.p==='P'?'pos':x.p==='A'?'neg':'mute', x.p==='P'?'✓ Pagó':x.p==='A'?'✗ No pagó':'Abierto', (x.p==='P'?`Pagó el ${t3Tp(x.fam)}% en ${minTx(x.m)}`:x.p==='A'?`Llegó a ${x.pm}% y tocó el SL en ${T3SL[t3Sl(x.fam)][0]} · duró ${minTx(x.m)}`:`Va en ${x.pm}% al terminar las velas`)+'<br>'+(!con?'Escalera: solo con TP 40%, 44% o 45%':!listo?'…':x.e?`Entró la Escalera: <b class="${x.u>=0?'pos':'neg'}">${x.u>=0?'ganó ':'perdió '}${sg(x.u)}</b>`:x.p==='P'?'Pagó antes de que entrara la Escalera':'La Escalera no entró')],
     pie:`Simulación con las velas de la cuenta real, del ${tqFe(lbDia(LM.desde))} al ${tqFe(lbDia(LM.hasta))}. FlipX 4 y 5 y PainX/GainX 600 y 999 empiezan en julio de 2024; FiboX, en junio de 2025. PainX solo venta y GainX solo compra. La Escalera usa el inicio y las entradas de la demo, con su última entrada en el SL elegido, sin máximo de escaleras a la vez. Perdida = terminó en negativo, aunque no haya tocado el SL. En la cuenta real puede dar menos.`})+'</div>';
   $('vista').innerHTML='<div class="lbv">'+h+'</div>';
 }
